@@ -168,13 +168,18 @@ def movement_requests(summary):
     gate = summary.get("motion_gate")
     for mover in MARKERS:
         result = _window(summary.get("body_pixel_hints"), mover)
-        if type(_window(result, "both_views_after")) is not bool:
-            return totals
+        silhouettes = 0
         for viewer in MARKERS:
             capture = _window(gate, f"{mover}-move-{viewer}")
-            if _window(_window(capture, "after"), "idle_palette") not in (
+            label = _window(_window(capture, "after"), "idle_palette")
+            if label not in (
                     "absent", "excessive-area", "edge-or-incomplete", "shape-mismatch", "silhouette"):
                 return totals
+            silhouettes += label == "silhouette"
+        # Both fields describe the same endpoint pair. A consistent negative
+        # is measurable; a contradictory summary cannot identify the pair.
+        if _window(result, "both_views_after") is not (silhouettes == len(MARKERS)):
+            return totals
     calls = compare_present(summary)
     for viewer in MARKERS:
         intervals = [calls[mover + "-move"][viewer] for mover in MARKERS]

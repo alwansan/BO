@@ -22,6 +22,17 @@ class WorldWindowsTest(unittest.TestCase):
                 gate[f"{mover}-move-{viewer}"] = {"after": {"idle_palette": "absent"}}
         counted = {"no_request": 4, "total": 12}
         self.assertEqual(movement_requests(summary), dict.fromkeys(roles, counted))
+        for mover in roles:
+            hint = summary["body_pixel_hints"][mover]
+            hint["both_views_after"] = True
+            for viewer in roles:
+                self.assertEqual(movement_requests(summary), dict.fromkeys(roles))
+                gate[f"{mover}-move-{viewer}"]["after"]["idle_palette"] = "silhouette"
+            self.assertEqual(movement_requests(summary), dict.fromkeys(roles, counted))
+            hint["both_views_after"] = False
+            self.assertEqual(movement_requests(summary), dict.fromkeys(roles))
+            for viewer in roles:
+                gate[f"{mover}-move-{viewer}"]["after"]["idle_palette"] = "absent"
         endpoint = gate["host-move-guest"]["after"]
         for label in ("invalid-frame", "decode-failed", True, "unknown"):
             endpoint["idle_palette"] = label

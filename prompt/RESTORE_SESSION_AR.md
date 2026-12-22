@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 351](https://github.com/alwansan/BO/actions/runs/51077025014/job/157712031748) عند 83475d1. لا تكرر 304–351 أو أرشيف 347 و350. أبقِ مراقبة 294.
+نجح [بناء 351](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview351-build.json) عند be76d40 وفحوص 83475d1 الأربعة منفصلة. افحص قائمة الضيف والانضمام وStart والفيلم وREADY/COMMIT والتحكم والاتجاه والنهايتين و`world_windows.py --present --eye --movement`. راجع CI لفحص تناقض النهايتين. استخدم pair-pose-order للبناء اللاحق فقط. لا تمدد 350ms أو تعوّض اللقطات أو تفعّل الكتابات.
+
 ## 2026-12-22 — تابع [مرشح 351](https://github.com/alwansan/BO/actions/runs/51073866196/job/157701565498) عند be76d40 بعد نجاح المراقب 18+10. لا تكرر البناء أو 304–350 أو أرشيف 347 و350. أبقِ مراقبة 294.
 نجح فحصا توقيت القائمة. طابق الهوية و32 بصمة عبر `2026-12-22-guest-callback-clock.json#mergeOrder` واقرأ OFFLINE_PREVIEW 304 قبل حجز الزوج مرة واحدة وتحديث run فورًا. افحص لوحة الضيف وStart والفيلم والاتجاه ونهايتي الحركة. راجع CI [لترتيب العينات](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-pair-pose-order.json) منفصلًا؛ هذا التعديل خارج 351. حافظ على 350ms وتعطيل الكتابات.
 
