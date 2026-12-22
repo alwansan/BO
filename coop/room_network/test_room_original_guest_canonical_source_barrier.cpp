@@ -183,6 +183,35 @@ void RejectRevokedResolution(){
  }
 }
 
+void RejectExpiredCallbacks(){
+ using Status=OriginalCanonicalApplyStatus;
+ for(unsigned mode=0;mode<5;++mode){
+  Guest guest(2,2);guest.EstablishSource();guest.Enqueue(kChanges.front());
+  struct IO:MissionIO{
+   unsigned mode;uint64_t clock;
+   IO(unsigned m,uint64_t at):MissionIO(2),mode(m),clock(at){}
+   uint64_t OriginalNowMs()const noexcept{return clock;}
+   bool ResolveOriginalNpc(uint8_t slot,uint32_t& actor,uint64_t& gen){
+    if(mode==0)clock+=101;
+    if(mode==1)clock+=100;
+    if(mode==2)--clock;
+    if(mode==4)clock+=10;
+    return MissionIO::ResolveOriginalNpc(slot,actor,gen);
+   }
+   bool StillOwnsOriginalObject(uint64_t id,uint8_t kind,uint32_t actor,uint64_t gen){
+    if(mode==3)clock+=101;
+    if(mode==4)--clock;
+    return MissionIO::StillOwnsOriginalObject(id,kind,actor,gen);
+   }
+  } io(mode,guest.now);
+  const auto result=guest.frame.Tick(io,guest.barrier,guest.key,io.scene,
+      guest.world,guest.npc,guest.objects,guest.now);
+  assert(io.npcCalls==unsigned(mode!=0&&mode!=2));
+  assert(io.objectCalls==unsigned(mode==1)&&guest.objects.Pending()==unsigned(mode!=1));
+  assert(result==(mode==1?Status::Applied:Status::Waiting));
+ }
+}
+
 void RejectNestedDispatch(){
  using Status=OriginalCanonicalApplyStatus;
  for(bool duringNpc:{true,false}){
@@ -501,7 +530,8 @@ static void TestCanonicalOrderedConvergence(){
 int main(){
  synthetic_mission::RejectNestedFrame();
  synthetic_mission::RejectNestedDispatch();
- synthetic_mission::RejectRevokedResolution();
+  synthetic_mission::RejectRevokedResolution();
+  synthetic_mission::RejectExpiredCallbacks();
  TestCanonicalOrderedConvergence();
  // Model time spent in the production post-frame interaction before
  // objective source qualification. No JNI or engine writer runs here.

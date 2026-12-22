@@ -7,6 +7,7 @@
 #include "room_original_guest_host_npc_contract.hpp"
 #include "room_original_guest_host_object_contract.hpp"
 #include "room_original_guest_launch_match_contract.hpp"
+#include <chrono>
 #include <cstdint>
 #include <thread>
 namespace blackcoop {
@@ -150,6 +151,7 @@ public:
       OriginalGuestHostObjectInbox& objects,uint64_t now){
   if(thread_!=std::this_thread::get_id()||dispatching_)return OriginalCanonicalApplyStatus::Rejected;
   if(poisoned_)return OriginalCanonicalApplyStatus::Quarantined;
+  const auto started=std::chrono::steady_clock::now();
   if(!barrier.MatchesForApplication(key,nativeScene,players,npcs,now))
    return OriginalCanonicalApplyStatus::Rejected;
   if(nativeScene_&&(nativeScene_!=nativeScene||!sameKey(boundKey_,key))){
@@ -164,10 +166,27 @@ public:
   // after the NPC phase, even if it explicitly observes that new pair.
   const auto capturedPlayers=players;
   const auto capturedNpcs=npcs;
+  // An adapter may supply the same monotonic millisecond clock as ingress.
+  // Otherwise measure only elapsed time, never compare different epochs.
+  uint64_t checkedAt=now;
+  bool clockLost=false;
   const auto current=[&]()noexcept{
-   return barrier.MatchesForApplication(key,nativeScene,players,npcs,now)&&
-       players.SameAcceptedFrame(capturedPlayers,now)&&
-       npcs.SameAcceptedFrame(capturedNpcs,now);
+   if(clockLost)return false;
+   uint64_t at;
+   if constexpr(requires{io.OriginalNowMs();}){
+    static_assert(noexcept(io.OriginalNowMs()));
+    at=io.OriginalNowMs();
+   }else{
+    const auto elapsed=std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now()-started).count();
+    if(elapsed<0||uint64_t(elapsed)>UINT64_MAX-now){clockLost=true;return false;}
+    at=now+uint64_t(elapsed);
+   }
+   if(at<checkedAt){clockLost=true;return false;}
+   checkedAt=at;
+   return barrier.MatchesForApplication(key,nativeScene,players,npcs,at)&&
+       players.SameAcceptedFrame(capturedPlayers,at)&&
+       npcs.SameAcceptedFrame(capturedNpcs,at);
   };
   // Engine callbacks can synchronously re-enter on the owning thread.
   // Keep the NPC watermark and FIFO head exclusive through readback.
@@ -177,7 +196,7 @@ public:
    ~DispatchScope(){active=false;}
   } dispatch{dispatching_};
   nativeScene_=nativeScene;boundKey_=key;
-   auto npc=batch_.Apply(io,npcs,nativeScene,key.sceneEpoch,now,current);
+  auto npc=batch_.Apply(io,npcs,nativeScene,key.sceneEpoch,now,current);
   if(npc==OriginalNpcApplyStatus::Quarantined){
    poisoned_=true;return OriginalCanonicalApplyStatus::Quarantined;
   }

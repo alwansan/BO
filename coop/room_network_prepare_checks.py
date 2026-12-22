@@ -734,8 +734,10 @@ int main() {
             self.assertIn('return Observe(key,scene,players,npcs,now)&&',post_interaction)
             self.assertIn('MatchesForApplication(key,scene,players,npcs,now);',post_interaction)
             canonical_tick=canonical_barrier.split('template<class IO>OriginalCanonicalApplyStatus Tick(',1)[1].split('bool AfterVerifiedEngineTeardown(',1)[0]
-            self.assertIn('players.SameAcceptedFrame(capturedPlayers,now)',canonical_tick)
-            self.assertIn('npcs.SameAcceptedFrame(capturedNpcs,now)',canonical_tick)
+            self.assertIn('if(at<checkedAt){clockLost=true;return false;}',canonical_tick)
+            self.assertIn('barrier.MatchesForApplication(key,nativeScene,players,npcs,at)',canonical_tick)
+            self.assertIn('players.SameAcceptedFrame(capturedPlayers,at)',canonical_tick)
+            self.assertIn('npcs.SameAcceptedFrame(capturedNpcs,at)',canonical_tick)
             self.assertIn('object!=OriginalObjectApplyResult::AlreadyConverged',canonical_tick)
             self.assertIn('for(unsigned i=0;i<4;++i)',canonical_tick)
             self.assertEqual(canonical_tick.count('if(!current())return OriginalCanonicalApplyStatus::Waiting;'),2)

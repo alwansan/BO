@@ -1,0 +1,10 @@
+{
+  "base":"2243f4c0d44bfc5a35ab87f076dfc151287e95de",
+  "basePassed":[51036475425,51036475493,51036475382,51036475351,51036475341],
+  "build350":{"run":51066101992,"attempt":1,"observer":157674507863,"observerPassed":[18,10],"candidate":157674888812,"statusAtCheck":"in_progress","certificateJob":157051726881,"publicKeyContinuity":true},
+  "mergeOrder":["2026-12-22-preview350-preflight.json#mergeOrder","2026-12-22-guest-callback-clock.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_guest_canonical_source_barrier.hpp":"e278069f0d01a6cfa0e12d4f75f46937727daebf3b479aa8421c30ecbced09e7"},
+  "quorumMs":100,"networkFreshnessMs":350,
+  "synthetic":{"before":"NPC callback ran after 101ms","after":["expired before NPC","100ms accepted","rollback before NPC","expired before object","rollback between phases"],"stagingPassed":18,"asanUbsanPassed":["canonical_source_barrier","host_object_contract","host_npc_contract"]},
+  "includedIn350":false,"nativeApplyEnabled":false,"sharedGameplayVerified":false
+}
