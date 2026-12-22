@@ -791,6 +791,17 @@ class MotionTests(unittest.TestCase):
                 "after-mod", "grid-distributed")] + [["distributed"],
                 ["eye-to-return", "between-updates", "original-grid", "mod-callback"]])
 
+    def test_body_wait_windows_survive_pair_capture_and_json(self):
+        prefix = ["between-updates", "mod-callback"]
+        self.check_native_eye_windows(
+            [b"4_G4_W0", b"4_G4_W1", b"4_G4_W2", b"4_G4_W4", b"4_G4_W7",
+             b"4_G4_W8", b"4_G8_W0", b"16_G0_W0"],
+            [prefix + ["wait-unresolved"], prefix + ["before-body-wait"],
+             prefix + ["body-wait"], prefix + ["after-body-wait"],
+             prefix + ["before-body-wait", "body-wait", "after-body-wait"],
+             prefix + ["wait-distributed"], ["between-updates", "after-mod"],
+             ["distributed"]])
+
     def check_native_eye_windows(self, codes, expected):
         import json
         from dual_runner import attempt_motion, observe_unconfirmed_bodies

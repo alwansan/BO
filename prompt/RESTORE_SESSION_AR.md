@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [زوج 345](https://github.com/alwansan/BO/actions/runs/50986661902) عند 66670bb بعد تحقق الحزمة و28 بصمة وقياس 304. لا تكرر 304–345. أبقِ مراقبة 294.
+عند اكتمال 157407188052 افحص fixture_picker_launcher_wait_sent وfixture_import_wait_sent والمنتقي وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن المصدر والاستلام والانتهاء وW لكل نافذة عبر `world_windows.py --present --eye` دون تمديد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview345-build.json).
+
 ## 2026-12-22 — بدأ [بناء 345](https://github.com/alwansan/BO/actions/runs/50984494631) عند 47e2bc1 مرة واحدة. لا تكرره أو 304–344. أبقِ مراقبة 294.
 نجحت فحوص W الستة وطابقت [البصمات الـ28](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview345-preflight.json) التجهيز المحلي. تحقق من الحزمة وسجل المرشح عبر mergeOrder المتداخل، ثم اقرأ OFFLINE_PREVIEW 304 من 156177589449 قبل حجز الزوج وحدّث المتابعة فور الإطلاق. افحص W عبر `world_windows.py --present --eye` دون تمديد 350ms.
 
