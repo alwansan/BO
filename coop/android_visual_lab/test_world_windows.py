@@ -5,6 +5,16 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_body_wait_requires_a_slow_mod_callback(self):
+        from world_windows import compare_eye_gaps
+        report = {"body_settle": {"samples": [{"eye_gaps": {
+            "host": [[4, 4, 2], [4, 4, 5], [4, 4, 8], [4, 4, 0]],
+            "guest": [[4, 2, 2]]}}]}}
+        prefix = ["between-updates", "mod-callback"]
+        self.assertEqual(compare_eye_gaps(report)["settle-1"], {
+            "host": [prefix + ["body-wait"], prefix + ["before-body-wait", "after-body-wait"],
+                     prefix + ["wait-distributed"], prefix + ["wait-unresolved"]], "guest": None})
+
     def test_null_diagnostic_groups_do_not_erase_other_windows(self):
         from world_windows import compare_eye_gaps
         summary = {"movement_gestures_sent": ["host", "guest"], "motion_gate": {

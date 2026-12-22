@@ -84,7 +84,7 @@ public:
 struct OriginalFrameGapDiagnostic {
     bool report=false;
     unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
-    unsigned slowSegments=0, gridSegments=0;
+    unsigned slowSegments=0, gridSegments=0, bodySegments=0;
 };
 // Missing eye-path sample reasons observed on this same thread. A bit is
 // negative diagnostic evidence only, never a lifetime or readiness token.
@@ -98,6 +98,8 @@ class OriginalFrameGapTrace final {
     uint64_t returned_=0, finished_=0, entered_=0, lastReport_=0;
     uint64_t gridStart_=0, gridEnd_=0, modEnd_=0;
     unsigned gridStep_=0;
+    uint64_t waitStart_=0,waitEnd_=0;
+    bool waitSeen_=false,waitValid_=false;
     unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
@@ -117,6 +119,12 @@ public:
     void GridReturned(uint64_t at) noexcept {
         gridStep_=gridStep_==1 && at>=gridStart_ ? 2u : 4u;
         gridEnd_=at;
+    }
+    // Only partition a callback containing one ordered body fence wait.
+    // Time on either side includes unrelated work, including JNI and names.
+    void BodyWait(uint64_t start,uint64_t end) noexcept {
+        waitValid_=!waitSeen_ && gridStep_==2 && gridEnd_<=start && start<=end;
+        waitSeen_=true;waitStart_=start;waitEnd_=end;
     }
     void ModFinished(uint64_t at) noexcept {
         gridStep_=gridStep_==2 && at>=gridEnd_ && !entered_ ? 3u : 4u;
@@ -166,12 +174,18 @@ public:
                             (modEnd_-gridEnd_>350u?4u:0u) |
                             (entered_-modEnd_>350u?8u:0u);
                         if(!out.gridSegments) out.gridSegments=16u;
+                        if((out.gridSegments&4u) && waitValid_ && waitEnd_<=modEnd_){
+                            out.bodySegments=(waitStart_-gridEnd_>350u?1u:0u) |
+                                (waitEnd_-waitStart_>350u?2u:0u) |
+                                (modEnd_-waitEnd_>350u?4u:0u);
+                            if(!out.bodySegments) out.bodySegments=8u;
+                        }
                     }
                 }
             }
         }
         returned_=finished_=entered_=0;
-        gridStep_=0;
+        gridStep_=0;waitSeen_=waitValid_=false;
         prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
         return out;
     }

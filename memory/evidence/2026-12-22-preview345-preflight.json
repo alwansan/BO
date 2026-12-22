@@ -1,0 +1,15 @@
+{
+  "base":"a8298aa8c63ed297a2a4be140002299aa019e61c",
+  "basePassed":[50982910973,50982910931,50982910777,50982910753],
+  "mergeOrder":["2026-12-22-preview343-preflight.json#mergeOrder","2026-12-22-player-storage-roots.json#replaceOrAdd","2026-12-22-storage-callback.json#replaceOrAdd","2026-12-22-preview345-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_mod_human_presentation.hpp":"7388a6c603aff1a69d9dd6cf3303a196baa275d0924d9fb069a5be8fd97cd3d9",
+    "src/d3d/d3d8.cpp":"15bfbbd63f70890dc75893e1d4f454ec44585191bd08c9e323373409f4dc4fcb",
+    "src/coop/room_original_eye_witness.hpp":"679329b8f686376d9c1302d8dc234d9886ec6f9cf24c16dbfdb5104130a53807",
+    "src/coop/room_original_frame_continuity_contract.hpp":"2947929ab2440086e37d97a4a2f5a9abd293ce3e199751a81b0e596b22256abe",
+    "src/coop/room_mod_placeholder_submit.hpp":"8e1f612beb3e14df8c4ada66a175fd43bee2be04ca05bc207671f25081d7750d"
+  },
+  "expectedHashes":28,"visualTests":208,"stagingTests":16,"historicalReportsUnchanged":[342,343,344],
+  "asanUbsan":["frame","human_render_bridge","human_presentation","placeholder_submit"],
+  "freshnessMs":350,"liveWaitTimingVerified":false
+}

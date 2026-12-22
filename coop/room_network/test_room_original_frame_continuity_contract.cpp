@@ -11,6 +11,23 @@ static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool 
     return c.ObserveCompletedFrame(p,p,fresh);
 }
 int main(){
+    for(unsigned mask=0;mask<8;++mask){
+        OriginalFrameGapTrace t;
+        const auto scene=P(1).scene;
+        for(unsigned fault=0;fault<6;++fault){
+            uint64_t at=100+fault*2000;
+            t.Eye(scene,at);t.Returned(at+1);t.Post(scene);t.Finished(at+2);
+            t.GridBegin(at+3);t.GridReturned(at+4);
+            auto start=at+354+(mask&1), end=start+350+((mask>>1)&1);
+            if(fault!=1)t.BodyWait(fault==2?at:start,fault==3?start-1:end);
+            if(fault==4)t.BodyWait(start,end);
+            auto finish=fault==5?end-1:end+350+((mask>>2)&1);
+            t.ModFinished(finish);t.Enter(finish+1);
+            auto gap=t.Eye(scene,finish+2);
+            assert(gap.gridSegments==4);
+            assert(gap.bodySegments==(fault?0u:mask?mask:8u));
+        }
+    }
     for(unsigned mask=0;mask<16;++mask){
         OriginalFrameGapTrace t;
         const auto scene=P(1).scene;

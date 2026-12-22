@@ -975,7 +975,8 @@ int main() {
             self.assertIn('brokenPeers_|=1u<<(peer-1)',presentation)
             self.assertIn('body.flags&=~kModHumanRecentOriginalPose;',presentation)
             self.assertIn('if(!bodyBatchFinished||!completedPeers)return;',sdkdraw)
-            self.assertIn('&bodyBatchFinished);',sdkdraw)
+            self.assertIn('&bodyBatchFinished,',sdkdraw)
+            self.assertIn('OriginalLocalFrameGapTrace().BodyWait(start,end);',sdkdraw)
             self.assertIn('if(finishedWithoutBatchFailure)*finishedWithoutBatchFailure=false;',presentation)
             self.assertIn('if(finishedWithoutBatchFailure)*finishedWithoutBatchFailure=true;',presentation)
             self.assertIn('SameModNameSource(packet,livePacket,b.peer)',sdkdraw)
@@ -996,6 +997,9 @@ int main() {
                          'room_mod_name_texture_lifetime.hpp','room_mod_name_submit.hpp'):
                 self.assertTrue((root/'src/coop'/name).is_file())
             body_submit=(root/'src/coop/room_mod_placeholder_submit.hpp').read_text(encoding='utf-8')
+            self.assertEqual(body_submit.count('backend.WaitFence(fence);'),1)
+            self.assertLess(body_submit.index('start=observe ? timing.clock()'),body_submit.index('backend.WaitFence(fence);'))
+            self.assertLess(body_submit.index('backend.WaitFence(fence);'),body_submit.index('timing.record(start,timing.clock())'))
             self.assertLess(body_submit.index('backend.WaitFence(fence);'),body_submit.index('backend.FencePending(fence) || backend.Busy(lease.header)'))
             body_after_wait=body_submit.split('backend.WaitFence(fence);',1)[1]
             self.assertLess(body_after_wait.index('backend.Busy(lease.header)'),body_after_wait.index('io.Free(lease);'))

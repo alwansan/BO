@@ -1,3 +1,6 @@
+## 2026-12-22 — حُلّل [زوج 344](https://github.com/alwansan/BO/actions/runs/50978482737). لا تكرر 304–344. أبقِ مراقبة 294.
+نجحت فحوص a8298aa الأربعة. افحص CI لتوقيت W قبل حجز 345 مرة واحدة. [28 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview345-preflight.json)، ثم اقرأ OFFLINE_PREVIEW من 156177589449 قبل الزوج وحدّث المتابعة فور الإطلاق. قارن W عبر `world_windows.py --present --eye`؛ 23/24 تأخرًا عند المضيف داخل المود، والانتظار وحده غير محسوم. أبقِ 350ms.
+
 ## 2026-12-22 — راجع [زوج 344](https://github.com/alwansan/BO/actions/runs/50978482737) عند اكتماله. لا تكرر 304–344 وأبقِ مراقبة 294.
 نجحت فحوص 14dd8a1 الأربعة. تحقق من CI لحارس إنشاء الكاميرا اللاحق، واستعمل [آخر بصمة تخزين](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-storage-callback.json) ضمن 27 ملفًا للبناء التالي. افحص الاستيراد والانضمام ثم `world_windows.py --present --eye` دون تمديد 350ms.
 

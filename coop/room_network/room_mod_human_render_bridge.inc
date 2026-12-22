@@ -8,6 +8,7 @@
 #include "coop/room_mod_placeholder_upload_kernel.hpp"
 #include "coop/room_original_world_camera_witness.hpp"
 #include "coop/room_world_tick.hpp"
+#include "coop/room_original_frame_continuity_contract.hpp"
 void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
                                       const ModHumanPresentation &packet,
                                       uint32_t grid,
@@ -83,7 +84,10 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     bool bodyBatchFinished=false;
     const auto submitted=SubmitModHumanPresentation(*d3d::g_backend, upload, d3d::State(),
                                                      camera, rendered, scope,&completedPeers,
-                                                     &bodyBatchFinished);
+                                                     &bodyBatchFinished,
+      {clock, [](uint64_t start,uint64_t end) noexcept {
+        OriginalLocalFrameGapTrace().BodyWait(start,end);
+      }});
     if(!packet.epoch){
       static uint32_t previewReported=0;
       if(submitted&&bodyBatchFinished&&completedPeers&&previewReported!=packet.revision){

@@ -7,6 +7,10 @@ struct ModPlaceholderLease {
   uint32_t header = 0, data = 0;
 };
 enum class ModPlaceholderSubmitResult { Rejected, Completed, Quarantined };
+struct ModBodyWaitObserver {
+  uint64_t (*clock)() noexcept = nullptr;
+  void (*record)(uint64_t,uint64_t) noexcept = nullptr;
+};
 // IO owns both allocations. Free/Quarantine must be noexcept. Scope must
 // independently validate the live ticket, scene, frame, target and camera;
 // this routine does NOT establish that the prepared matrices are BLACK's.
@@ -16,7 +20,8 @@ enum class ModPlaceholderSubmitResult { Rejected, Completed, Quarantined };
 template <class IO, class Scope, size_t Boxes>
 ModPlaceholderSubmitResult
 SubmitModPlaceholder(gpu::Backend &backend, IO &io,
-                     const ModTrianglePacket<Boxes> &packet, Scope scope) {
+                     const ModTrianglePacket<Boxes> &packet, Scope scope,
+                     ModBodyWaitObserver timing = {}) {
   ModPlaceholderLease lease{};
   bool allocated = false, mayBeQueued = false;
   try {
@@ -48,7 +53,10 @@ SubmitModPlaceholder(gpu::Backend &backend, IO &io,
       io.Quarantine(lease);
       return ModPlaceholderSubmitResult::Quarantined;
     }
+    const bool observe=timing.clock && timing.record;
+    const uint64_t start=observe ? timing.clock() : 0;
     backend.WaitFence(fence);
+    if(observe) timing.record(start,timing.clock());
     // The threaded SDK fence truncates the batch ID to uint32_t;
     // Busy uses the full resource last-use ID. Never release on a
     // completed numeric fence alone while this vertex header is busy.
