@@ -1,0 +1,11 @@
+{
+  "base":"53075ca29c74388595fe6fbf8ea10901af739419",
+  "basePassed":[51029088245,51029088262,51029088204],
+  "mergeOrder":["2026-12-22-preview349-preflight.json#mergeOrder","2026-12-22-guest-readback-lifetime.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_original_guest_host_npc_contract.hpp":"ef09668cf20404e886116cf3f477fa8032940777473d7a54d5c264238e513ada",
+    "src/coop/room_original_guest_host_object_contract.hpp":"61fdd9e28c175ceb3012f378702d4f8d343eb61931917a3d9b89fbc828ed68bc"
+  },
+  "synthetic":{"npcCases":4,"objectCases":3,"failedBefore":["npc","object"],"asanUbsanPassed":["host_npc_contract","host_object_contract","canonical_source_barrier"],"stagingPassed":18},
+  "includedIn349":false,"nativeApplyEnabled":false,"sharedGameplayVerified":false
+}

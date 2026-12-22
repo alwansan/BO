@@ -76,6 +76,27 @@ void TestObjectPreApplyLifecycle(){
  key.originalEpisode=77;key.sceneEpoch=7;key.rosterRevision=5;
  key.tokenHi=3;key.tokenLo=9;key.selfSlot=2;key.participants=3;
  const int32_t message[]={7,5,3,9,1,6,0,555,1,1};
+ for(unsigned mode=0;mode<3;++mode){
+  OriginalGuestHostObjectInbox inbox;
+  struct IO:LifecycleIO{
+   unsigned mode=0;
+   bool StillOwnsOriginalObject(uint64_t id,uint8_t kind,uint32_t actor,uint64_t gen){
+    const bool live=LifecycleIO::StillOwnsOriginalObject(id,kind,actor,gen);
+    if(mode==0&&ownershipChecks==2)++scene;
+    return live;
+   }
+   bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+    if(mode==1)++scene;
+    if(mode==2)++generation;
+    return LifecycleIO::VerifyOriginalHostState(actor,kind,value);
+   }
+  } io;
+  io.resolved=true;io.mode=mode;
+  assert(inbox.Ingest(message,10,key));
+  assert(inbox.ApplyNext(io,key,99)==OriginalObjectApplyResult::Quarantined);
+  assert(io.calls==1&&io.readbacks==unsigned(mode!=0)&&inbox.Poisoned());
+  assert(inbox.ApplyNext(io,key,99)==OriginalObjectApplyResult::Quarantined&&io.calls==1);
+ }
  for(const auto change:{LifecycleChange::ResolveScene,LifecycleChange::OwnershipScene}){
   OriginalGuestHostObjectInbox inbox;LifecycleIO io;
   io.resolved=true;io.change=change;
@@ -106,7 +127,7 @@ void TestObjectPreApplyLifecycle(){
   // Resolve the replacement generation afresh; never reuse the old output.
   io.change=LifecycleChange::None;
   assert(inbox.ApplyNext(io,key,99)==OriginalObjectApplyResult::Applied);
-  assert(io.resolutions==2&&io.ownershipChecks==3);
+  assert(io.resolutions==2&&io.ownershipChecks==4);
   assert(io.calls==1&&io.readbacks==1&&io.state==1&&inbox.Pending()==0);
   assert(inbox.ApplyNext(io,key,99)==OriginalObjectApplyResult::Empty);
   assert(io.resolutions==2&&io.calls==1&&io.readbacks==1);

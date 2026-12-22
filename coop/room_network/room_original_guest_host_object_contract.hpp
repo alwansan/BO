@@ -358,10 +358,13 @@ class OriginalGuestHostObjectInbox final {
    // application callback. A pre-apply mismatch has made no object write.
    if(io.OriginalScene()!=nativeScene||!authorized())return OriginalObjectApplyResult::Rejected;
    // Once attempted, an uncertain mutation cannot be replayed blindly.
-   if(!io.ApplyOriginalHostState(actor,event.kind,event.state)||poisoned_||
-      io.OriginalScene()!=nativeScene||
-      !io.StillOwnsOriginalObject(event.objectKey,event.kind,actor,generation)||
-      !io.VerifyOriginalHostState(actor,event.kind,event.state)){
+   const auto live=[&]{
+    return !poisoned_&&io.OriginalScene()==nativeScene&&!poisoned_&&
+      io.StillOwnsOriginalObject(event.objectKey,event.kind,actor,generation)&&
+      !poisoned_&&io.OriginalScene()==nativeScene&&!poisoned_;
+   };
+   if(!io.ApplyOriginalHostState(actor,event.kind,event.state)||
+      !live()||!io.VerifyOriginalHostState(actor,event.kind,event.state)||!live()){
     poisoned_=true;return OriginalObjectApplyResult::Quarantined;
    }
   }catch(...){

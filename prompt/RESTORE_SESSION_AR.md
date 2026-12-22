@@ -1,3 +1,6 @@
+## 2026-12-22 — افحص [زوج 349](https://github.com/alwansan/BO/actions/runs/51028830718/job/157547329310) عند 1a8b98c، كان جاريًا 10:31 UTC. لا تكرر 304–349 أو أرشيف 347. أبقِ مراقبة 294.
+نجحت فحوص 53075ca الثلاثة. راجع CI لحماية [هوية الكائن عند قراءة النتيجة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-guest-readback-lifetime.json) واستخدم mergeOrder للبناء التالي فقط. افحص الانضمام والتحكم وCACHE_REUSED وforward4_recheck والاتجاه ونهايتي الحركة و`world_windows.py --present --eye --movement`. لا تمدد 350ms أو تفعّل الكتابة الحية.
+
 ## 2026-12-22 — تابع [زوج 349](https://github.com/alwansan/BO/actions/runs/51028830718/job/157547329310) عند 1a8b98c. لا تكرر 304–349 أو أرشيف 347. أبقِ مراقبة 294.
 تحققت [الحزمة و32 بصمة وقياس 304](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview349-build.json). افحص التثبيت والاستيراد والمنتقي وWait وفتح الصورة والانضمام وStart والموارد وREADY/COMMIT والتحكم. قارن CACHE_REUSED وforward4_recheck واتجاه الضيف ونهايتي الحركة عبر `world_windows.py --present --eye --movement` مع 348 (Q8 في 18/24 و8/8 W32 وغياب طلب الضيف 17/24). لا تعوّض أي نهاية أو تمدد 350ms أو تفعّل الكتابة الحية. راجع CI لاختبار الطبقة الموسع على حدة.
 

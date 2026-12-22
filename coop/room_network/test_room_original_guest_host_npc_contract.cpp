@@ -74,7 +74,42 @@ static void TestNpcApplyFramePin(){
  }
  std::cout<<"ORIGINAL_NPC_APPLY_PINNED_FRAME_PASS five callback-boundary source replacements/revocations, no mixed batch or repeat after uncertain mutation; synthetic only\n";
 }
+static void TestNpcReadbackLifetime(){
+ using namespace blackcoop;
+ for(unsigned mode=0;mode<4;++mode){
+  OriginalGuestHostNpcInbox inbox;
+  OriginalGuestLaunchMatchKey key{1,7,1,0,9,0,1,2,3};
+  const int32_t first[]={7,1,1,0,100,200,300,1000,0};
+  assert(inbox.IngestScoped(key,first,9,1000));
+  struct IO:NpcIO{
+   unsigned mode=0,checks=0,reads=0;
+   bool live=true;
+   bool StillOwnsOriginalNpc(uint8_t,uint32_t,uint64_t){
+    ++checks;
+    if((mode==0&&checks==3)||(mode==1&&checks==4))++scene;
+    return live;
+   }
+   bool VerifyOriginalNpc(uint32_t,const OriginalNpcValue&){
+    ++reads;
+    if(mode==2)++scene;
+    if(mode==3)live=false;
+    return true;
+   }
+  } io;
+  io.mode=mode;
+  OriginalGuestNpcApplyBatch batch;
+  const auto result=batch.Apply(io,inbox,99,7,1001);
+  assert(io.calls==unsigned(mode!=0)&&io.reads==unsigned(mode>=2));
+  if(!mode)assert(result==OriginalNpcApplyStatus::Rejected);
+  else{
+   assert(result==OriginalNpcApplyStatus::Quarantined);
+   NpcIO fresh;
+   assert(batch.Apply(fresh,inbox,99,7,1002)==OriginalNpcApplyStatus::Quarantined&&!fresh.calls);
+  }
+ }
+}
 int main(){
+ TestNpcReadbackLifetime();
  bo_story::TestCanonicalEmptySupersedesDeferredNpc();
  TestNpcApplyFramePin();
  blackcoop::OriginalGuestHostNpcInbox s;

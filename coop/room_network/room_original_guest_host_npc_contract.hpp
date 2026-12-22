@@ -177,10 +177,12 @@ public:
     if(!captured.Read(slot,now,value))continue;
     Target target{};target.value=value;
     if(!io.ResolveOriginalNpc(slot,target.actor,target.generation)||
-       target.actor<0x10000u||!target.generation||
-       !io.StillOwnsOriginalNpc(slot,target.actor,target.generation))
+       target.actor<0x10000u||!target.generation)
      return OriginalNpcApplyStatus::WaitingForIdentity;
-    if(!current())return changed();
+    if(io.OriginalScene()!=nativeScene||!current())return changed();
+    if(!io.StillOwnsOriginalNpc(slot,target.actor,target.generation))
+     return OriginalNpcApplyStatus::WaitingForIdentity;
+    if(io.OriginalScene()!=nativeScene||!current())return changed();
     for(unsigned j=0;j<count;++j)
      if(targets[j].actor==target.actor)return OriginalNpcApplyStatus::WaitingForIdentity;
     targets[count++]=target;
@@ -190,6 +192,7 @@ public:
     const auto& t=targets[i];
     if(!io.StillOwnsOriginalNpc(t.value.slot,t.actor,t.generation))
      return OriginalNpcApplyStatus::WaitingForIdentity;
+    if(io.OriginalScene()!=nativeScene||!current())return changed();
    }
    for(unsigned i=0;i<count;++i){
     const auto& t=targets[i];
@@ -199,12 +202,16 @@ public:
      poisoned_=true;return OriginalNpcApplyStatus::Quarantined;
     }
     // The identity probes may revoke the companion player frame or quorum.
-    if(!current()||!authorized())return changed();
+    if(io.OriginalScene()!=nativeScene||!current()||!authorized())return changed();
     attempted=true;
+    // Readback can race a scene replacement or a recycled actor generation.
+    const auto live=[&]{
+     return current()&&io.OriginalScene()==nativeScene&&
+       io.StillOwnsOriginalNpc(t.value.slot,t.actor,t.generation)&&
+       io.OriginalScene()==nativeScene&&current();
+    };
     if(!io.ApplyOriginalNpc(t.actor,t.value)||
-       !current()||io.OriginalScene()!=nativeScene||
-       !io.StillOwnsOriginalNpc(t.value.slot,t.actor,t.generation)||
-       !current()||!io.VerifyOriginalNpc(t.actor,t.value)||!current()){
+       !live()||!io.VerifyOriginalNpc(t.actor,t.value)||!live()){
      poisoned_=true;return OriginalNpcApplyStatus::Quarantined;
     }
    }
