@@ -1,3 +1,6 @@
+## 2026-12-22 UTC — تابع [زوج 355](https://github.com/alwansan/BO/actions/runs/51201360941/job/158144987186) عند 0ba76fb. تحقق [البناء](https://github.com/alwansan/BO/actions/runs/51197935525) و79 اختبارًا و33+2 و137 صفًا. لا تكرر 304–355 أو مراجعات 347 و350 و354. أبق مراقبة 294.
+حلّل H/J/D والانضمام وStart وREADY/COMMIT والاتجاه والنهايتين والإزاحة وV ضمن R4. حافظ على 350ms والفيلم والنهايات الأصلية ومنع الكتابات. راجع فحوص [إصلاح التراجع](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-proxy-rollback.json) منفصلة عن 355؛ لم يثبت اللعب المشترك.
+
 ## 2026-12-22 — نجحت فحوص 4467ced الأربعة. حُسم [أرشيف 354](https://github.com/alwansan/BO/actions/runs/51157603511/job/157994139197): framing بعد 12 زوجًا. رموز Bink صفر في الإعداد؛ لا تفسّر I/B كدليل توقف. لا تكرر 304–354 أو مراجعات 347 و350 و354. أبق مراقبة 294.
 تحقق من فحوص [التقاط الانتظار وربط الفيلم](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-grace-film-bindings.json) والشهادة والفرع والحجوزات قبل بناء 355 مرة واحدة وتحديث المتابعة فورًا. طابق 33+2 عبر `2026-12-22-grace-film-bindings.json#mergeOrder`. افحص H وJ وD، ولا تستبدل اللقطات أو تغيّر 350ms أو تتخط الفيلم أو تفعّل الكتابات.
 

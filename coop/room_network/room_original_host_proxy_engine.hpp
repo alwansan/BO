@@ -14,6 +14,11 @@ struct OriginalHostProxyBinding {
 struct OriginalHostProxyHandle {
  OriginalHostProxyBinding binding{};uint32_t proxy=0;
 };
+inline uint32_t OriginalProxySlotBit(uint32_t physics,uint32_t proxy)noexcept{
+ const uint64_t first=uint64_t(physics)+0x2320u;
+ if(proxy<first||proxy>=first+20u*0x50u||(proxy-first)%0x50u)return 0;
+ return 1u<<((proxy-first)/0x50u);
+}
 enum class OriginalProxyStatus {Rejected,Owned,Released,RolledBack,RollbackFailed,ScopeLost,OwnershipLost};
 // IO contract: safe Read32/Read8/Span; Scene returns the LIVE independent
 // committed host scene token; Call executes the real entry synchronously on
@@ -60,10 +65,13 @@ public:
   for(const auto& e:entries_)if(e.actor==b.actor&&e.proxy==proxy)return true;
   return false;
  }
- bool BeginAcquire(const OriginalHostProxyBinding& b)noexcept{
+  bool BeginAcquire(const OriginalHostProxyBinding& b,uint32_t freeSlots,uint32_t local)noexcept{
   if(!bind(b))return false;
   bool free=false;
   for(const auto& e:entries_){
+   if(e.proxy&&(e.proxy==local||(freeSlots&OriginalProxySlotBit(physics_,e.proxy)))){
+    poisoned_=true;return false;
+   }
    if(e.actor==b.actor)return false;
    if(!e.actor)free=true;
   }
@@ -73,7 +81,7 @@ public:
  }
  bool ConfirmAcquire(const OriginalHostProxyBinding& b,uint32_t proxy)noexcept{
   if(!owner()||poisoned_||pending_!=Pending::Acquire||!same(b)||
-     actor_!=b.actor||!proxy)return false;
+     actor_!=b.actor||!OriginalProxySlotBit(physics_,proxy))return false;
   for(const auto& e:entries_)
    if(e.actor==b.actor||(e.proxy&&e.proxy==proxy))return false;
   for(auto& e:entries_)if(!e.actor){
@@ -134,15 +142,14 @@ class OriginalHostProxyEngine {
  }
  template<class IO>static bool owned(IO& io,const OriginalHostProxyHandle& h){
   const auto& b=h.binding;
-  if(!h.proxy||h.proxy<b.physics+0x2320u||
-   uint64_t(h.proxy)>=uint64_t(b.physics)+0x2320u+20u*0x50u||
-   (h.proxy-b.physics-0x2320u)%0x50u||!io.Span(h.proxy,0x50))return false;
+  if(!OriginalProxySlotBit(b.physics,h.proxy)||!io.Span(h.proxy,0x50))return false;
   uint8_t flag=0;uint32_t back=0,proxy=0,local=0;
   const uint32_t slot=(h.proxy-b.physics-0x2320u)/0x50u;
   return io.Read8(b.physics+0x2960u+slot,flag)&&flag!=0&&
    io.Read32(h.proxy+0x30,back)&&back==b.actor&&
    io.Read32(b.actor+0xB4,proxy)&&proxy==h.proxy&&
-   io.Read32(b.world+0x30+0xB4,local)&&local!=h.proxy;
+   io.Read32(b.world+0x30+0xB4,local)&&local!=h.proxy&&
+   scope(io,b)&&io.OwnsActor(b.actor,0x900)&&io.Scene()==b.scene;
  }
  template<class IO>bool release(IO& io){
   uint32_t ignored=0;
@@ -153,7 +160,8 @@ class OriginalHostProxyEngine {
   if(!scope(io,b)||!actor(io,b))return false;
   const uint32_t slot=(handle_.proxy-b.physics-0x2320u)/0x50u;
   if(!io.Read32(b.actor+0xB4,proxy)||proxy||!io.Read32(handle_.proxy+0x30,back)||back||
-   !io.Read8(b.physics+0x2960u+slot,flag)||flag)return false;
+   !io.Read8(b.physics+0x2960u+slot,flag)||flag||!scope(io,b)||!actor(io,b)||
+   !io.OwnsActor(b.actor,0x900)||io.Scene()!=b.scene)return false;
   handle_={};uncertain_=false;return true;
  }
 public:
@@ -168,17 +176,20 @@ public:
  template<class IO>OriginalProxyStatus Acquire(IO& io,const OriginalHostProxyBinding& b){
   if(!owner()||uncertain_||handle_.proxy||!scope(io,b)||!actor(io,b))return OriginalProxyStatus::Rejected;
   uint32_t previous=0;if(!io.Read32(b.actor+0xB4,previous)||previous)return OriginalProxyStatus::Rejected;
-  unsigned free=0;uint32_t expected=0;
+  unsigned free=0;uint32_t expected=0,freeSlots=0,local=0;
   for(uint32_t i=0;i<20;i++){uint8_t flag=0;if(!io.Read8(b.physics+0x2960+i,flag))return OriginalProxyStatus::Rejected;
-   if(!flag){if(!expected)expected=b.physics+0x2320+i*0x50;++free;}}
+   if(!flag){freeSlots|=1u<<i;if(!expected)expected=b.physics+0x2320+i*0x50;++free;}}
   if(free<2||!expected||!io.Span(expected,0x50)||!scope(io,b)||!actor(io,b)||
-   !io.Read32(b.actor+0xB4,previous)||previous)return OriginalProxyStatus::Rejected;
+   !io.Read32(b.actor+0xB4,previous)||previous||
+   !io.Read32(b.world+0x30+0xB4,local)||!OriginalProxySlotBit(b.physics,local)||
+   (freeSlots&OriginalProxySlotBit(b.physics,local))||
+   !scope(io,b)||!io.OwnsActor(b.actor,0x900)||io.Scene()!=b.scene)return OriginalProxyStatus::Rejected;
   // DF400 has no exhaustion guard. The free scan and call must run on the
   // original engine thread without yielding or concurrent engine allocation.
   // The original DF400 may allocate before its return value or failure.
   // Quarantine immediately before touching the engine; later failures must
   // not permit another DF400 against the possibly occupied slot.
-  if(!ledger_.BeginAcquire(b))return OriginalProxyStatus::Rejected;
+  if(!ledger_.BeginAcquire(b,freeSlots,local))return OriginalProxyStatus::Rejected;
   uncertain_=true;
   uint32_t result=0;bool called=false;
   try{called=io.Call(0xDF400,b.physics,b.actor,result);}
@@ -187,9 +198,10 @@ public:
   uint32_t proxy=0;
   if(!actor(io,b)||!io.Read32(b.actor+0xB4,proxy))return OriginalProxyStatus::OwnershipLost;
   OriginalHostProxyHandle candidate{b,proxy};
-  if(!owned(io,candidate))return OriginalProxyStatus::OwnershipLost;
+  // A changed backlink alone cannot authorize destruction of an existing slot.
+  if(proxy!=expected||!owned(io,candidate))return OriginalProxyStatus::OwnershipLost;
   handle_=candidate;
-  if(called&&(result&255u)==1u&&proxy==expected){
+  if(called&&(result&255u)==1u){
    if(!ledger_.ConfirmAcquire(b,proxy)){ledger_.Poison();return OriginalProxyStatus::OwnershipLost;}
    uncertain_=false;return OriginalProxyStatus::Owned;
   }

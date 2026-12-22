@@ -1,0 +1,15 @@
+{
+  "date":"2026-12-22","version":355,"build":51197935525,"attempt":1,"conclusion":"success",
+  "source":"0ba76fb572162f8c7f1c19964824509522f2a719",
+  "preflightPassed":[51162039364,51162039316,51162039525,51162039257,51162039397],
+  "certificateValidityAndContinuityVerified":true,
+  "observer":158133412695,"candidate":158133876805,"tests":[19,10,15,35],
+  "metadata":17605519226,"metadataDigestVerified":true,"encryptedArtifact":17605254559,
+  "apkSha256":"dbc294e8f231ed0097ba4edaaa84ecf237d33d0d9b0c9b9e05c82f13e3054c18",
+  "apkBytes":22372767,"package":"org.bocoop.black.roomnet","wire":14,"profile":14,
+  "debugSignatureVerified":true,"packageAndActivityVerified":true,"jniExportVerified":true,"originalAssetsAbsent":true,
+  "chain":"2026-12-22-grace-film-bindings.json#mergeOrder","packagingMatches":33,"sdkMatches":2,"allLogMatches":137,
+  "offline304":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "pair":{"run":51201360941,"job":158144987186,"workflowNumber":160,"statusAtCheck":"in_progress","lab":"0ba76fb572162f8c7f1c19964824509522f2a719"},
+  "sharedGameplayVerified":false
+}
