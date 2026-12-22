@@ -979,9 +979,10 @@ class OriginalWeaponHeapInstall final {
  uint32_t base_=0,ids_[2]{};
  uint8_t peer_=0;
  bool installed_=false,uncertain_=false;
+ bool installing_=false;
  static constexpr uint32_t table_=0x2D12ECu;
  using Words=std::array<uint32_t,9>;
- std::array<Words,2> before_{};
+ std::array<uint8_t*,2> maps_{};
  static Words descriptor(uint32_t p)noexcept{
   return {1u,0u,p,p+OriginalWeaponBankLayout::WeaponBytes,p,4u,0u,0xFFFFFFFFu,p};
  }
@@ -990,46 +991,68 @@ public:
  OriginalWeaponHeapInstall()=default;
  OriginalWeaponHeapInstall(const OriginalWeaponHeapInstall&)=delete;
  OriginalWeaponHeapInstall& operator=(const OriginalWeaponHeapInstall&)=delete;
+ private:
+ template<class IO,class Backing>bool reserved(IO& io,Backing& backing)const{
+  return io.Scene()==scene_&&io.OwnsReservedHeapPair(peer_,ids_[0],ids_[1],base_,generation_)&&
+    backing.Generation(base_,OriginalWeaponBankLayout::Total)==generation_&&io.Scene()==scene_;
+ }
+ public:
  template<class IO,class Backing>bool Install(IO& io,Backing& backing,
      uint8_t peer,uint32_t first,uint32_t second,
      const OriginalWeaponBankLayout& layout){
-  if(!owner()||installed_||uncertain_||!io.Scene()||peer<2||peer>4||
+  if(!owner()||installing_||installed_||uncertain_||peer<2||peer>4||
      first==second||first==13||first==14||second==13||second==14||
      first>255||second>255)return false;
+  installing_=true;
+  struct Exit {bool& busy;~Exit(){busy=false;}} exit{installing_};
+  const auto scene=io.Scene();
+  if(!scene)return false;
   OriginalWeaponBankLayout exact{};
   const auto base=layout.weapon[0];
   if(!OriginalWeaponBankLayout::Build(base,OriginalWeaponBankLayout::Total,exact)||
      std::memcmp(&exact,&layout,sizeof(exact))!=0)return false;
   const auto gen=backing.Generation(base,OriginalWeaponBankLayout::Total);
   if(!gen||!io.OwnsReservedHeapPair(peer,first,second,base,gen))return false;
-  const uint32_t ids[]={first,second};
-  std::array<uint8_t*,2> maps{};
+  scene_=scene;generation_=gen;base_=base;
+  ids_[0]=first;ids_[1]=second;peer_=peer;
+  std::array<Words,2> before{};
   for(unsigned i=0;i<2;++i){
-   if(!io.VerifiedUnusedOriginalWeaponHeap(ids[i]))return false;
-   maps[i]=io.MapHeapDescriptor(table_+ids[i]*0x24u,0x24u);
-   if(!maps[i])return false;
-   std::memcpy(before_[i].data(),maps[i],0x24u);
-   if(before_[i][0])return false;
+   if(!io.VerifiedUnusedOriginalWeaponHeap(ids_[i]))return false;
+   maps_[i]=io.MapHeapDescriptor(table_+ids_[i]*0x24u,0x24u);
+   if(!maps_[i]||!reserved(io,backing))return false;
+   std::memcpy(before[i].data(),maps_[i],0x24u);
+   if(before[i][0])return false;
   }
-  if(maps[0]==maps[1]||!backing.MarkEngineTouched())return false;
-  uncertain_=true;scene_=io.Scene();generation_=gen;base_=base;
-   ids_[0]=first;ids_[1]=second;peer_=peer;
+  const auto a=reinterpret_cast<uintptr_t>(maps_[0]),b=reinterpret_cast<uintptr_t>(maps_[1]);
+  if((a>b?a-b:b-a)<0x24u)return false;
+  uncertain_=true;
+  if(!backing.MarkEngineTouched())return false;
+  // Recheck both slots after the ownership transition. Keep the two writes
+  // adjacent under the caller's exclusive engine access.
   for(unsigned i=0;i<2;++i){
-   const auto words=descriptor(layout.weapon[i]);
-   std::memcpy(maps[i],words.data(),0x24u);
+   if(!reserved(io,backing)||!io.VerifiedUnusedOriginalWeaponHeap(ids_[i])||
+      io.MapHeapDescriptor(table_+ids_[i]*0x24u,0x24u)!=maps_[i])return false;
   }
-  installed_=true;
-  if(!Live(io,backing)){installed_=false;return false;}
-  uncertain_=false;return true;
+  if(!reserved(io,backing))return false;
+  for(unsigned i=0;i<2;++i)if(std::memcmp(maps_[i],before[i].data(),0x24u))return false;
+  for(unsigned i=0;i<2;++i){
+   const auto words=descriptor(exact.weapon[i]);
+   std::memcpy(maps_[i],words.data(),0x24u);
+  }
+  for(unsigned i=0;i<2;++i)
+   if(io.MapHeapDescriptor(table_+ids_[i]*0x24u,0x24u)!=maps_[i])return false;
+  if(!reserved(io,backing))return false;
+  for(unsigned i=0;i<2;++i)
+   if(std::memcmp(maps_[i],descriptor(exact.weapon[i]).data(),0x24u))return false;
+  installed_=true;uncertain_=false;return true;
  }
  template<class IO,class Backing>bool Live(IO& io,Backing& backing)const{
-  if(!owner()||!installed_||io.Scene()!=scene_||
-      backing.Generation(base_,OriginalWeaponBankLayout::Total)!=generation_||
-      !io.OwnsReservedHeapPair(peer_,ids_[0],ids_[1],base_,generation_))return false;
+  if(!owner()||!installed_||!reserved(io,backing))return false;
+  for(unsigned i=0;i<2;++i)
+   if(io.MapHeapDescriptor(table_+ids_[i]*0x24u,0x24u)!=maps_[i])return false;
+  if(!reserved(io,backing))return false;
   for(unsigned i=0;i<2;++i){
-   auto* p=io.MapHeapDescriptor(table_+ids_[i]*0x24u,0x24u);
-   if(!p)return false;
-   Words words{};std::memcpy(words.data(),p,0x24u);
+   Words words{};std::memcpy(words.data(),maps_[i],0x24u);
    const auto at=base_+i*OriginalWeaponBankLayout::WeaponBytes;
    // Cursor/usage may evolve during original loads. Check ownership fields.
     if(words[0]!=1u||words[2]!=at||words[3]!=at+OriginalWeaponBankLayout::WeaponBytes||

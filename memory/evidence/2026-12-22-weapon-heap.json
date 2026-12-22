@@ -1,0 +1,8 @@
+{
+  "date":"2026-12-22","base":"8cabdf939db14de177830d32415e3b959907ef8b",
+  "priorFailure":"Install returned true after MarkEngineTouched changed the scene.",
+  "syntheticFaults":["scene","reservation","inactive descriptor contents","lost mapping","generation","overlapping mappings","remap","readback mismatch","readback exception","reservation lost during Live"],
+  "asanUbsan":true,"stagingTests":19,"unchangedStagedHashes":34,
+  "limits":"Source fixture only. Requires exclusive serial access. This header is outside the Android staging manifest. No Android heap installation, audio construction, original actor or teardown proven.",
+  "sharedGameplayVerified":false
+}

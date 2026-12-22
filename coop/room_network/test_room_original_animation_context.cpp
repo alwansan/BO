@@ -459,6 +459,50 @@ int main() {
     OriginalWeaponBankLayout layout{};
     assert(OriginalWeaponBankLayout::Build(0x1000000u,OriginalWeaponBankLayout::Total,layout));
     constexpr uint32_t a=0x2D12ECu+16u*0x24u,b=0x2D12ECu+18u*0x24u;
+    struct ChangingBacking:Backing {
+      IO& target;
+      unsigned fault;
+      bool MarkEngineTouched(){
+        if(!Backing::MarkEngineTouched())return false;
+        if(fault==0)++target.scene;
+        if(fault==1)target.weaponHeapReserved=false;
+        if(fault==2)target.w(b+4,99);
+        if(fault==3)target.blocked=a;
+        return true;
+      }
+      uint64_t Generation(uint32_t p,uint32_t n)const{
+        return touched&&fault==4?2u:Backing::Generation(p,n);
+      }
+    };
+    for(unsigned fault=0;fault<5;++fault){
+      IO probe;ChangingBacking changed{{},probe,fault};
+      OriginalWeaponHeapInstall test;
+      assert(!test.Install(probe,changed,2,16,18,layout));
+      assert(changed.touched&&test.Quarantined()&&!test.Live(probe,changed));
+      assert(!probe.r(a)&&!probe.r(b)&&probe.r(b+4)==(fault==2?99u:0u));
+    }
+    struct MapIO:IO {
+      unsigned calls=0,fault=0;
+      uint8_t* MapHeapDescriptor(uint32_t p,uint32_t n){
+        ++calls;
+        if(calls==2&&fault==0)return Map(a+4,n);
+        if(calls==4&&fault==1)return Map(p+0x100,n);
+        if(calls==6&&fault==2)w(a+4,42);
+        if(calls==6&&fault==3)throw 1;
+        if(calls==8&&fault==4)weaponHeapReserved=false;
+        return Map(p,n);
+      }
+    };
+    for(unsigned fault=0;fault<5;++fault){
+      MapIO probe;probe.fault=fault;
+      OriginalWeaponHeapInstall test;Backing owner;
+      bool ok=false;
+      try{ok=test.Install(probe,owner,2,16,18,layout);}
+      catch(int){assert(fault==3);}
+      assert(ok==(fault==4)&&test.Quarantined()==(fault>0&&fault<4));
+      assert(!test.Live(probe,owner));
+      assert(probe.r(a)==unsigned(fault>=2)&&probe.r(b)==unsigned(fault>=2));
+    }
     io.w(b,1);before=io.m;
     assert(!install.Install(io,backing,2,16,18,layout)&&!backing.touched&&io.m==before);
     io.w(b,0);

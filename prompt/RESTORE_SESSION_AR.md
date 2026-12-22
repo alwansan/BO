@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 354](https://github.com/alwansan/BO/actions/runs/51149971414/job/157967614748) عند 8cabdf9. نجح [البناء](https://github.com/alwansan/BO/actions/runs/51146711545) عند 1ea5b28 و79 اختبارًا وتطابقت 32+2 و137 صفًا. قُرئ قياس 304. لا تكرر 304–354 أو أرشيف 347 و350. أبق مراقبة 294.
+عند الاكتمال افحص الانضمام وStart والفيلم I مع B وD وREADY/COMMIT والتحكم والاتجاه والنهايتين ورفض الإزاحة وV عند R4 عبر `world_windows.py --present --eye --movement --replay`. افحص [اختبار ذاكرة السلاح](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-weapon-heap.json) منفصلًا. حافظ على 350ms والنهايات الأصلية ومنع الكتابات وتخطي الفيلم.
+
 ## 2026-12-22 — تابع [مرشح 354](https://github.com/alwansan/BO/actions/runs/51146711545/job/157956588722) عند 1ea5b28. نجحت الفحوص الستة والمراقب 19+10. لا تكرر البناء أو 304–353 أو أرشيف 347 و350. أبق مراقبة 294.
 بعد نجاح البناء تحقق من هوية الحزمة و32+2 عبر [أداة التحقق](https://github.com/alwansan/BO/blob/experiment/black-coop/coop/analysis/verify_candidate_staging.py) و`2026-12-22-bink-scope.json#mergeOrder`. اقرأ قياس 304 قبل حجز الزوج مرة واحدة وتحديث المتابعة فورًا. افحص I مع B وD وV عند R4 إن توفرت. لا تتخط الفيلم أو تغيّر 350ms أو تستبدل النهايات أو تفعّل الكتابات.
 
