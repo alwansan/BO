@@ -6,7 +6,7 @@ using namespace blackcoop;
 static OriginalHumanProof make(uint8_t peer,uint32_t start){
  OriginalHumanProof p{};
  p.peer=peer;p.frame=1;p.phase=OriginalHumanPhase::ConstructorOwned;
- p.resources={start,start+0x1000,start+0x2000,start+0x3000,
+ p.resources={start,start+0x1000,start+0x2700,start+0x3000,
  start+0x4000,start+0x5000,start+0x6000,start+0x7000,
  start+0x8000,start+0x9000};
  p.nativeOwned=p.setupDone=p.proxyOwned=p.aiBound=true;
@@ -21,6 +21,14 @@ int main(){
   auto malformed=scene;
   malformed.world=0xfffff800u;malformed.p1Actor=malformed.world+0x30u;
   assert(!spans.Bind(malformed));
+  malformed.world=0xfffff000u;malformed.p1Actor=malformed.world+0x30u;
+  assert(!spans.Bind(malformed)); // P1 fits, full world wraps
+  malformed=scene;malformed.physics=scene.p1Owner+0x16bcu;
+  assert(!spans.Bind(malformed));
+  malformed=scene;malformed.npcPool=scene.physics+0x2970u;
+  assert(!spans.Bind(malformed));
+  malformed=scene;malformed.p1Owner=scene.world+0x5cbcu;
+  assert(!spans.Bind(malformed));
   assert(spans.Bind(scene));
   auto p=make(2,0x180000u);
   for(uint32_t actor:{scene.p1Actor-0x8fcu,scene.p1Actor+4u,
@@ -29,11 +37,35 @@ int main(){
    assert(!spans.Advance(p));
   }
   p.resources.actor=scene.p1Actor+0x900u;
+  assert(!spans.Advance(p)); // still inside the core
+  p.resources.actor=scene.world+0x5cc0u;
   assert(spans.Advance(p));
   auto q=make(3,0x1c0000u);
   q.resources.actor=p.resources.actor+0x8fcu;
   assert(!spans.Advance(q));
   q.resources.actor=p.resources.actor+0x900u;
+  assert(spans.Advance(q));
+ }
+ {
+  OriginalHostHumanLanes spans;
+  assert(spans.Bind(scene));
+  auto p=make(2,0x180000u);
+  for(uint32_t input:{p.resources.owner+0x16b0u,p.resources.actor-0x30u,
+      p.resources.weapons-0x30u,scene.physics+0x2970u,scene.npcPool+0x8530u,
+      scene.p1Owner+0x16b0u,0xffffffe0u,0x180904u}){
+   auto bad=p;bad.resources.input=input;
+   assert(!spans.Advance(bad));
+  }
+  p.resources.weapons=0x1a0000u;
+  p.resources.input=p.resources.owner+0x16c0u;
+  assert(spans.Advance(p));
+  auto q=make(3,0x1c0000u);
+  q.resources.owner=p.resources.input+0x30u;
+  assert(!spans.Advance(q));
+  q.resources.owner=p.resources.input+0x40u;
+  q.resources.weapons=p.resources.weapons+0x30u;
+  assert(!spans.Advance(q));
+  q.resources.weapons=p.resources.weapons+0x40u;
   assert(spans.Advance(q));
  }
  assert(lanes.Bind(scene));

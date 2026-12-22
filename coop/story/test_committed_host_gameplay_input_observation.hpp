@@ -73,7 +73,7 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                 auto& proof=proofs[id];proof={};
                 proof.peer=id;proof.phase=OriginalHumanPhase::ConstructorOwned;proof.frame=1;
                 const uint32_t start=0x100000u+uint32_t(id)*0x40000u;
-                proof.resources={start,start+0x1000,start+0x2000,start+0x3000,
+                proof.resources={start,start+0x1000,start+0x2700,start+0x3000,
                     start+0x4000,start+0x5000,start+0x6000,start+0x7000,
                     start+0x8000,start+0x9000};
                 proof.nativeOwned=proof.setupDone=proof.proxyOwned=proof.aiBound=true;
@@ -96,7 +96,7 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                 for(uint8_t id=2;id<=4;++id)if(other&(1u<<(id-1))){
                     auto p=proofs[2];p.peer=id;
                     const uint32_t base=0x100000u+uint32_t(id)*0x40000u;
-                    p.resources={base,base+0x1000,base+0x2000,base+0x3000,
+                    p.resources={base,base+0x1000,base+0x2700,base+0x3000,
                         base+0x4000,base+0x5000,base+0x6000,base+0x7000,
                         base+0x8000,base+0x9000};
                     for(p.frame=1;p.frame<=5;++p.frame){

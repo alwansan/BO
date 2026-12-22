@@ -40,8 +40,32 @@ class OriginalHostHumanLanes final {
   static bool actorBase(uint32_t v)noexcept{
    return addr(v)&&!(v&3u)&&uint64_t(v)+actorBytes<=0x100000000ull;
   }
-  static bool separateActors(uint32_t a,uint32_t b)noexcept{
-   return (a>b?a-b:b-a)>=actorBytes;
+  // Mirror the four separately allocated blocks whose bases are carried
+  // by the lane. The model may be interior to parts, not its allocation base.
+  struct Span {
+   uint32_t base, size;
+   bool overlaps(Span b)const noexcept{
+    return base<uint64_t(b.base)+b.size&&b.base<uint64_t(base)+size;
+   }
+  };
+  using Blocks=std::array<Span,4>;
+  static Blocks storage(const OriginalHumanResources& r)noexcept{
+   return {{{r.actor,actorBytes},{r.owner,0x16c0},{r.input,0x40},{r.weapons,0x40}}};
+  }
+  static Blocks original(const OriginalHumanHostScene& s)noexcept{
+   return {{{s.world,0x5cc0},{s.p1Owner,0x16c0},{s.physics,0x2974},{s.npcPool,0x8540}}};
+  }
+  static bool independent(const Blocks& blocks,uint32_t alignment)noexcept{
+   for(unsigned i=0;i<blocks.size();++i){
+    const auto a=blocks[i];
+    if(!addr(a.base)||a.base%alignment||uint64_t(a.base)+a.size>0x100000000ull)return false;
+    for(unsigned j=0;j<i;++j)if(a.overlaps(blocks[j]))return false;
+   }
+   return true;
+  }
+  static bool disjoint(const Blocks& a,const Blocks& b)noexcept{
+   for(auto x:a)for(auto y:b)if(x.overlaps(y))return false;
+   return true;
   }
  static std::array<uint32_t,10> values(const OriginalHumanResources& r)noexcept{
   return {r.actor,r.owner,r.input,r.weapons,r.model,r.proxy,r.ai,r.animation,r.audio,r.body};
@@ -51,10 +75,10 @@ class OriginalHostHumanLanes final {
      p.phase<OriginalHumanPhase::ConstructorOwned||
      p.phase>OriginalHumanPhase::Gameplay)return false;
    const auto v=values(p.resources);
-   if(!actorBase(v[0])||!separateActors(v[0],scope_.p1Actor))return false;
+   const auto owned=storage(p.resources);
+   if(!independent(owned,16)||!disjoint(owned,original(scope_))||!addr(p.resources.model))return false;
    for(const auto& other:slots_)if(other.peer&&other.peer!=p.peer&&
-      !separateActors(v[0],other.resources.actor))return false;
-  for(unsigned i=0;i<5;i++)if(!addr(v[i]))return false;
+      !disjoint(owned,storage(other.resources)))return false;
   for(unsigned i=0;i<v.size();i++)if(v[i]){
    if(!addr(v[i])||v[i]==scope_.world||v[i]==scope_.p1Actor||
       v[i]==scope_.p1Owner||v[i]==scope_.physics||v[i]==scope_.npcPool)return false;
@@ -92,11 +116,7 @@ public:
   }
   if(!s.originalScene||!s.signedEpoch||!actorBase(s.p1Actor)||s.p1Actor!=s.world+0x30u||
      (s.participants!=3&&s.participants!=7&&s.participants!=15))return false;
-  const std::array<uint32_t,5> roots{s.world,s.p1Actor,s.p1Owner,s.physics,s.npcPool};
-  for(unsigned i=0;i<roots.size();++i){
-   if(!addr(roots[i])||(roots[i]&3u))return false;
-   for(unsigned j=0;j<i;++j)if(roots[i]==roots[j])return false;
-  }
+   if(!independent(original(s),4))return false;
   scope_=s;bound_=true;return true;
  }
  bool Advance(const OriginalHumanProof& p)noexcept{

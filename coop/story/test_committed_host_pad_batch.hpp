@@ -25,7 +25,7 @@ inline void OrdinaryCommittedHostPadBatch(){
         for(uint8_t id=2;id<=count;++id){
             auto& proof=proofs[id];proof.peer=id;
             const uint32_t start=0x100000u+uint32_t(id)*0x40000u;
-            proof.resources={start,start+0x1000,start+0x2000,start+0x3000,
+            proof.resources={start,start+0x1000,start+0x2700,start+0x3000,
                 start+0x4000,start+0x5000,start+0x6000,start+0x7000,
                 start+0x8000,start+0x9000};
             proof.nativeOwned=proof.setupDone=proof.proxyOwned=proof.aiBound=true;

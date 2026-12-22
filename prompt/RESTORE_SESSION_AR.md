@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 342](https://github.com/alwansan/BO/actions/runs/50954992127) عند fe8c06f دون تكرار 304–342. أبقِ مراقبة 294.
+افحص 157303380432 ثم `world_windows.py --present --eye` دون تمديد 350ms. بعد الإطلاق أُصلح تداخل ذاكرة اللاعبين على أساس 7396cbc؛ راجع CI للتعديل المنفصل. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-22-preview342-build.md).
+
 ## 2026-12-22 — بدأ [زوج 342](https://github.com/alwansan/BO/actions/runs/50954992127) عند fe8c06f بعد تحقق البناء و25 بصمة وقياس 304. لا تكرر 304–342. أبقِ مراقبة 294.
 افحص المهمة 157303380432 عند اكتمالها: المنتقي وfixture_game_log_confirmed وroom_joined ثم `world_windows.py --present --eye` لكل نافذة. لا تمدد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview342-build.json).
 
