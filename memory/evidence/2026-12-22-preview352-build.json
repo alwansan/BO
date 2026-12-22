@@ -1,0 +1,17 @@
+{
+  "date":"2026-12-22","version":352,"build":51086022217,"attempt":1,
+  "source":"4cef7fb7d0baf7afcd6e178ade7060e16641712b","conclusion":"success",
+  "observer":157743343763,"candidate":157743656655,"observerPassed":[19,10],"candidatePassed":[15,35],
+  "checks":"2026-12-22-prior-present-replay.json#mergeOrder","archiveMatches":31,"candidateLogMatches":32,
+  "logOnly":"runtime/kernel/coop_stage_resource_contract.hpp",
+  "metadataArtifact":17558733077,"metadataDigestVerified":true,"encryptedArtifact":17557979162,
+  "apkSha256":"a15378f20b38ff60f221c9501e165a8078b7c979498e127798c7233b2b40ac25","apkBytes":22370927,
+  "package":"org.bocoop.black.roomnet","wire":14,"profile":14,"apkBuilt":true,"debugSignature":true,
+  "packageAndActivity":true,"jniExport":true,"noOriginalAssets":true,"sharedCampaignVerified":false,
+  "offline304Rechecked":{"job":156177589449,"step":"measured","phase":"draw","boot_taper_motion":true,"horizontal_shift_stable_background":true},
+  "lab":"362a1de12bea8d8eda68dcc3e09805fc93935d0e","run":51089041683,"workflowNumber":157,
+  "labAttempt":1,"job":157753904001,"mode":"dual","isoMode":"fixture-provider","statusAtCheck":"in_progress",
+  "archiveReview":{"versions":[350,351,352],"archiveMatchesEach":31,"candidateLogMatchesEach":32,
+    "nextBuildField":"sdk_resource_witness","localChecks":["LF","CRLF","duplicate field","duplicate path"],"newArchiveVerified":false},
+  "sharedGameplayVerified":false
+}
