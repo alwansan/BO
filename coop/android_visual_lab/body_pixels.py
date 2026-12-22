@@ -179,19 +179,38 @@ def background_samples(data, pose):
     return patches
 
 
-def background_hint(a, b):
-    if not a or not b or a[:2] != b[:2] or len(a) < 5 or len(b) < 5:
+def background_hint(a, b, *, diagnostic=None):
+    def unknown(reason):
+        if diagnostic is not None:
+            diagnostic["passive_background_unknown"] = reason
         return "unknown"
+
+    if diagnostic is not None:
+        diagnostic.pop("passive_background_unknown", None)
+    if not a or not b or len(a) < 5 or len(b) < 5:
+        return unknown("missing-pose")
+    if a[:2] != b[:2]:
+        return unknown("different-size")
     common = a[4].keys() & b[4].keys()
-    if len({col for col, row in common}) < 2 or len({row for col, row in common}) < 2:
-        return "unknown"
+    if not common:
+        if not a[4] and not b[4]:
+            return unknown("no-texture-both")
+        if not a[4] or not b[4]:
+            return unknown("no-texture-before" if not a[4] else "no-texture-after")
+        return unknown("disjoint-tiles")
+    if len(common) == 1:
+        return unknown("one-tile")
+    if len({col for col, row in common}) < 2:
+        return unknown("one-column")
+    if len({row for col, row in common}) < 2:
+        return unknown("one-row")
     for k in common:
         left, right = a[4][k], b[4][k]
         # Turn and offline review probes also use this helper with 144
         # single-channel values. Never mix the two layouts or count bytes
         # as independent pixels in a full RGB tile.
         if len(left) != len(right) or len(left) not in (144, 432):
-            return "unknown"
+            return unknown("tile-layout")
         stride = len(left) // 144
         matches = sum(all(abs(left[i+c]-right[i+c]) <= 8 for c in range(stride))
                       for i in range(0, len(left), stride))
@@ -373,8 +392,10 @@ def summarize_motion(active, before, after):
             # move opposite edges apart or together, not leave one fixed.
             shifted |= ((head*dy > 0 and abs(head) >= threshold)
                         or (left*right < 0 and width*dy > 0 and abs(width) >= max(2, threshold//3)))
-    return {"both_views_before": len(before) == 2 and all(map(complete, before)),
+    diagnostic = {}
+    background = background_hint(a, b, diagnostic=diagnostic)
+    return {**diagnostic, "both_views_before": len(before) == 2 and all(map(complete, before)),
             "both_views_after": len(after) == 2 and all(map(complete, after)),
-            "passive_background": background_hint(a, b),
+            "passive_background": background,
             "passive_view_comparable": comparable,
             "passive_view_shift": shifted}

@@ -250,6 +250,27 @@ class BodyPixels(unittest.TestCase):
             self.assertNotIn("alignment_region", info)
             self.assertNotIn("lower_alignment", info)
 
+    def test_unknown_background_reason_never_authorizes_host_action(self):
+        from dual_runner import host_action_allowed
+        def pose(x, keys):
+            return (160, 96, x, 80, {key: bytes(432) for key in keys}, 12, 20)
+        full = [(20, 27), (35, 40)]
+        start, end = pose(70, full), pose(85, full)
+        good = summarize_motion(0, [start]*2, [end]*2)
+        self.assertNotIn("passive_background_unknown", good)
+        self.assertTrue(host_action_allowed(dict(host=good, guest=good)))
+        for before, after, reason in (
+                ([], [], "no-texture-both"), ([], full, "no-texture-before"),
+                (full, [], "no-texture-after"), (full, [(65, 53)], "disjoint-tiles"),
+                (full, full[:1], "one-tile"), ([(20, 27), (20, 40)], None, "one-column"),
+                ([(20, 27), (35, 27)], None, "one-row")):
+            hint = summarize_motion(0, [start, pose(70, before)],
+                                    [end, pose(85, before if after is None else after)])
+            self.assertTrue(hint["passive_view_shift"])
+            self.assertEqual(hint["passive_background"], "unknown")
+            self.assertEqual(hint["passive_background_unknown"], reason)
+            self.assertFalse(host_action_allowed(dict(host=hint, guest=good)))
+
     def test_passive_background_distinguishes_camera_shift_and_blank(self):
         from body_pixels import background_samples
         def sample(shift, pan, textured=True):
