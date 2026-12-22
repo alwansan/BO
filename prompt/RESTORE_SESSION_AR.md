@@ -1,3 +1,6 @@
+## 2026-12-22 — فشل [زوج 347](https://github.com/alwansan/BO/actions/runs/51003265011) بعد حركة المضيف. لا تكرر 304–347. أبقِ مراقبة 294.
+افحص ENDPOINT347 من black-coop-347-endpoint-review.yml لتحديد سبب ValueError من الأرشيف وحده. لا تستبدل لقطة النهاية. ظهر P2 داخل Present في 3/3 عينات W32 قبل الحركة. مهلة 350ms ثابتة ولا تفعيل للاعب الثاني أو تطبيق الأحداث.
+
 ## 2026-12-22 — تابع [زوج 347](https://github.com/alwansan/BO/actions/runs/51003265011) عند 2674df2. لا تكرر 304–347. أبقِ مراقبة 294.
 تحققت [الحزمة والبصمات الـ29 وقياس 304](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-build.json). عند اكتمال 157461255287 افحص تطابق التثبيت والمنتقي وfixture_picker_launcher_wait_sent وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن W32 وP وفجوات المصدر والاستلام وتكرار الانتهاء عبر `world_windows.py --present --eye` وغياب طلب الضيف مع 21/33. ثبّت 350ms وأبقِ P2 وتطبيق أحداث الضيف محجوبين.
 

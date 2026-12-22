@@ -1,0 +1,51 @@
+name: Classify archived 347 motion endpoint failure
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-347-endpoint-review.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify archive from 51003265011
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17525603044/zip > paired.zip
+          echo "ef513799c4fec52dacf13fed0a14db6514c33f5bb0e38a7fe484de180d7a4b94  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Report only fixed failure class and endpoint presence
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f paired.tar.gz paired.cms paired.zip' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in paired.cms -out paired.tar.gz
+          unset PRIVATE_KEY
+          python3 -I - <<'PY'
+          import re, tarfile
+          labels = {b'Invalid screencap':'header', b'Invalid screencap dimensions':'dimensions',
+                    b'Incomplete or corrupt screencap':'framing', b'process unavailable':'process',
+                    b'process start unavailable':'start', b'boot identity unavailable':'boot'}
+          found = set()
+          failures = []
+          with tarfile.open('paired.tar.gz', 'r:gz') as archive:
+              for item in archive:
+                  if not item.isreg(): continue
+                  if item.name == './failure-stage.txt' and item.size <= 256:
+                      failures.append(labels.get(archive.extractfile(item).read(), 'unknown'))
+                  m = re.fullmatch(r'\./(host|guest)-pair/[0-9]+-after-host-move\.(png|xml)', item.name)
+                  if m and item.size: found.add(m.groups())
+          assert len(failures) == 1
+          print('ENDPOINT347', failures[0], *[int((r,k) in found) for r in ('host','guest') for k in ('png','xml')])
+          PY
