@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-22","version":354,"build":51146711545,"attempt":1,
+  "source":"1ea5b2810dcf4ce0e6cc8db23b564fb38414099e",
+  "preflightPassed":[51145702717,51145702716,51145702730,51145702758,51145702768,51145702739],
+  "certificateJob":157051726881,"publicKeyContinuity":true,"validAtDispatch":true,
+  "observer":157956226683,"observerPassed":[19,10],"candidate":157956588722,
+  "candidateStatusAtCheck":"in_progress","step":"Compile isolated Android baseline with bounded parallelism",
+  "checks":"2026-12-22-bink-scope.json#mergeOrder","localStagedMatches":34,
+  "localSyntheticArchive":{"packagingMatches":32,"sdkMatches":2,"allLogMatches":137,"verifierTests":2},
+  "historicalCalibration":{"version":353,"metadata":17580081859,"candidate":157911437360,"packagingMatches":31,"sdkMatches":1,"allLogMatches":136},
+  "archiveVerified":false,"pairDispatched":false,"sharedGameplayVerified":false
+}
