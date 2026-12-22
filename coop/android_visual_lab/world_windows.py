@@ -45,7 +45,80 @@ def compare_windows(summary):
     return rows
 
 
+def compare_eye_gaps(summary):
+    gate = summary.get("motion_gate", {})
+    groups = {}
+    for role in MARKERS:
+        baselines = gate.get("baseline_eye_gaps", {}).get(role)
+        count = len(gate.get("baseline_pairs", {}).get(role, []))
+        if baselines is not None and (not isinstance(baselines, list) or len(baselines) != count):
+            raise ValueError("unmatched eye gap windows")
+        for i in range(count):
+            groups[f"{role}-baseline-{i+1}"] = baselines[i] if baselines else None
+        groups[role+"-move"] = gate.get("movement_eye_gaps", {}).get(role)
+    for i, sample in enumerate(summary.get("body_settle", {}).get("samples", []), 1):
+        groups[f"settle-{i}"] = sample.get("eye_gaps")
+
+    def decode(events):
+        if (not isinstance(events, list) or len(events) > 360 or
+                any(type(e) is not int or not 1 <= e <= 16 for e in events)):
+            return None
+        labels = ("eye-to-return", "post", "between-updates", "entry-to-eye", "distributed")
+        return [[label for bit, label in enumerate(labels) if e & (1 << bit)] for e in events]
+
+    return {key: {role: decode(groups[key].get(role)) if isinstance(groups[key], dict) else None
+                  for role in MARKERS} for key in compare_windows(summary)}
+
+
+def present_counts(report):
+    """Keep complete call totals separate from bucket-presence counts."""
+    names = ("no_request", "not_composed", "composed", "no_swap_image")
+    if not isinstance(report, dict) or report.get("status") != "observed":
+        return None
+    buckets, calls = report.get("buckets"), report.get("present_calls")
+    if (type(buckets) is not int or not 1 <= buckets < 360
+            or not isinstance(calls, dict) or set(calls) != set(names)):
+        return None
+    for name in names:
+        seen, count = report.get(name), calls[name]
+        if (type(seen) is not int or type(count) is not int
+                or not 0 <= seen <= buckets or not seen <= count <= 9999 * seen):
+            return None
+    if sum(report[name] for name in names) < buckets:
+        return None
+    return dict(calls, total=sum(calls.values()))
+
+
+def compare_present(summary):
+    # Baseline retries and settling samples each share one aggregate per
+    # viewer. Do not duplicate it across captures or fill partial intervals.
+    gate = summary.get("motion_gate", {})
+    groups = {}
+    for role in MARKERS:
+        if role in summary.get("movement_gestures_sent", []):
+            groups[role + "-baseline"] = gate.get("baseline_present", {}).get(role, {})
+            groups[role + "-move"] = gate.get("present_windows", {}).get(role + "-move", {})
+    settle = summary.get("body_settle", {})
+    if settle.get("samples"):
+        groups["settle"] = settle.get("settle_present", {})
+    return {phase: {role: present_counts(group.get(role)) for role in MARKERS}
+            for phase, group in groups.items()}
+
+
 if __name__ == "__main__":
+    import argparse
     import json
     import sys
-    print(json.dumps(compare_windows(json.load(sys.stdin)), indent=2))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--present", action="store_true", help="include separate Present call totals")
+    parser.add_argument("--eye", action="store_true", help="include sampled native eye gap segments")
+    args = parser.parse_args()
+    summary = json.load(sys.stdin)
+    result = compare_windows(summary)
+    if args.present or args.eye:
+        result = {"windows": result}
+        if args.present:
+            result["present"] = compare_present(summary)
+        if args.eye:
+            result["eye"] = compare_eye_gaps(summary)
+    print(json.dumps(result, indent=2))

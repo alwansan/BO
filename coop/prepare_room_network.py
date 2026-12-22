@@ -1393,11 +1393,13 @@ void CoopStageTerminal(X86Context& ctx, uint8_t*) {
 // its player2 after vanilla 1F1080, not inside a frontend/menu callback.
 X86_EXTERN_FUNC(__imp__sub_001F1080);
 X86_FUNC(sub_001F1080) {
-    blackcoop::OriginalLocalFrameGapTrace().Enter(); // shadow callback count, not lifetime proof
+    blackcoop::OriginalLocalFrameGapTrace().Enter(SDL_GetTicks());
     blackcoop::ObserveStageDispatch(true);
     __imp__sub_001F1080(ctx,base); // original gameplay MUST execute once
+    blackcoop::OriginalLocalFrameGapTrace().Returned(SDL_GetTicks());
     blackcoop::ObserveStageDispatch(false);
     blackcoop::ObserveOriginalPostWorldFrame(ctx);
+    blackcoop::OriginalLocalFrameGapTrace().Finished(SDL_GetTicks());
 }
 
 // Original unit unlink and link both take the unit at entry ESP+4.

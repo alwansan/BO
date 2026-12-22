@@ -84,6 +84,7 @@ public:
 struct OriginalFrameGapDiagnostic {
     bool report=false;
     unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
+    unsigned slowSegments=0;
 };
 // Missing eye-path sample reasons observed on this same thread. A bit is
 // negative diagnostic evidence only, never a lifetime or readiness token.
@@ -94,10 +95,22 @@ enum class OriginalEyeSkip : unsigned {
 class OriginalFrameGapTrace final {
     OriginalFrameSceneScope prior_{};
     uint64_t eyeAt_=0;
+    uint64_t returned_=0, finished_=0, entered_=0, lastReport_=0;
+    unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
 public:
-    void Enter() noexcept { if(eyeAt_ && entries_<30u) ++entries_; }
+    void Enter(uint64_t at=0) noexcept {
+        if(eyeAt_ && entries_<30u) ++entries_;
+        entered_=at;
+    }
+    void Returned(uint64_t at) noexcept { returned_=at; }
+    void Finished(uint64_t at) noexcept { finished_=at; }
+    bool SampleSlow(unsigned mask,uint64_t at) noexcept {
+        if(!mask || !at || reports_>=360u ||
+           (lastReport_ && (at<lastReport_ || at-lastReport_<2000u))) return false;
+        lastReport_=at;++reports_;return true;
+    }
     void EyeSkipped(OriginalEyeSkip reason) noexcept {
         if(eyeAt_) skips_|=static_cast<unsigned>(reason);
     }
@@ -121,8 +134,19 @@ public:
                 const auto delta=at-eyeAt_;
                 out.gapBucket=delta<=100u?1u:delta<=350u?2u:delta<=1000u?3u:4u;
                 out.report=delta>350u;
+                // Only partition an uninterrupted eye -> return -> post work
+                // complete -> next world entry -> eye sequence on this thread.
+                if(out.report && !out.faults && !skips_ && entries_==1 && posts_==1 &&
+                   eyeAt_<=returned_ && returned_<=finished_ && finished_<=entered_ && entered_<=at){
+                    out.slowSegments=(returned_-eyeAt_>350u?1u:0u) |
+                        (finished_-returned_>350u?2u:0u) |
+                        (entered_-finished_>350u?4u:0u) |
+                        (at-entered_>350u?8u:0u);
+                    if(!out.slowSegments) out.slowSegments=16u;
+                }
             }
         }
+        returned_=finished_=entered_=0;
         prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
         return out;
     }

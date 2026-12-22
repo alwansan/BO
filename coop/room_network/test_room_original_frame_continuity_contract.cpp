@@ -107,6 +107,32 @@ int main(){
         trace.LifecycleBoundary();a=trace.Eye(changed,8600);
         assert(a.report&&a.entryBucket==0&&a.postBucket==0&&a.faults==16);
     }
+    {
+        OriginalFrameGapTrace trace;const auto scope=P(1).scene;
+        uint64_t at=100;
+        trace.Eye(scope,at);
+        for(unsigned mask=0;mask<16;++mask){
+            at+=350+(mask&1);trace.Returned(at);trace.Post(scope);
+            at+=350+!!(mask&2);trace.Finished(at);
+            at+=350+!!(mask&4);trace.Enter(at);
+            at+=350+!!(mask&8);
+            assert(trace.Eye(scope,at).slowSegments==(mask?mask:16u));
+        }
+        for(int fault=0;fault<6;++fault){
+            trace.Returned(at+1);trace.Post(scope);
+            if(fault!=0)trace.Finished(at+2);
+            if(fault==1)trace.Enter(at+3);
+            if(fault==2)trace.LifecycleBoundary();
+            if(fault==3)trace.EyeSkipped(OriginalEyeSkip::Throttle);
+            trace.Enter(fault==4?at+1:at+400);
+            auto next=scope;if(fault==5)++next.episode;
+            at+=500;assert(!trace.Eye(next,at).slowSegments);
+        }
+        assert(!trace.SampleSlow(0,100)&&trace.SampleSlow(4,100));
+        assert(!trace.SampleSlow(4,99)&&!trace.SampleSlow(4,2099));
+        for(unsigned i=1;i<360;++i)assert(trace.SampleSlow(4,100+2000*i));
+        assert(!trace.SampleSlow(4,720100));
+    }
     // Every early eye exit is classified only within an existing exact
     // observation interval; successful/invalid endpoints reset the bits.
     {

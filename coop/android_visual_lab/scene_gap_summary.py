@@ -280,6 +280,27 @@ def body_gpu_interval(before, after):
     return dict(status="observed" if any(counts.values()) else "no-marker", **counts)
 
 
+def eye_gap_interval(before, after):
+    """Sampled wall-clock gaps on one engine thread; no cross-device timing."""
+    if not isinstance(before, Snapshot) or not isinstance(after, Snapshot):
+        return None
+    error, rows = _native_delta(before, after)
+    if error:
+        return None
+    masks = []
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return None
+        payload = report_payload(match[2])
+        if payload.startswith(b"BO_EYE_GAP"):
+            marker = re.fullmatch(rb"BO_EYE_GAP_S([1-9]|1[0-6])", payload)
+            if not marker or len(masks) >= 360:
+                return None
+            masks.append(int(marker[1]))
+    return masks
+
+
 def pair_present_interval(before, after):
     """Bucket presence and, when available, counts of Vulkan Present calls."""
     error, rows = _native_delta(before, after)

@@ -1,0 +1,15 @@
+{
+  "date":"2026-12-22","version":341,"source":"85d97134a7a3306f36af1401f31575bf9ba804eb",
+  "build":50902854159,"observer":157127497566,"candidate":157127752361,"conclusion":"success",
+  "observerSuitesPassed":[16,10],"candidateSuitesPassed":[15,32],
+  "checks":"2026-12-22-preview341-preflight.json#mergeOrder","matchedStagedHashes":22,
+  "apkSha256":"8ddbe62136d7237e1cc52e18a2a8e8075f6c868f6abf28d87ab25201d3c28f74","apkBytes":22365599,
+  "package":"org.bocoop.black.roomnet","debugSignature":true,"jniExport":true,
+  "wire":14,"profile":14,"packageAndActivity":true,"noOriginalAssets":true,
+  "encryptedArtifact":17482364735,"metadataArtifact":17482843376,"metadataDigestVerified":true,
+  "offline304Rechecked":{"run":50614336938,"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "lab":"2a1e520ba31f936a5879ff398fa63aff2dbabeab","labCiPassed":[50903332103,50903332357],
+  "labMode":"dual","isoMode":"fixture-provider","run":50905812052,"job":157137610878,
+  "workflowNumber":146,"attempt":1,"statusAtDispatch":"in_progress",
+  "installedPairVerifiedAtDispatch":false,"sharedGameplayVerified":false
+}

@@ -557,8 +557,14 @@ int main() {
             frame_source=(root/'src/game/cheats.cpp').read_text(encoding='utf-8').split(
                 'X86_FUNC(sub_001F1080) {',1)[1].split('\n}',1)[0]
             self.assertEqual(frame_source.count('__imp__sub_001F1080(ctx,base)'),1)
-            self.assertLess(frame_source.index('OriginalLocalFrameGapTrace().Enter()'),
+            self.assertLess(frame_source.index('OriginalLocalFrameGapTrace().Enter(SDL_GetTicks())'),
                             frame_source.index('__imp__sub_001F1080(ctx,base)'))
+            self.assertLess(frame_source.index('__imp__sub_001F1080(ctx,base)'),
+                            frame_source.index('OriginalLocalFrameGapTrace().Returned(SDL_GetTicks())'))
+            self.assertLess(frame_source.index('OriginalLocalFrameGapTrace().Returned(SDL_GetTicks())'),
+                            frame_source.index('ObserveStageDispatch(false)'))
+            self.assertLess(frame_source.index('ObserveOriginalPostWorldFrame(ctx)'),
+                            frame_source.index('OriginalLocalFrameGapTrace().Finished(SDL_GetTicks())'))
             self.assertLess(frame_source.index('__imp__sub_001F1080(ctx,base)'),
                             frame_source.index('ObserveOriginalPostWorldFrame(ctx)'))
             checkpoint_source=(root/'src/game/cheats.cpp').read_text(encoding='utf-8').split(

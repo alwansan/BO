@@ -1,3 +1,9 @@
+## 2026-12-22 — حُلّل [زوج 341](https://github.com/alwansan/BO/actions/runs/50905812052) عند 2a1e520. لا تكرر 304–341. أبقِ مراقبة 294.
+فجوات المصدر والاستلام وانتهاء الصلاحية 11/11، غاب طلب الضيف 19/31. افحص CI لقياس أجزاء الفجوة ثم تحقق من [25 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview342-preflight.json) وقياس 304 قبل الزوج التالي. استخدم world_windows.py --present --eye. لا تمدد 350ms ولا تطلب اختبار هاتف. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-22-preview341-build.md).
+
+## 2026-12-22 — بدأ [زوج 341](https://github.com/alwansan/BO/actions/runs/50905812052) عند 2a1e520 مرة واحدة بعد تحقق البناء والبصمات وقياس 304. لا تكرر 304–341.
+راجع نتيجة المهمة 157137610878: fixture_game_log_confirmed والمنتقي وفتح الصورة للطرفين ثم room_joined وStart وCOMMIT. استخدم world_windows.py --present وقارن نهايتي الحركة دون تمديد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview341-build.json).
+
 ## 2026-12-22 — بدأ [بناء 341](https://github.com/alwansan/BO/actions/runs/50902854159) مرة واحدة عند 85d9713. لا تكرر البناء أو تجارب 304–340.
 تحقق من المرشح 157127752361 والهوية والبصمات الـ22 وفحص المختبر اللاحق، وأعد قراءة قياس 304 قبل حجز الزوج وتحديث المتابعة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-22-preview341-build.md). افحص fixture_game_log_confirmed والمنتقي وroom_joined ثم world_windows.py دون تمديد 350ms.
 

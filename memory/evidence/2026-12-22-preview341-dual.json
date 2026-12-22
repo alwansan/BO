@@ -1,0 +1,19 @@
+{
+  "buildEvidence":"2026-12-22-preview341-build.json","run":50905812052,"job":157137610878,
+  "lab":"2a1e520ba31f936a5879ff398fa63aff2dbabeab","workflowConclusion":"success","encryptedArtifact":17485766537,
+  "both":{"installedMatches":true,"providerCopy":true,"picker":true,"selected":true,"imageOpened":true,
+    "fixtureGameLogConfirmed":false,"importWaitAttempted":false,"importWaitSent":null,
+    "renderPercent":67,"memory256MiB":{"total":11,"available":5},"sameFolder":true,"orderedCommit":true},
+  "route":"single","retry":false,"roomJoined":true,"hostStart":true,"bothPadsSample":16,"guestNiceDelta":0,
+  "hostGuest":{"filmSamples":[28,29],"silentBink":[27,28],"silentStream":[27,28],"mixerOk":[27,28],"mixerFailed":[0,0],
+    "heading90":[true,true],"correctionInside":[4,2],"clipHistory":[127,138]},
+  "rearTurn4Ms":8000,"movementInside":13,"movementTotal":13,
+  "eachWindow":["source","receipt","repeat"],"windowCounts":{"baseline":6,"movement":2,"settle":3},
+  "presentMissingTotalByViewer":{"host":{"hostBaseline":[4,14],"hostMove":[0,5],"guestBaseline":[3,15],"guestMove":[0,5],"settle":[4,6]},
+    "guest":{"hostBaseline":[26,42],"hostMove":[8,13],"guestBaseline":[28,44],"guestMove":[11,18],"settle":[13,18]}},
+  "reciprocalBaselines":0,"hostMoveEnd":["alignment-legs-boots","edge-or-incomplete"],
+  "guestMoveEnd":["silhouette-boot-taper","absent"],"passiveBackground":["unknown","unknown"],
+  "reciprocalSettle":[true,false,true],"guestWholeTraceZeroBothEmpty":1,"movementZeroBothEmpty":0,
+  "cappedSceneReportsPerRole":{"351to1000ms":8,"over1000ms":8,"eachEntry":1,"eachPost":1,"faults":0,"skips":0},
+  "hostFire":false,"sharedGameplayVerified":false
+}

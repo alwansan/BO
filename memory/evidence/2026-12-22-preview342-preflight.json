@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-22","base":"2a1e520ba31f936a5879ff398fa63aff2dbabeab",
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd","2026-12-21-preview338-preflight.json#replaceOrAdd","2026-12-21-preview339-preflight.json#replaceOrAdd","2026-12-21-preview340-preflight.json#replaceOrAdd","2026-12-22-preview341-preflight.json#replaceOrAdd","2026-12-22-preview342-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/game/cheats.cpp":"8bf4c55f55d3a36d7c11fd6a34b49a83f6eea8b0b9c5cacb365e08dea7234319",
+    "src/coop/room_original_eye_witness.hpp":"2a456f4a24bb6ec2760258cbc4fcc7071ebc0040ea95f302075ac0ee4136b5d7",
+    "src/coop/room_original_frame_continuity_contract.hpp":"30a29da9033fab85e24ba8c9dc5e8e10c6527f190f565780675c6202acf17778"
+  },
+  "expectedHashes":25,"visualTests":202,"stagingTests":16,"frameAsanUbsan":true,"freshnessMs":350,"liveSegmentsVerified":false
+}

@@ -24,6 +24,19 @@ class SceneGapTests(unittest.TestCase):
         self.anchor = row(1, b"unrelated private text 123.45.67.89")
         self.before = snap(self.anchor)
 
+    def test_eye_gap_intervals(self):
+        from scene_gap_summary import eye_gap_interval
+        def trace(*codes):
+            return snap(self.anchor, *(row(i+2, b"BO_EYE_GAP_S"+code)
+                                       for i, code in enumerate(codes)))
+        self.assertEqual(eye_gap_interval(trace(b"1"), trace(b"1", b"4", b"16")), [4, 16])
+        self.assertEqual(eye_gap_interval(self.before, self.before), [])
+        for code in (b"0", b"04", b"17", b"1 private"):
+            self.assertIsNone(eye_gap_interval(self.before, trace(b"4", code)))
+        self.assertIsNone(eye_gap_interval(self.before, trace(*([b"1"]*361))))
+        self.assertIsNone(eye_gap_interval(self.before, snap(self.anchor, self.anchor)))
+        self.assertIsNone(eye_gap_interval(self.before, snap(self.anchor, identity=(b"123", b"457", BOOT))))
+
     def test_pair_present_buckets_skip_crossing_and_reject_bad_masks(self):
         from scene_gap_summary import pair_present_interval
         def trace(*masks):

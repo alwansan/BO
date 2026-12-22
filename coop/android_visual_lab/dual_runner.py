@@ -23,7 +23,7 @@ from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
                                summarize_confirm_interval, summarize_stage_opens, resource_open_hint,
                                touch_look_interval, body_gpu_interval, preview_target_interval,
-                               pair_present_interval, STORY_STEPS, ROOM_ROW)
+                               pair_present_interval, eye_gap_interval, STORY_STEPS, ROOM_ROW)
 
 
 def room_menu_back_key(tsv):
@@ -753,6 +753,11 @@ def left_correction_needed(previous, progress, behind=False):
     return True
 
 
+def eye_gaps(start, end):
+    return {role: eye_gap_interval(start[i], end[i])
+            for i, role in enumerate(("host", "guest"))}
+
+
 def record_gpu_interval(report, step, start, end):
     # Results are asynchronous. These are log windows, not frame IDs.
     report.setdefault("depth_windows", {})[step] = {
@@ -1016,6 +1021,7 @@ def motion_baseline(devices, before, role, trace, last_end):
             # First journal appearance only. A delayed entry cannot identify
             # the frame that expired, and silence does not imply freshness.
             trace.setdefault("baseline_world_hints", {}).setdefault(role, []).append(world_hints(delta))
+            trace.setdefault("baseline_eye_gaps", {}).setdefault(role, []).append(eye_gaps(last_end, current))
         trace.setdefault("baseline_pairs", {}).setdefault(role, []).append(labels)
         trace.setdefault("baseline_rejections", {}).setdefault(role, []).append(rejections)
         if (all(baseline) or attempt == 2 or last_end is None
@@ -1047,6 +1053,7 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
             return
         trace.setdefault("clip_windows", {})[role + "-move"] = clips
         trace.setdefault("movement_world_hints", {})[role] = world_hints(interval)
+        trace.setdefault("movement_eye_gaps", {})[role] = eye_gaps((host, guest), end)
         record_gpu_interval(trace, role + "-move", (host, guest), end)
         # Review all validated pre-input pairs together, after the gesture.
         # Exclude the crossing bucket once. These calls cannot identify
@@ -1087,6 +1094,7 @@ def observe_unconfirmed_bodies(devices, before, last_end, report):
             # Use only this capture interval. Journal events cannot identify
             # the exact presented frame or fill in a missing motion endpoint.
             result = {"clips": clips, "world_hints": world_hints(interval)}
+            result["eye_gaps"] = eye_gaps(last_end, end)
             record_gpu_interval(result, "settle", last_end, end)
             for viewer, role in enumerate(("host", "guest")):
                 result[role] = {}

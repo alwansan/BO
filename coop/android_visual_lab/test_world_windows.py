@@ -1,10 +1,44 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
 
-from world_windows import compare_windows
+from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_native_eye_segments_match_only_their_capture(self):
+        from world_windows import compare_eye_gaps
+        gate = {"baseline_pairs": {"guest": [[]]}, "baseline_world_hints": {"guest": [{}]},
+                "baseline_eye_gaps": {"guest": [{"host": [4, 10], "guest": []}]},
+                "movement_eye_gaps": {"guest": {"guest": [True], "host": [16]}}}
+        summary = {"movement_gestures_sent": ["guest"], "motion_gate": gate,
+                   "body_settle": {"samples": [{}]}}
+        self.assertEqual(compare_eye_gaps(summary), {
+            "guest-baseline-1": {"host": [["between-updates"], ["post", "entry-to-eye"]], "guest": []},
+            "guest-move": {"host": [["distributed"]], "guest": None},
+            "settle-1": {"host": None, "guest": None}})
+        gate["baseline_eye_gaps"]["guest"] = []
+        with self.assertRaises(ValueError):
+            compare_eye_gaps(summary)
+
+    def test_call_totals_are_never_per_capture_or_per_bucket(self):
+        calls = dict(no_request=10, not_composed=0, composed=9, no_swap_image=0)
+        report = dict(status="observed", buckets=3, no_request=3, not_composed=0,
+                      composed=3, no_swap_image=0, present_calls=calls)
+        summary = {"movement_gestures_sent": ["host"], "motion_gate": {
+            "baseline_present": {"host": {"guest": report}},
+            "present_windows": {"host-move": {"host": report}}},
+            "body_settle": {"samples": [{}, {}, {}], "settle_present": {"guest": report}}}
+        expected = dict(calls, total=19)
+        self.assertEqual(compare_present(summary), {
+            "host-baseline": {"host": None, "guest": expected},
+            "host-move": {"host": expected, "guest": None},
+            "settle": {"host": None, "guest": expected}})
+        for bad in (dict(status="present-sequence-gap"), dict(status="present-budget-reached"),
+                    dict(buckets=7), dict(buckets=0), dict(no_request=0), dict(composed=True),
+                    dict(present_calls=None), dict(present_calls=dict(calls, composed=2)),
+                    dict(present_calls=dict(calls, private=1))):
+            self.assertIsNone(present_counts(dict(report, **bad)))
+
     def test_all_reviewed_markers_pass_the_live_filter(self):
         from dual_runner import world_hints
         from world_windows import MARKERS
