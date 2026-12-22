@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [بناء 342](https://github.com/alwansan/BO/actions/runs/50951508494) مرة واحدة عند b55453c بعد نجاح فحوص 97c1145 الستة. لا تكرر البناء أو 304–341.
+نجح المراقب 157291774056. تحقق من المرشح 157291978654 وهوية الحزمة و[25 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview342-preflight.json)، ثم اقرأ OFFLINE_PREVIEW 304 قبل حجز زوج 342 مرة واحدة وتحديث المتابعة. افحص `world_windows.py --present --eye` دون تمديد 350ms. أبقِ مراقبة 294.
+
 ## 2026-12-22 — فحوص [97c1145](https://github.com/alwansan/BO/commit/97c1145e337a7dd87fd3b1c7e7d9a6a90484315f) قبل 342. لا تكرر 304–341. أبقِ مراقبة 294.
 نجح 50948064783 و50948064814. راجع [المصدر](https://github.com/alwansan/BO/actions/runs/50948064879) و50948064800 و50948064791 و50948064939 ثم تحقّق من عدم حجز 342 قبل بناء واحد. طابق 25 بصمة واقرأ قياس 304 قبل الزوج. قارن `world_windows.py --present --eye` دون تمديد 350ms.
 
