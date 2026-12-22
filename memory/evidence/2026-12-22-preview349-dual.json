@@ -1,0 +1,23 @@
+{
+  "version":349,"build":51026169701,"run":51028830718,"job":157547329310,
+  "sourceAndLab":"1a8b98c40b290a0d1ea0b7b4a501196717fbd5ee","workflowNumber":154,
+  "attempt":1,"conclusion":"success","encryptedArtifact":17537172089,
+  "installedPairMatchesInput":true,"roleOrder":["host","guest"],
+  "both":{"providerCopyVerified":true,"pickerObserved":true,"isoSelected":true,
+    "nativeImageOpened":true,"fixtureGameLogConfirmed":false,"launcherWaitAttempted":false,
+    "importWaitAttempted":false,"waitSentFields":"absent","renderPercent":67,
+    "memoryBeforeAndAfter256MiB":[11,5],"stageOpenEvents":["launch"],"resourceHint":"no-marker",
+    "checklist":["prepare"],"firstUnobserved":"local-scene-qualified",
+    "pairedCommitOrder":false,"padAfterPrepare":false,"layer":"no-marker","gpu":"no-marker"},
+  "discovery":"single","retried":false,"roomJoined":true,"host":"HOSTING","guest":"JOINED",
+  "counts":[2,2],"hostStartPressed":true,"postStartSamples":24,
+  "grace":{"samples":16,"pauseGlyph":[16,16],"changedFrames":[3,3],"decodeErrors":[0,0],"extraJournalSamples":12},
+  "film":{"launches":[1,1],"playingSamples":[68,69],"continuousPlaying":[67,68],
+    "timingBothInUnitRange":[68,69],"binkSilent":[67,68],"streamNeither":[67,68],
+    "mixerPutOk":[67,68],"eligiblePressReports":[0,0],"skipAttempts":[0,0]},
+  "controlWait":{"samples":0,"result":"journal-blocked"},"gestures":[],"hostFire":false,
+  "cacheReused":null,"forward4Recheck":null,"heading":null,"endpoints":null,
+  "worldWindows":{"windows":{},"present":{},"eye":{},"movement_requests":{"host":null,"guest":null}},
+  "sharedGameplayVerified":false,
+  "limits":"PREPARE only. No motion comparison with 348. Periodic callbacks do not establish continuous film identity or playback progress."
+}

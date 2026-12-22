@@ -425,7 +425,7 @@ def observe_skip_video(text, name):
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
                                      bool background, unsigned state, bool intro,
-                                     unsigned timing = 0) {
+                                      unsigned timing = 0, unsigned index = 0) {
     static std::mutex mutex;
     static unsigned transitions = 0;
     static unsigned previous[2] = {~0u, ~0u};
@@ -440,6 +440,12 @@ def observe_skip_video(text, name):
         static std::chrono::steady_clock::time_point next{};
         const auto now = std::chrono::steady_clock::now();
         static unsigned callbacks = 0, priorPulses = 0, priorPauses = 0;
+        // Only export changes between stock callbacks, never the film index.
+        static unsigned lastIndex = 0, changes = 0;
+        if (samples && index != lastIndex) changes |= 1u;
+        if (background || state != kFilmPlaying) changes |= 2u;
+        if (pressed) changes |= 4u;
+        lastIndex = index;
         if (callbacks < 300u) ++callbacks;
         if (samples < 180 && now >= next) {
             const unsigned pulses = roomVblankPulses.load(std::memory_order_relaxed);
@@ -458,7 +464,8 @@ def observe_skip_video(text, name):
             const unsigned activity = roomBinkActivity.exchange(0u, std::memory_order_relaxed);
             const unsigned mixer = roomMixerActivity.exchange(0u, std::memory_order_relaxed);
             const unsigned streams = roomStreamActivity.exchange(0u, std::memory_order_relaxed);
-            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u", phase, pace, focus, calls, timing, activity, mixer, streams);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes);
+            changes = 0;
         }
     }
     if (transitions >= 32 || previous[stage] == value) return;
@@ -483,7 +490,7 @@ def observe_skip_video(text, name):
         timing = 1u + unsigned(length > 0.f && length <= 1.f)
                     + 2u * unsigned(step > 0.f && step <= 1.f);''').replace(
         '    if (background || state < 2 || state > kFilmPlaying) return;',
-        '    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing);\n'
+        '    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing, film);\n'
         '    if (background || state < 2 || state > kFilmPlaying) return;').replace(
         '    if (pressed || (game::Opt().skip_intros && intro))',
         '    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'

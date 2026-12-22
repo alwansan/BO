@@ -1,0 +1,10 @@
+{
+  "base":"ce7955a4b00a3be611d0753dc0899bcf7b933a43",
+  "basePassed":[51034997634,51034997733,51034997778,51034997717],
+  "mergeOrder":["2026-12-22-guest-readback-lifetime.json#mergeOrder","2026-12-22-preview350-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/game/hooks.cpp":"863d4771c89fbdc747ccb64f72c4673819b8ca3a4d13d82d793589f8b9845d9a"},
+  "stagedFiles":32,"visualTests":216,"stagingTests":18,"syntheticClockSanitizers":{"masks":8,"reportCap":180},
+  "D":{"1":"film index changed","2":"background or outside playing","4":"stock press edge"},
+  "limits":"Aggregate prefilter observations between adjacent unpaused playing samples. No video progress, same-instance, skip success, or scene readiness inferred. No new guest memory reads or writes.",
+  "runtimeVerified":false
+}

@@ -282,7 +282,7 @@ public class IsoResult {
             body=text.split('void SkipVideo(X86Context&, uint8_t*) {',1)[1].split('\n}',1)[0]
             self.assertEqual(body.count('SkipPressed()'),1)
             self.assertNotIn('input::Poll',body)
-            pre='    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing);\n'
+            pre='    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing, film);\n'
             post='    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'
             self.assertLess(body.index(pre),body.index('if (background ||'))
             self.assertLess(body.index('bool intro ='),body.index(post))
@@ -299,7 +299,12 @@ public class IsoResult {
             helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
             self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
             self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u", phase, pace, focus, calls, timing, activity, mixer, streams',helper)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u", '
+                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes);\n'
+                          '            changes = 0;',helper)
+            self.assertIn('if (samples && index != lastIndex) changes |= 1u;',helper)
+            self.assertIn('if (background || state != kFilmPlaying) changes |= 2u;',helper)
+            self.assertIn('if (pressed) changes |= 4u;',helper)
             self.assertEqual(helper.count('roomStreamActivity.exchange(0u, std::memory_order_relaxed)'),1)
             for unit, bits in [('streams',(1,4,8)),('mixer',(2,))]:
                 staged=(root/f'src/sound/{unit}.cpp').read_text()

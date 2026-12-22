@@ -517,6 +517,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     stream_tail = []
     previous_unpaused = False
     previous_stream_playing = False
+    change_counts = {}
+    previous_instrumented = False
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -540,6 +542,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 stream_tail.clear()
                 previous_unpaused = False
                 previous_stream_playing = False
+                change_counts.clear()
+                previous_instrumented = False
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -547,7 +551,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 launch_seen = True
                 eligible_after_launch = False
             if payload.startswith(b"BO_FILM_SAMPLE"):
-                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7])(?:_S([0-9]|1[0-5]))?)?)?)?)?", payload)
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7])(?:_S([0-9]|1[0-5])(?:_D([0-7]))?)?)?)?)?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
@@ -596,6 +600,14 @@ def summarize_film_interval(before, after, *, include_last=False):
                     else:
                         stream_tail.clear()
                     previous_stream_playing = stream_playing
+                    instrumented = stream_playing and pulse[9] is not None
+                    if instrumented and previous_instrumented:
+                        mask = int(pulse[9])
+                        for key, bit in (("index-change", 1), ("outside-playing", 2), ("press", 4)):
+                            change_counts[key] = change_counts.get(key, 0) + int(bool(mask & bit))
+                        key = "changed" if mask else "unchanged"
+                        change_counts[key] = change_counts.get(key, 0) + 1
+                    previous_instrumented = instrumented
                     if previous_unpaused and unpaused:
                         continuous_playing += 1
                         if adjacent_bink:
@@ -647,6 +659,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "playing_mixer_intervals": mixer_counts,
                 "playing_stream_intervals": stream_counts,
                 "playing_stream_mask_tail": stream_tail[-8:],
+                **({"playing_callback_intervals": change_counts} if change_counts else {}),
                 "last_sample_paced": last_sample_paced} if include_last else {})}
 
 

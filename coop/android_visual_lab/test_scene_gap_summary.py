@@ -375,6 +375,16 @@ class SceneGapTests(unittest.TestCase):
             "queued": 2, "completed": 2, "flush-call": 1, "pause-call": 1,
             "queue-only": 1, "complete-only": 1, "neither": 1, "both": 1})
         full = mixed+b"_S3"
+        changes = "playing_callback_intervals"
+        pulse_d = full+b"_D0"
+        self.assertEqual(trace(start, full+b"_D7", pulse_d, full+b"_D7", full+b"_D1")[changes],
+                         {"index-change": 2, "outside-playing": 1, "press": 1,
+                          "changed": 2, "unchanged": 1})
+        for gap in (start, full, pulse_d.replace(b"F0", b"F1"), pulse_d.replace(b"C4", b"C3")):
+            self.assertNotIn(changes, trace(start, pulse_d, gap, pulse_d))
+        self.assertNotIn(changes, trace(start, pulse_d, pulse_d, start, pulse_d))
+        for bad in (mixed+b"_D1", full+b"_D8", full+b"_D00", pulse_d+b"_D1"):
+            self.assertEqual(trace(start, bad), {"status": "invalid_film_trace"})
         for gap in (full.replace(b"F0", b"F1"), full.replace(b"F0", b"F2"),
                     full.replace(b"C4", b"C3"), b"BO_FILM_SAMPLE_C4", start):
             resumed = trace(start, full, full, gap, full)
