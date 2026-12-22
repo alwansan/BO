@@ -1,0 +1,12 @@
+{
+  "base":"c582bcc5d44ecbd7c315ddae7d7ccc11abddfacd",
+  "syntheticOverlapFailuresBefore":["storage","shadow_plan"],
+  "asanUbsanPassed":["storage","shadow_plan"],
+  "stagingTests":16,"previousHashesMatched":25,
+  "previous":"2026-12-22-preview343-preflight.json#mergeOrder",
+  "replaceOrAdd":{
+    "src/coop/room_original_host_player_storage.hpp":"8ba3a1265a464ab4da35f8f2d51e948407eca0208840d1e19ca849268dc6a4a5",
+    "src/coop/room_original_host_player_shadow_plan.hpp":"af15c480a4a805b464e38c10df2d9cc4b0aa0faefecb308080ec75a6c494cc76"
+  },
+  "originalActorCreated":false,"allocationLifetimeProven":false
+}

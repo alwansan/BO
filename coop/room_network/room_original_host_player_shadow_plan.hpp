@@ -77,8 +77,7 @@ public:
                                 const OriginalPlayerStorageView& t)noexcept{
   if(!onThread())return false;
   Reset();
-  if(!b.scene||io.Scene()!=b.scene||!range(b.core,0x5CC0)||!range(b.owner,0x16C0)||
-     !range(b.physics,0x2974)||!range(b.npcs,0x8540)||
+  if(!b.scene||!b.IndependentRoots()||io.Scene()!=b.scene||
      !range(t.owner,0x16C0)||!range(t.actor,0x900)||
      !range(t.input,0x40)||!range(t.weapons,0x40)||
      !range(t.parts,0x630)||t.partsBytes!=0x630)return false;
@@ -87,7 +86,7 @@ public:
   const uint32_t roots[]={b.core,b.owner,b.physics,b.npcs};
   const uint32_t rootSizes[]={0x5CC0,0x16C0,0x2974,0x8540};
   for(unsigned i=0;i<5;i++){
-   if(!io.Owns(targets[i],sizes[i])||!io.Span(targets[i],sizes[i]))return false;
+   if(targets[i]%16||!io.Owns(targets[i],sizes[i])||!io.Span(targets[i],sizes[i]))return false;
    for(unsigned j=0;j<i;j++)
     if(overlap(targets[i],sizes[i],targets[j],sizes[j]))return false;
    for(unsigned j=0;j<4;j++)

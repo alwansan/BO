@@ -65,6 +65,16 @@ int main(){
  const OriginalPlayerStorageScene b{9,0x100000,0x120000,0x140000,0x150000};
  const OriginalPlayerStorageView t{0x500000,0x503000,0x504000,0x505000,0x506000,0x630};
  {
+  ShadowIO io;OriginalHostPlayerShadowPlan p;
+  assert(p.Prepare(io,b,t));
+  auto bad=b;bad.npcs=b.physics+0x2970u;io.set(0x2D1980,bad.npcs);
+  assert(!p.Prepare(io,bad,t)&&!p.Ready());
+  io.set(0x2D1980,b.npcs);
+  auto unaligned=t;unaligned.parts+=4;io.owned[unaligned.parts]=0x630;
+  assert(!p.Prepare(io,b,unaligned)&&!p.Ready());
+  assert(!io.allocs&&!io.ownedAttempts&&!io.cameraCalls);
+ }
+ {
   ShadowIO io;const auto before=io.memory;const unsigned writes=io.writes;
   OriginalHostPlayerShadowPlan p;uint32_t w=0;
   assert(p.Prepare(io,b,t)&&p.Ready());

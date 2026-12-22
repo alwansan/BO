@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 344](https://github.com/alwansan/BO/actions/runs/50978482737) عند 61b6a8c دون تكرار 304–344. أبقِ مراقبة 294.
+تحقق من CI لعزل مناطق المشهد بعد إطلاق الزوج. افحص 157380615548 عند اكتماله وفق الفقرة التالية. [بصمتان إضافيتان](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-player-storage-roots.json) للبناء التالي فقط.
+
 ## 2026-12-22 — بدأ [زوج 344](https://github.com/alwansan/BO/actions/runs/50978482737) عند 61b6a8c بعد تحقق الحزمة و25 بصمة وقياس 304. لا تكرر 304–344. أبقِ مراقبة 294.
 عند اكتمال 157380615548 افحص fixture_picker_launcher_wait_sent وfixture_import_wait_sent والمنتقي وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن المصدر والاستلام والانتهاء وG لكل نافذة عبر `world_windows.py --present --eye` دون تمديد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview344-build.json).
 

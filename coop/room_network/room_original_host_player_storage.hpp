@@ -4,7 +4,22 @@
 #include <cstdint>
 #include <thread>
 namespace blackcoop {
-struct OriginalPlayerStorageScene {uint64_t scene=0;uint32_t core=0,owner=0,physics=0,npcs=0;};
+struct OriginalPlayerStorageScene {
+ uint64_t scene=0;uint32_t core=0,owner=0,physics=0,npcs=0;
+ // Validate the original spans before allocating or reading a donor. Live
+ // mapping, identity and allocation generation still require separate checks.
+ bool IndependentRoots()const noexcept{
+  const uint32_t roots[]={core,owner,physics,npcs};
+  constexpr uint32_t sizes[]={0x5CC0,0x16C0,0x2974,0x8540};
+  for(unsigned i=0;i<4;++i){
+   const uint64_t end=uint64_t(roots[i])+sizes[i];
+   if(roots[i]<0x10000u||(roots[i]&3u)||end>0x100000000ull)return false;
+   for(unsigned j=0;j<i;++j)
+    if(roots[j]<end&&roots[i]<uint64_t(roots[j])+sizes[j])return false;
+  }
+  return true;
+ }
+};
 struct OriginalPlayerStorageView {
  uint32_t owner=0,actor=0,input=0,weapons=0,parts=0;
  uint32_t partsBytes=0x630; // 0x70+0x3C0 scratch + 0x200 model workspace
@@ -26,7 +41,7 @@ class OriginalHostPlayerStorage {
  bool owner()const{return thread_==std::this_thread::get_id();}
  template<class IO>bool scene(IO& io,const OriginalPlayerStorageScene& b){
   uint32_t c=0,o=0,p=0,n=0;
-  return b.scene&&io.Scene()==b.scene&&range(b.core,0x5CC0)&&range(b.owner,0x16C0)&&range(b.physics,0x2974)&&range(b.npcs,0x8540)&&
+  return b.scene&&b.IndependentRoots()&&io.Scene()==b.scene&&
    io.Span(b.core,0x5CC0)&&io.Span(b.owner,0x16C0)&&io.Span(b.physics,0x2974)&&io.Span(b.npcs,0x8540)&&
    io.Read32(0x2D45D4,c)&&c==b.core&&io.Read32(0x2D12B8,o)&&o==b.owner&&
    io.Read32(0x2D45F4,p)&&p==b.physics&&io.Read32(0x2D1980,n)&&n==b.npcs;

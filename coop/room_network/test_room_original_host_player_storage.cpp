@@ -25,6 +25,16 @@ struct StorageIO {
 };
 int main(){using namespace blackcoop;
  OriginalPlayerStorageScene binding{3,0x10000,0x20000,0x30000,0x50000};
+ for(uint32_t root:{binding.core+0x5cbcu,binding.physics-0x16bcu,binding.npcs+0x853cu,binding.owner+2u}){
+  StorageIO io;OriginalHostPlayerStorage storage;
+  auto bad=binding;io.words[0x2D12B8]=bad.owner=root;
+  assert(storage.Allocate(io,bad)==OriginalStorageStatus::SceneMismatch);
+  assert(!io.allocations&&!io.calls&&io.freed.empty());
+ }
+ {StorageIO io;OriginalHostPlayerStorage storage;auto adjacent=binding;
+  io.words[0x2D12B8]=adjacent.owner=binding.core+0x5cc0u;
+  assert(storage.Allocate(io,adjacent)==OriginalStorageStatus::ConstructorReady);
+  assert(storage.ReleaseConstructorOnly(io)==OriginalStorageStatus::Released);}
  {StorageIO io;OriginalHostPlayerStorage storage;assert(storage.Allocate(io,binding)==OriginalStorageStatus::ConstructorReady);
   auto view=storage.View();assert(view.owner&&view.actor&&view.input&&view.weapons&&view.parts);
   assert(view.partsBytes==0x630&&io.allocations==5&&io.calls==1);
