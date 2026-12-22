@@ -71,15 +71,19 @@ def compare_eye_gaps(summary):
         detail = ("before-grid", "original-grid", "mod-callback", "after-mod", "grid-distributed")
         result = []
         for event in events:
-            mask, grid, wait, present = event, None, None, None
+            mask, grid, wait, present, queue = event, None, None, None, None
             if isinstance(event, list):
-                if len(event) not in (2, 3, 4) or any(type(x) is not int for x in event):
+                if len(event) not in (2, 3, 4, 5) or any(type(x) is not int for x in event):
                     return None
                 mask, grid = event[:2]
-                if len(event) == 4:
+                if len(event) >= 4:
                     present = event[3]
                     if not 0 <= present <= 8 or (present and not grid & 8):
                         return None
+                    if len(event) == 5:
+                        queue = event[4]
+                        if not 0 <= queue <= 32 or (queue and not present & 2):
+                            return None
                 if len(event) >= 3:
                     wait = event[2]
                     if wait == 32:
@@ -108,6 +112,12 @@ def compare_eye_gaps(summary):
                 row.extend(label for bit, label in enumerate(parts) if present & (1 << bit))
             elif present == 0 and grid & 8:
                 row.append("present-unresolved")
+            if queue:
+                parts = ("before-submit", "batch-submit", "submit-to-wait", "prior-frame-wait",
+                         "after-frame-wait", "queue-distributed")
+                row.extend(label for bit, label in enumerate(parts) if queue & (1 << bit))
+            elif queue == 0 and present & 2:
+                row.append("queue-unresolved")
             result.append(row)
         return result
 

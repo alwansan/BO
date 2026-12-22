@@ -1,3 +1,6 @@
+## 2026-12-22 — افحص CI لتقسيم زمن Present على Android قبل بناء 348. لا تكرر 304–347 أو أرشيف 347. أبقِ مراقبة 294.
+نجح فحصا 05fd2c2. بعد نجاح CI الجديد تحقق من الشهادة وعدم التكرار قبل حجز بناء 348 مرة واحدة. طابق [30 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview348-preflight.json) واقرأ OFFLINE_PREVIEW من 156177589449 قبل الزوج وحدّث المتابعة فور كل إطلاق. افحص نهايتي الحركة وQ2 للإرسال وQ8 لانتظار الدفعة السابقة ضمن P وW32 عبر `world_windows.py --present --eye`. قارن غياب طلب الضيف مع 21/33 في 346. ثبّت 350ms ولا تفعّل اللاعب الثاني أو تطبيق أحداث الضيف.
+
 ## 2026-12-22 — حُلّل [زوج 347](https://github.com/alwansan/BO/actions/runs/51003265011) و[أرشيفه](https://github.com/alwansan/BO/actions/runs/51008897797). لا تكرر 304–347. أبقِ مراقبة 294.
 افحص CI لنقل لقطة النهاية مرة واحدة عبر shell -T. [النتائج](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-dual.json): فشل تأطير PNG عند الضيف بعد حركة المضيف. قبل الحركة تجاوز Present عتبة 350ms في 3/3 عينات W32. افحص انتظار الدفعة السابقة في مسار Android الفعلي قبل التجربة التالية. لا تغيّر 350ms ولا تفعّل P2 أو تطبيق أحداث الضيف. أعد قراءة OFFLINE_PREVIEW قبل أي زوج جديد.
 

@@ -921,6 +921,14 @@ int main() {
             positions = [grid.index(mark) for mark in marks]
             self.assertEqual(positions, sorted(positions))
             sdkdraw=(root/'src/d3d/d3d8.cpp').read_text(encoding='utf-8')
+            replay=(root/'src/d3d/render_thread.cpp').read_text(encoding='utf-8')
+            markers=('const auto submitStart = SDL_GetTicks();','uint64_t id = Submit();',
+                     'const auto submitEnd = SDL_GetTicks();','const auto waitStart = SDL_GetTicks();',
+                     'Wait(last_present_, WaitFor::Frame, nullptr);','const auto waitEnd = SDL_GetTicks();',
+                     'OriginalLocalFrameGapTrace().PresentQueue(', 'last_present_ = id;')
+            for marker in markers:
+                self.assertEqual(replay.count(marker),1)
+            self.assertEqual(sorted(markers,key=replay.index),list(markers))
             self.assertIn('void blackcoop::DrawOriginalModHumans(',sdkdraw)
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)
             self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock,',sdkdraw)
@@ -2563,6 +2571,15 @@ int main() {
             p.write_text(p.read_text(encoding='utf-8').replace('    const Row* row = g_page.rows[g_page.top + slot];',
                                                     '    const Row* row = g_page.rows.at(g_page.top + slot);'),encoding='utf-8')
             # Base probe read-only transform must reject this upstream drift.
+            before={str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            with self.assertRaises(ValueError):prepare(root)
+            self.assertEqual(before,{str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file()})
+    def test_prior_frame_wait_drift_is_atomic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            p=root/'src/d3d/render_thread.cpp'
+            p.write_text(p.read_text().replace('Wait(last_present_,','Wait(id,',1))
             before={str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file()}
             with self.assertRaises(ValueError):prepare(root)
             self.assertEqual(before,{str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file()})

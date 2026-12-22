@@ -51,7 +51,7 @@ def observe_key_dispatch(text, name):
     return once(text, KEY_DISPATCH, observed + '\n\n' + helper, name)
 
 IMPORTER = 'app/src/main/java/com/racas/black/GameImporter.java'
-INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','native/audio.cpp','src/sound/streams.cpp','src/sound/mixer.cpp','config/game.toml')
+INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','src/d3d/render_thread.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','native/audio.cpp','src/sound/streams.cpp','src/sound/mixer.cpp','config/game.toml')
 
 
 def profile_importer(text):
@@ -1597,6 +1597,27 @@ X86_FUNC(sub_001EBD60) {
     if (g_backend) g_backend->Draw(g_state, a[0], 0, a[1], indices);''',d3d)
     shader += '\n' + (HERE/'room_network/room_mod_human_render_bridge.inc').read_text(encoding='utf-8')
     pending[d3d]=shader
+    # Android builds the title's threaded backend, not the SDK counterpart.
+    threaded='src/d3d/render_thread.cpp'
+    replay=originals[threaded].decode('utf-8').replace('\r\n','\n')
+    replay=once(replay,'#include "gpu/backend.h"',
+                '#include "gpu/backend.h"\n#include "coop/room_original_frame_continuity_contract.hpp"\n#include <SDL3/SDL_timer.h>',threaded)
+    anchor='''        uint64_t id = Submit();
+        g_perf_capture_ns += Ns(t);
+        // the title records one frame while the one before it draws
+        Wait(last_present_, WaitFor::Frame, nullptr);
+        last_present_ = id;'''
+    pending[threaded]=once(replay,anchor,'''        const auto submitStart = SDL_GetTicks();
+        uint64_t id = Submit();
+        const auto submitEnd = SDL_GetTicks();
+        g_perf_capture_ns += Ns(t);
+        // the title records one frame while the one before it draws
+        const auto waitStart = SDL_GetTicks();
+        Wait(last_present_, WaitFor::Frame, nullptr);
+        const auto waitEnd = SDL_GetTicks();
+        blackcoop::OriginalLocalFrameGapTrace().PresentQueue(
+            submitStart, submitEnd, waitStart, waitEnd, last_present_ && last_present_ < id);
+        last_present_ = id;''',threaded)
     for name in pending:
         if name not in originals and (root / name).exists():
             raise ValueError('Refusing preexisting addition: ' + name)

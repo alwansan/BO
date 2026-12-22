@@ -1,0 +1,15 @@
+{
+  "base":"05fd2c2cf9744533f2054697f1de62920cbd2a69",
+  "basePassed":[51009379769,51009379746],
+  "mergeOrder":["2026-12-22-preview347-preflight.json#mergeOrder","2026-12-22-preview348-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/d3d/render_thread.cpp":"a5597ed8db5937b7bfd50bee283a471ae44ea400289cdc9052accc86cf119cec",
+    "src/coop/room_original_frame_continuity_contract.hpp":"fc0178dbfe2b31b9e00787e5c251604017e5b00a344ca0efb4c540db9fec233f",
+    "src/coop/room_original_eye_witness.hpp":"021a0c4239b44ab958aac9fba55c8f8e2df1267b8e763d2818833899cfc2c02b"
+  },
+  "expectedHashes":30,"stagingTests":17,"visualTests":214,"unchangedReports":[342,343,344,345,346,347],
+  "asanUbsan":"32 masks x 9 ordering and prior-batch cases",
+  "Q":"Only P&2, one ordered same-thread Android threaded Present with an earlier nonzero batch. Bits 1 before Submit, 2 Submit, 4 between calls, 8 Wait(last_present_), 16 after Wait, 32 distributed; 0 unresolved or inapplicable.",
+  "limits":"Elapsed intervals include scheduling. Wait concerns previous Present replay, not proof of a GPU bottleneck. No change to command order, completion or lifetime.",
+  "freshnessMs":350,"liveVerified":false
+}

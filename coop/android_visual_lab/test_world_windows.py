@@ -13,7 +13,8 @@ class WorldWindowsTest(unittest.TestCase):
         report = {"body_settle": {"samples": samples}}
         self.assertEqual(compare_windows(report), {
             "settle-1": None, "settle-2": None, "settle-3": ["repeat"]})
-        for invalid in ([4, 4, 2, 2], [4, 8, 32, -1], [4, 8, 32, 9], [4, 8, 32, True]):
+        for invalid in ([4, 8, 32, 8, 8], [4, 8, 32, 2, 33], [4, 8, 32, 2, False],
+                        [4, 4, 2, 2], [4, 8, 32, -1], [4, 8, 32, 9], [4, 8, 32, True]):
             samples[1]["eye_gaps"]["host"] = [invalid]
             rows = compare_eye_gaps(report)
             self.assertEqual(rows["settle-1"], {"host": None, "guest": None})

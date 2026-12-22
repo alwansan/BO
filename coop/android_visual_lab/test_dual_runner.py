@@ -836,6 +836,16 @@ class MotionTests(unittest.TestCase):
              ["between-updates", "after-mod", "backend-present"],
              prefix + ["before-present"], prefix + ["after-present"]])
 
+    def test_threaded_present_windows(self):
+        prefix = ["between-updates", "after-mod", "body-deferred", "backend-present"]
+        self.check_native_eye_windows(
+            [b"4_G8_W32_P2_Q%d" % n for n in (0, 1, 2, 4, 8, 16, 32, 10, 31)],
+            [prefix + labels for labels in (
+                ["queue-unresolved"], ["before-submit"], ["batch-submit"], ["submit-to-wait"],
+                ["prior-frame-wait"], ["after-frame-wait"], ["queue-distributed"],
+                ["batch-submit", "prior-frame-wait"],
+                ["before-submit", "batch-submit", "submit-to-wait", "prior-frame-wait", "after-frame-wait"])])
+
     def check_native_eye_windows(self, codes, expected):
         import json
         from dual_runner import attempt_motion, observe_unconfirmed_bodies

@@ -24,7 +24,7 @@ UNITS = (
     "src/game/hooks.cpp", "src/d3d/d3d8.cpp", "src/game/cheats.cpp",
     "src/game/options_menu.cpp", "src/game/exit_menu.cpp",
     "src/game/difficulty.cpp", "native/input.cpp", "native/audio.cpp",
-    "src/sound/streams.cpp", "src/sound/mixer.cpp",
+    "src/sound/streams.cpp", "src/sound/mixer.cpp", "src/d3d/render_thread.cpp",
 )
 SOURCE_SUFFIXES = {".h", ".hpp", ".cpp", ".inc", ".inl"}
 

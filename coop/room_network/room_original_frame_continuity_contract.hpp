@@ -85,6 +85,7 @@ struct OriginalFrameGapDiagnostic {
     bool report=false;
     unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
     unsigned slowSegments=0, gridSegments=0, bodySegments=0, presentSegments=0;
+    unsigned queueSegments=0;
 };
 // Missing eye-path sample reasons observed on this same thread. A bit is
 // negative diagnostic evidence only, never a lifetime or readiness token.
@@ -103,6 +104,8 @@ class OriginalFrameGapTrace final {
     bool deferred_=false;
     uint64_t presentStart_=0,presentEnd_=0;
     unsigned presentStep_=0;
+    uint64_t submitStart_=0,submitEnd_=0,frameWaitStart_=0,frameWaitEnd_=0;
+    bool queueSeen_=false,queueValid_=false;
     unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
@@ -142,6 +145,13 @@ public:
     void PresentBegin(uint64_t at) noexcept {
         presentStep_=!presentStep_ && gridStep_==3 && !entered_ && at>=modEnd_ ? 1u : 3u;
         presentStart_=at;
+    }
+    void PresentQueue(uint64_t start,uint64_t submitted,uint64_t wait,uint64_t waited,
+                      bool priorBatch) noexcept {
+        queueValid_=!queueSeen_ && priorBatch && presentStep_==1 && !entered_ &&
+            presentStart_<=start && start<=submitted && submitted<=wait && wait<=waited;
+        queueSeen_=true;
+        submitStart_=start;submitEnd_=submitted;frameWaitStart_=wait;frameWaitEnd_=waited;
     }
     void PresentReturned(uint64_t at) noexcept {
         presentStep_=presentStep_==1 && !entered_ && at>=presentStart_ ? 2u : 3u;
@@ -196,6 +206,14 @@ public:
                                 (presentEnd_-presentStart_>350u?2u:0u) |
                                 (entered_-presentEnd_>350u?4u:0u);
                             if(!out.presentSegments) out.presentSegments=8u;
+                            if((out.presentSegments&2u) && queueValid_ && frameWaitEnd_<=presentEnd_){
+                                out.queueSegments=(submitStart_-presentStart_>350u?1u:0u) |
+                                    (submitEnd_-submitStart_>350u?2u:0u) |
+                                    (frameWaitStart_-submitEnd_>350u?4u:0u) |
+                                    (frameWaitEnd_-frameWaitStart_>350u?8u:0u) |
+                                    (presentEnd_-frameWaitEnd_>350u?16u:0u);
+                                if(!out.queueSegments) out.queueSegments=32u;
+                            }
                         }
                         if(deferred_)out.bodySegments=32u; // queued, no wait or completion claim
                         if((out.gridSegments&4u) && waitValid_ && waitEnd_<=modEnd_){
@@ -210,6 +228,7 @@ public:
         }
         returned_=finished_=entered_=0;
         presentStep_=gridStep_=0;waitSeen_=waitValid_=deferred_=false;
+        queueSeen_=queueValid_=false;
         prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
         return out;
     }

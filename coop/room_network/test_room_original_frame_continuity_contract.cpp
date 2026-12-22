@@ -11,6 +11,25 @@ static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool 
     return c.ObserveCompletedFrame(p,p,fresh);
 }
 int main(){
+    for(unsigned mask=0;mask<32;++mask)for(unsigned fault=0;fault<9;++fault){
+        OriginalFrameGapTrace t;
+        const auto scene=P(1).scene;
+        t.Eye(scene,100);t.Returned(110);t.Post(scene);t.Finished(120);
+        t.GridBegin(130);t.GridReturned(140);t.BodyDeferred();t.ModFinished(150);
+        t.PresentBegin(160);
+        const auto start=510u+(mask&1u?1u:0u);
+        const auto submitted=start+350u+(mask&2u?1u:0u);
+        const auto wait=submitted+350u+(mask&4u?1u:0u);
+        const auto waited=wait+350u+(mask&8u?1u:0u);
+        const auto end=waited+350u+(mask&16u?1u:0u);
+        if(fault!=1)t.PresentQueue(fault==2?159:start,fault==3?start-1:submitted,
+            fault==4?submitted-1:wait,fault==5?wait-1:fault==6?end+1:waited,fault!=7);
+        if(fault==8)t.PresentQueue(start,submitted,wait,waited,true);
+        t.PresentReturned(end);t.Enter(end+10);
+        const auto gap=t.Eye(scene,end+20);
+        assert(gap.presentSegments==2 && gap.bodySegments==32);
+        assert(gap.queueSegments==(fault?0u:mask?mask:32u));
+    }
     for(unsigned mask=0;mask<8;++mask)for(unsigned fault=0;fault<7;++fault){
         OriginalFrameGapTrace t;
         const auto scene=P(1).scene;
