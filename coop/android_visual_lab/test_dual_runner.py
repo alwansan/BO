@@ -1383,6 +1383,24 @@ class RoomPanelTests(unittest.TestCase):
         d.xml_press.assert_not_called()
         d.press.assert_not_called()
 
+    def test_guest_panel_recheck_preserves_navigation_capture_count(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        d = Mock(package="app")
+        blocked = (None, '<node package="other"/>')
+        panel = (None, '<root><node package="app" text="حالة الاتصال"/>'
+                       '<node package="app" text="تحديث الآن"/></root>')
+        d.capture.side_effect = [blocked, blocked, panel, panel]
+        evidence = {}
+        with patch("dual_runner.time.sleep"):
+            Device.open_overlay(d, "guest", evidence)
+            self.assertEqual(evidence["captures"], 3)
+            Device.open_overlay(d, "guest", evidence)
+        self.assertEqual(evidence["captures"], 4)
+        self.assertEqual(evidence["recheck_captures"], 1)
+        d.press.assert_not_called()
+        d.xml_press.assert_not_called()
+
     def test_enlarged_room_row_precedes_title_and_maps_to_screen(self):
         from dual_runner import native_room_target
         header = "text\tconf\tblock_num\tpar_num\tline_num\tleft\ttop\twidth\theight\n"
@@ -1417,6 +1435,40 @@ class RoomPanelTests(unittest.TestCase):
                     d.press.assert_not_called()
             self.assertEqual(evidence["contrast_reads"], 1 if valid else 4)
             self.assertEqual(evidence["unmatched_frames"], 2 if valid else 14)
+
+    def test_guest_350_contrast_schedule_uses_current_frame_only(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        # MENU350: native and contrast classifier masks, in capture order.
+        native = [512, 516] + [512]*12
+        contrast = [512, 512, 512, 516, 512, 512, 4] + [512]*7
+        header = "text\tconf\tblock_num\tpar_num\tline_num\tleft\ttop\twidth\theight\n"
+        def text(mask, i, scale, confidence):
+            return header + (f"CO-OP\t{confidence}\t1\t1\t1\t{i*scale}\t40\t80\t40\n"
+                             if mask & 4 else "")
+        for confidence in (90, 49):
+            d = Mock(package="app")
+            d.capture.side_effect = [(Mock(), '<node package="app"/>') for _ in native]
+            reads = []
+            def original(*args, **kwargs):
+                i = d.capture.call_count
+                return Mock(stdout=text(native[i-1], i, 1, 90).encode())
+            def enlarged(image, **kwargs):
+                if not kwargs.get("contrast"):
+                    return ""
+                i = d.capture.call_count
+                reads.append(i)
+                return text(contrast[i-1], i, 2, confidence)
+            report = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.subprocess.run", side_effect=original), \
+                 patch("dual_runner.enlarged_room_text", side_effect=enlarged), \
+                 self.assertRaisesRegex(RuntimeError, "Native room overlay not reached"):
+                Device.open_overlay(d, "guest", report)
+            self.assertEqual(reads, [4, 7, 10, 13])
+            self.assertEqual([c.args[0] for c in d.press.call_args_list],
+                             [(42, 60)] + ([(24, 30), (27, 30)] if confidence == 90 else []))
+            self.assertNotIn("row_attempts", report)
+            self.assertNotIn("dialog_seen", report)
 
     def test_transient_window_then_enlarged_menu_then_host_tab(self):
         from dual_runner import Device

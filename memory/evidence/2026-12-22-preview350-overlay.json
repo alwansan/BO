@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-22","archiveOnly":true,"pairedRun":51068647718,"encryptedArtifact":17552805664,
+  "review":51072365229,"job":157695953242,"source":"a4d7c3f987649158602ea36872c47e9183026c99","conclusion":"success",
+  "captures":14,"variants":["original","2x","2x-contrast","3x-negative-11","3x-negative-6","3x-threshold-11","3x-threshold-6"],
+  "menuMatchesOneBased":[[2],[],[4,7],[],[2],[],[]],"rowMatchesAcross98Reads":0,
+  "contrastBefore":[3,6,9,12],"contrastAfterFirstMenuAt2":[4,7,10,13],
+  "visualTests":219,"stagedMatches":32,"mergeOrder":["2026-12-22-guest-callback-clock.json#mergeOrder"],
+  "limits":"Synthetic navigation uses archived label classifications and synthetic positions. Frames after an extra press cannot predict the actual next screen. Guest panel and gameplay unverified.",
+  "sharedGameplayVerified":false
+}

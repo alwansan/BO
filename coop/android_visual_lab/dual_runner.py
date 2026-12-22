@@ -358,8 +358,14 @@ class Device:
         if evidence is None:
             evidence = {}
         difficulty_back_sent = False
+        previous_captures = evidence.get("captures", 0)
+        contrast_slots = range(2, 12, 3)
+        menu_seen = False
+        contrast_reads = 0
         for attempt in range(14):
-            evidence["captures"] = attempt + 1
+            evidence["captures"] = previous_captures + attempt + 1
+            if previous_captures:
+                evidence["recheck_captures"] = attempt + 1
             try:
                 image, xml = self.capture("open-room")
             finally:
@@ -404,7 +410,8 @@ class Device:
                     evidence["enlarged_unavailable"] = True
             # Bounded alternate segmentation on the same private frame.
             # No guessed taps or relaxed confidence threshold.
-            if not match and attempt in (2, 5, 8, 11):
+            if not match and attempt in contrast_slots and contrast_reads < 4:
+                contrast_reads += 1
                 evidence["contrast_reads"] = evidence.get("contrast_reads", 0) + 1
                 try:
                     match = native_room_target(enlarged_room_text(image, contrast=True), role, 2)
@@ -418,6 +425,12 @@ class Device:
                 kind, target = match
                 evidence[kind + "_attempts"] = evidence.get(kind + "_attempts", 0) + 1
                 self.press(target)
+                # Guest 350: the title remained readable on the second
+                # capture after the first menu press. Rephase once; never
+                # reuse its target or extend the per-call OCR budget.
+                if role == "guest" and kind == "menu" and not menu_seen:
+                    menu_seen = True
+                    contrast_slots = range(attempt + 2, 14, 3)
             time.sleep(3)
         raise RuntimeError("Native room overlay not reached")
 
