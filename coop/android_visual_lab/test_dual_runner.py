@@ -779,6 +779,41 @@ class MotionTests(unittest.TestCase):
                 device.adb.assert_not_called()
                 self.assertEqual(device.capture.call_count, 2 if revoke else 3)
 
+    def test_native_eye_windows_follow_each_viewer_across_retries_moves_and_settle(self):
+        from dual_runner import attempt_motion, observe_unconfirmed_bodies
+        from test_scene_gap_summary import row, snap
+        from world_windows import compare_eye_gaps
+        from unittest.mock import Mock
+        devices = (Mock(), Mock())
+        for device in devices:
+            device.capture.return_value = ("private", None)
+        def history(n, viewer):
+            return snap(row(1, b"BO_EYE_GAP_S16"), *(row(i+2,
+                b"[    1.000] [info] [t000a] BO_EYE_GAP_S%d" % (1 << ((i+viewer) % 4)))
+                for i in range(n)))
+        def pair(n):
+            return tuple(history(n, viewer) for viewer in range(2))
+        def measure(image, viewer, gate):
+            gate["idle_palette"] = "absent"
+        trace, sent, settle = {}, [], {}
+        with patch("dual_runner.measure_capture", side_effect=measure), \
+             patch("dual_runner.game_stick", return_value=["swipe"]), \
+             patch("dual_runner.capture_scene_snapshot", side_effect=[
+                 s for n in range(1, 12) for s in pair(n)]), \
+             patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
+             patch("dual_runner.record_clip_checkpoint"), patch("dual_runner.summarize_motion"), \
+             patch("dual_runner.action_interval", return_value={"host": [], "guest": []}):
+            end = attempt_motion(devices, pair(0), sent, {}, trace, checkpoint=pair(0))
+            observe_unconfirmed_bodies(devices, pair(0), end, settle)
+        results = compare_eye_gaps({"movement_gestures_sent": sent, "motion_gate": trace,
+                                    "body_settle": settle})
+        labels = ["eye-to-return", "post", "between-updates", "entry-to-eye"]
+        keys = [role+suffix for role in ("host", "guest")
+                for suffix in ("-baseline-1", "-baseline-2", "-baseline-3", "-move")]
+        keys.extend(["settle-1", "settle-2", "settle-3"])
+        self.assertEqual(results, {key: {"host": [[labels[i % 4]]], "guest": [[labels[(i+1) % 4]]]}
+                                   for i, key in enumerate(keys)})
+
     def test_baseline_present_uses_previous_checkpoint_through_selected_pair(self):
         from dual_runner import attempt_motion
         from unittest.mock import Mock, call
