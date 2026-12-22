@@ -1,3 +1,6 @@
+## 2026-12-22 — حُجز [بناء 346](https://github.com/alwansan/BO/actions/runs/50992739397) مرة واحدة عند 61617db. لا تكرره أو 304–345. أبقِ مراقبة 294.
+نجحت الفحوص الستة وطابقت [البصمات الـ29](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview346-preflight.json) التجهيز المحلي. تحقق من هوية الحزمة وسجل المرشح عبر mergeOrder المتداخل ثم اقرأ OFFLINE_PREVIEW من 156177589449 قبل حجز الزوج وحدّث المتابعة فور إطلاقه. قارن W32 وafter-mod وغياب طلب الضيف 26/45 عبر `world_windows.py --present --eye` دون تمديد 350ms.
+
 ## 2026-12-22 — حُلّل [زوج 345](https://github.com/alwansan/BO/actions/runs/50986661902). لا تكرر 304–345، وأبقِ مراقبة 294.
 انتظار الجسم تجاوز 350ms في 22/23 عينة مضيف بطيئة. افحص CI لتأجيل الانتظار على محاكي المضيف ثم احجز 346 مرة واحدة بعد التحقق من الشهادة وعدم التكرار. [29 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview346-preflight.json)، واقرأ OFFLINE_PREVIEW من 156177589449 قبل الزوج وحدّث المتابعة فور الإطلاق. قارن W32 وafter-mod وغياب الطلب 26/45 عبر `world_windows.py --present --eye`. ثبّت 350ms ولا تفتح P2 أو تطبيق أحداث الضيف.
 
