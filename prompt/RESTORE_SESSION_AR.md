@@ -1,3 +1,6 @@
+## 2026-12-22 — فشل [زوج 343](https://github.com/alwansan/BO/actions/runs/50964206912) عند host-bootstrap قبل المنتقي. لا تكرر 304–343. أبقِ مراقبة 294.
+افحص DIALOG343 في black-coop-343-picker-review ثم عالج النافذة المثبتة فقط. لا نوافذ حركة أو رسم، ولا تغيير في 350ms.
+
 ## 2026-12-22 — بدأ [زوج 343](https://github.com/alwansan/BO/actions/runs/50964206912) عند 672fd00 بعد تحقق البناء و25 بصمة وقياس 304. لا تكرر 304–343. أبقِ مراقبة 294.
 افحص 157333766298 عند اكتماله: المنتقي وfixture_game_log_confirmed وroom_joined ثم `world_windows.py --present --eye` لكل نافذة مع G ودون تمديد 350ms. أضيف تشخيص الخلفية بعد الإطلاق. [سجل التحقق](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview343-build.json).
 

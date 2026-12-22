@@ -1,0 +1,54 @@
+name: Classify archived 343 host dialogs
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-343-picker-review.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify encrypted archive from 50964206912
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17507529613/zip > paired.zip
+          echo "844bbd4ff48d4896f33ecfec9dfc07808e2f3cbf37504364fa5b73ca357e5a1b  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Classify without exporting text or screenshots
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f paired.tar.gz paired.cms paired.zip' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in paired.cms -out paired.tar.gz
+          unset PRIVATE_KEY
+          python3 -B - <<'PY'
+          import re, tarfile, xml.etree.ElementTree as ET
+          screens = {}
+          with tarfile.open('paired.tar.gz','r:gz') as archive:
+              for item in archive:
+                  m = re.fullmatch(r'\./bootstrap-host/(01-launch|02-import-(?:0[0-9]|1[0-5]))\.xml',item.name)
+                  if not m or not item.isreg() or item.size > 2000000: continue
+                  assert m[1] not in screens
+                  nodes = list(ET.fromstring(archive.extractfile(item).read()).iter('node'))
+                  ids = [n.get('resource-id') for n in nodes]
+                  titles = [n.get('text','') for n in nodes if n.get('resource-id')=='android:id/alertTitle']
+                  kind = next((label for label in ('Pixel Launcher','Process system','Files','BLACK','System UI','Settings','Google')
+                               if titles == [label+" isn't responding"]), 'other')
+                  if any(n.get('text')=='Choose ISO' for n in nodes): kind = 'chooser'
+                  waits = [n for n in nodes if n.get('resource-id')=='android:id/aerr_wait']
+                  valid = len(waits)==1 and waits[0].get('text')=='Wait' and all(waits[0].get(k)=='true' for k in ('enabled','clickable'))
+                  screens[m[1]] = (kind, all(n.get('package')=='android' for n in nodes), valid,
+                                   'android:id/aerr_close' in ids, any("responding" in t for t in titles))
+          assert len(screens)==17
+          print('DIALOG343', [screens[k] for k in sorted(screens)])
+          PY
