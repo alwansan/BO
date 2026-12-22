@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [بناء 347](https://github.com/alwansan/BO/actions/runs/51001224064) عند 1514a31. لا تكرره أو 304–346. أبقِ مراقبة 294.
+نجحت الفحوص الستة وتطابقت [29 بصمة محليًا](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-preflight.json). تحقّق من الحزمة وسجل المرشح عبر mergeOrder ثم اقرأ OFFLINE_PREVIEW من 156177589449 مباشرة قبل حجز الزوج مرة واحدة وحدّث المتابعة فورًا. قارن W32 وP عبر `world_windows.py --present --eye` وغياب طلب الضيف مع 21/33. ثبّت 350ms وأبقِ تفعيل P2 وتطبيق أحداث الضيف محجوبين.
+
 ## 2026-12-22 — حُلّل [زوج 346](https://github.com/alwansan/BO/actions/runs/50994883633). لا تكرر 304–346. أبقِ مراقبة 294.
 راجع CI لقياس P حول Present ثم تحقق من الشهادة وعدم التكرار قبل بناء 347 مرة واحدة. طابق [29 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-preflight.json) واقرأ OFFLINE_PREVIEW من 156177589449 قبل الزوج وحدّث المتابعة فور كل إطلاق. قارن W32 مع P عبر `world_windows.py --present --eye` وغياب طلب الضيف 21/33. أبقِ 350ms وP2 وتطبيق أحداث الضيف محجوبين عن أي تغيير.
 
