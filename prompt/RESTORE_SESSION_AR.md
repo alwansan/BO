@@ -1,3 +1,6 @@
+## 2026-12-22 — حُلّل [زوج 352](https://github.com/alwansan/BO/actions/runs/51089041683/job/157753904001) عند 362a1de ونجح فحصا c3f5967. لا تكرر 304–352 أو أرشيف 347 و350. أبقِ مراقبة 294.
+ظهرت الشخصيتان قبل حركة الضيف وبعدها دون إزاحة مثبتة، وتداخل R4 مع 21/21 من Q8 عند المضيف. تحقق من CI [لتوقيت Vulkan](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-vulkan-overlap.json) ثم الشهادة والفرع والحجوزات قبل بناء 353 مرة واحدة وتحديث المتابعة فورًا. طابق `sdk_resource_witness` و`changed_packaging` مع سلسلة `2026-12-22-vulkan-overlap.json#mergeOrder`. حافظ على 350ms والنهايات الأصلية ومنع الكتابات.
+
 ## 2026-12-22 — [زوج 352](https://github.com/alwansan/BO/actions/runs/51089041683/job/157753904001) جارٍ عند 362a1de. لا تكرر 304–352 أو أرشيف 347 و350. أبقِ مراقبة 294.
 عند الاكتمال افحص الانضمام وStart والفيلم وREADY/COMMIT والتحكم والاتجاه والنهايتين ثم `world_windows.py --present --eye --movement --replay`. راجع [حدود العد](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-replay-counts.json) وفحوص التحليل. لا تمدد 350ms أو تعوض النهايات أو تفعّل الكتابات. تحقق من `sdk_resource_witness` في البناء اللاحق فقط.
 

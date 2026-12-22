@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-22","base":"c3f59679a7df0f0478c7b4d88e70f241339989e9","includedIn352":false,
+  "mergeOrder":["2026-12-22-prior-present-replay.json#mergeOrder","2026-12-22-vulkan-overlap.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "native/vulkan.cpp":"fa2ce065f7cc49e17c68e4d5b12f19736d30359a92efaacacdc7b100449b9175",
+    "src/coop/room_original_eye_witness.hpp":"e37f6573adfde48431d9e8a57d5e890acbb3af6b13f7d364d7fb9570f7e38f98",
+    "src/coop/room_original_frame_continuity_contract.hpp":"39183b165fb17571fd6ce06855a15dbd534e60ac4315a0debae9c0d4784ef940",
+    "src/d3d/render_thread.cpp":"440cb00ce292e42e893b2e426e4c0971dd9187c7828abee35083ff18ec310f69"
+  },
+  "requires":"Q & 8, R & 4, matching previous batch, six ordered same-worker marks, overlap >350ms",
+  "V":{"0":"unresolved or inapplicable","1":"before AcquireImage","2":"AcquireImage","4":"after acquisition through frame preparation","8":"Submit","16":"after Submit until ResetFrame including queue present if shown","32":"ResetFrame","64":"after ResetFrame","128":"distributed"},
+  "tests":{"visual":222,"staging":19,"asanUbsanCombinations":128,"unchangedWorldWindows":[342,343,344,345,346,347,348,349,350,351,352]},
+  "runtimeVerified":false,"sharedGameplayVerified":false
+}

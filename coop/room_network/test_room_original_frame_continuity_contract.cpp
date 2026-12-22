@@ -11,6 +11,21 @@ static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool 
     return c.ObserveCompletedFrame(p,p,fresh);
 }
 int main(){
+    for(unsigned mask=0;mask<128;++mask){
+        OriginalPresentReplay r{9,100,120,120};
+        for(unsigned i=0;i<7;++i){
+            r.returned+=350u+((mask>>i)&1u);
+            if(i<6)r.vk.Mark(i,r.returned);
+        }
+        assert(r.VulkanOverlap(9,120,r.returned)==(mask?mask:128u));
+        assert(!r.VulkanOverlap(8,120,r.returned));
+        assert(!r.VulkanOverlap(9,r.returned-350,r.returned));
+        assert(r.VulkanOverlap(9,r.vk.at[4],r.returned)==((mask&96u)?mask&96u:128u));
+        auto bad=r;bad.vk.Mark(0,121);assert(!bad.VulkanOverlap(9,120,r.returned));
+        bad=r;bad.vk.at[3]=bad.vk.at[2]-1;assert(!bad.VulkanOverlap(9,120,r.returned));
+        bad=r;bad.vk.at[5]=r.returned+1;assert(!bad.VulkanOverlap(9,120,r.returned));
+        bad=r;bad.vk.count=5;assert(!bad.VulkanOverlap(9,120,r.returned));
+    }
     for(unsigned mask=0;mask<16;++mask){
         const auto a=450u+(mask&1u?1u:0u);
         const auto b=a+350u+(mask&2u?1u:0u);
@@ -37,13 +52,14 @@ int main(){
         const auto waited=wait+350u+(mask&8u?1u:0u);
         const auto end=waited+350u+(mask&16u?1u:0u);
         if(fault!=1)t.PresentQueue(fault==2?159:start,fault==3?start-1:submitted,
-            fault==4?submitted-1:wait,fault==5?wait-1:fault==6?end+1:waited,fault!=7,4);
+            fault==4?submitted-1:wait,fault==5?wait-1:fault==6?end+1:waited,fault!=7,4,16);
         if(fault==8)t.PresentQueue(start,submitted,wait,waited,true);
         t.PresentReturned(end);t.Enter(end+10);
         const auto gap=t.Eye(scene,end+20);
         assert(gap.presentSegments==2 && gap.bodySegments==32);
         assert(gap.queueSegments==(fault?0u:mask?mask:32u));
         assert(gap.replaySegments==(!fault&&(mask&8u)?4u:0u));
+        assert(gap.vulkanSegments==(!fault&&(mask&8u)?16u:0u));
     }
     for(unsigned mask=0;mask<8;++mask)for(unsigned fault=0;fault<7;++fault){
         OriginalFrameGapTrace t;

@@ -436,7 +436,7 @@ public class IsoResult {
             prepare(root)
             text=(root/'src/d3d/render_thread.cpp').read_text()
             worker=text[text.index('blackcoop::OriginalPresentReplay sample{};'):text.index('uint64_t id = b->id;')]
-            publish=text[text.index('if (sample.id) {'):text.index('done_.store(id);')]
+            publish=text[text.index('if (sample.id) {',text.index('uint64_t id = b->id;')):text.index('done_.store(id);')]
             read=text[text.index('unsigned overlap = 0;'):text.index('blackcoop::OriginalLocalFrameGapTrace().PresentQueue(')]
             path=root/'replay.cpp'
             path.write_text('''#include "src/coop/room_original_frame_continuity_contract.hpp"
@@ -452,7 +452,14 @@ struct Backend {
     unsigned calls=0;
     uint64_t clock=100;
     uint64_t SDL_GetTicks() const { return clock; }
-    void Execute(const Batch&,const Cmd& c){++calls;clock+=c.op==Op::Draw?400:500;}
+    void Execute(const Batch& batch,const Cmd& c){
+        ++calls;
+        if(c.op==Op::Present && batch.id==1){
+            for(unsigned i=0;i<6;++i)
+                blackcoop::LocalVulkanMarks().Mark(i,clock+(i<4?0:500));
+        }
+        clock+=c.op==Op::Draw?400:500;
+    }
     void run(Batch batch){
         auto* b=&batch;
         '''+worker+'''
@@ -461,6 +468,7 @@ struct Backend {
     }
     unsigned read(uint64_t last_present_,uint64_t waitStart,uint64_t waitEnd){
         '''+read+'''
+        assert(vulkanOverlap==((overlap&4u)&&last_present_==1?16u:0u));
         return overlap;
     }
 };
@@ -1118,6 +1126,11 @@ int main() {
             self.assertEqual(worker.count('Execute(*b, c);'),1)
             self.assertIn('std::unique_lock lock(m_, std::try_to_lock);',replay)
             self.assertIn('prior.Overlap(last_present_, waitStart, waitEnd)',replay)
+            vk=(root/'native/vulkan.cpp').read_text().split('void VulkanBackend::Present(',1)[1].split('\n}',1)[0]
+            marks=[f'LocalVulkanMarks().Mark({i}, SDL_GetTicks())' for i in range(6)]
+            order=[marks[0],'AcquireImage(index)',marks[1],'DrawFrame(t, index)',marks[2],
+                   'Submit(false, shown)',marks[3],'vkQueuePresentKHR(',marks[4],'ResetFrame(next)',marks[5]]
+            self.assertEqual(sorted(order,key=vk.index),order)
             self.assertIn('void blackcoop::DrawOriginalModHumans(',sdkdraw)
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)
             self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock,',sdkdraw)

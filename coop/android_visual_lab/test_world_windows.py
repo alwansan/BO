@@ -20,7 +20,8 @@ class WorldWindowsTest(unittest.TestCase):
             "samples": 5, "prior_frame_wait": 4, "deferred_overlap": deferred,
             "overlap": {**deferred, "replay-unresolved": 1, "replay-distributed": 1}}})
         samples[1]["eye_gaps"]["guest"] = []
-        for bad in ([4, 8, 32, 2, 8, True], [4, 8, 32, 2, 2, 4], [4, 8, 32, 2, 8, 17]):
+        for bad in ([4, 8, 32, 2, 8, 4, True], [4, 8, 32, 2, 8, 4, 129], [4, 8, 32, 2, 8, 2, 1],
+                    [4, 8, 32, 2, 8, True], [4, 8, 32, 2, 2, 4], [4, 8, 32, 2, 8, 17]):
             samples[1]["eye_gaps"]["host"] = [bad]
             self.assertIsNone(counts()["host"])
             self.assertEqual(counts()["guest"]["samples"], 0)
@@ -28,6 +29,9 @@ class WorldWindowsTest(unittest.TestCase):
         self.assertEqual(counts()["host"]["samples"], 360)
         samples[1]["eye_gaps"]["host"].append(16)
         self.assertIsNone(counts()["host"])
+        samples[1]["eye_gaps"]["host"] = [[4, 8, 32, 2, 8, 5, 48]]
+        self.assertEqual(counts()["host"]["deferred_overlap"], {
+            **deferred, "before-prior-replay+prior-inner-present+submit-to-reset+reset-frame": 1})
 
     def test_movement_requires_both_endpoints_and_complete_viewer_counts(self):
         from world_windows import movement_requests

@@ -873,6 +873,15 @@ class MotionTests(unittest.TestCase):
                 ["batch-submit", "prior-frame-wait"],
                 ["before-submit", "batch-submit", "submit-to-wait", "prior-frame-wait", "after-frame-wait"])])
 
+    def test_vulkan_wait_windows(self):
+        prefix = ["between-updates", "after-mod", "body-deferred", "backend-present",
+                  "prior-frame-wait", "prior-inner-present"]
+        self.check_native_eye_windows(
+            [b"4_G8_W32_P2_Q8_R4_V%d" % n for n in (0, 1, 2, 4, 8, 16, 32, 64, 128)],
+            [prefix + [label] for label in ("vulkan-unresolved", "before-acquire", "acquire-image",
+                "prepare-frame", "vulkan-submit", "submit-to-reset", "reset-frame", "after-reset",
+                "vulkan-distributed")])
+
     def test_prior_replay_windows(self):
         prefix = ["between-updates", "after-mod", "body-deferred", "backend-present", "prior-frame-wait"]
         self.check_native_eye_windows(

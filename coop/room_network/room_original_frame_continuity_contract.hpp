@@ -77,10 +77,25 @@ public:
     }
 };
 
+// Collected only on the worker that executes the final Present command.
+struct OriginalVulkanMarks {
+    uint64_t at[6]{};
+    unsigned count=0;
+    void Mark(unsigned index,uint64_t time) noexcept {
+        if(index!=count || index>=6){count=7;return;}
+        at[count++]=time;
+    }
+};
+inline OriginalVulkanMarks& LocalVulkanMarks() noexcept {
+    static thread_local OriginalVulkanMarks marks;
+    return marks;
+}
+
 // Per backend, under its existing batch lock. The current Present can
 // finish before the waiting thread resumes, so retain its predecessor.
 struct OriginalPresentReplay {
     uint64_t id=0,begin=0,present=0,returned=0;
+    OriginalVulkanMarks vk{};
     unsigned Overlap(uint64_t target,uint64_t start,uint64_t end) const noexcept {
         if(!target || id!=target || end<start || end-start<=350u ||
            !begin || begin>present || present>returned || returned>end)return 0;
@@ -90,6 +105,19 @@ struct OriginalPresentReplay {
         const unsigned bits=(a-start>350u?1u:0u)|(b-a>350u?2u:0u)|
                             (c-b>350u?4u:0u)|(end-c>350u?8u:0u);
         return bits?bits:16u;
+    }
+    unsigned VulkanOverlap(uint64_t target,uint64_t start,uint64_t end) const noexcept {
+        if(!(Overlap(target,start,end)&4u)||vk.count!=6)return 0;
+        unsigned bits=0;
+        auto previous=present;
+        for(unsigned i=0;i<=6;++i){
+            const auto next=i==6?returned:vk.at[i];
+            if(next<previous||next>returned)return 0;
+            const auto from=previous<start?start:previous;
+            if(next>from && next-from>350u)bits|=1u<<i;
+            previous=next;
+        }
+        return bits?bits:128u;
     }
 };
 
@@ -101,7 +129,7 @@ struct OriginalFrameGapDiagnostic {
     bool report=false;
     unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
     unsigned slowSegments=0, gridSegments=0, bodySegments=0, presentSegments=0;
-    unsigned queueSegments=0,replaySegments=0;
+    unsigned queueSegments=0,replaySegments=0,vulkanSegments=0;
 };
 // Missing eye-path sample reasons observed on this same thread. A bit is
 // negative diagnostic evidence only, never a lifetime or readiness token.
@@ -122,7 +150,7 @@ class OriginalFrameGapTrace final {
     unsigned presentStep_=0;
     uint64_t submitStart_=0,submitEnd_=0,frameWaitStart_=0,frameWaitEnd_=0;
     bool queueSeen_=false,queueValid_=false;
-    unsigned replay_=0;
+    unsigned replay_=0,vulkan_=0;
     unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
@@ -164,8 +192,9 @@ public:
         presentStart_=at;
     }
     void PresentQueue(uint64_t start,uint64_t submitted,uint64_t wait,uint64_t waited,
-                      bool priorBatch,unsigned replay=0) noexcept {
+                      bool priorBatch,unsigned replay=0,unsigned vulkan=0) noexcept {
         replay_=replay<=16u?replay:0u;
+        vulkan_=vulkan<=128u?vulkan:0u;
         queueValid_=!queueSeen_ && priorBatch && presentStep_==1 && !entered_ &&
             presentStart_<=start && start<=submitted && submitted<=wait && wait<=waited;
         queueSeen_=true;
@@ -232,6 +261,7 @@ public:
                                     (presentEnd_-frameWaitEnd_>350u?16u:0u);
                                 if(!out.queueSegments) out.queueSegments=32u;
                                 if(out.queueSegments&8u)out.replaySegments=replay_;
+                                if(out.replaySegments&4u)out.vulkanSegments=vulkan_;
                             }
                         }
                         if(deferred_)out.bodySegments=32u; // queued, no wait or completion claim

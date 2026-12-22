@@ -15,6 +15,8 @@ MARKERS = {
 
 REPLAY_PARTS = ("before-prior-replay", "prior-replay", "prior-inner-present",
                 "after-prior-present", "replay-distributed")
+VULKAN_PARTS = ("before-acquire", "acquire-image", "prepare-frame", "vulkan-submit",
+                "submit-to-reset", "reset-frame", "after-reset", "vulkan-distributed")
 
 
 def markers(window):
@@ -76,9 +78,9 @@ def compare_eye_gaps(summary):
         result = []
         for event in events:
             mask, grid, wait, present, queue = event, None, None, None, None
-            replay = None
+            replay = vulkan = None
             if isinstance(event, list):
-                if len(event) not in (2, 3, 4, 5, 6) or any(type(x) is not int for x in event):
+                if not 2 <= len(event) <= 7 or any(type(x) is not int for x in event):
                     return None
                 mask, grid = event[:2]
                 if len(event) >= 4:
@@ -89,10 +91,14 @@ def compare_eye_gaps(summary):
                         queue = event[4]
                         if not 0 <= queue <= 32 or (queue and not present & 2):
                             return None
-                        if len(event) == 6:
+                        if len(event) >= 6:
                             replay = event[5]
                             if not 0 <= replay <= 16 or (replay and not queue & 8):
                                 return None
+                            if len(event) == 7:
+                                vulkan = event[6]
+                                if not 0 <= vulkan <= 128 or (vulkan and not replay & 4):
+                                    return None
                 if len(event) >= 3:
                     wait = event[2]
                     if wait == 32:
@@ -131,6 +137,10 @@ def compare_eye_gaps(summary):
                 row.extend(label for bit, label in enumerate(REPLAY_PARTS) if replay & (1 << bit))
             elif replay == 0 and queue & 8:
                 row.append("replay-unresolved")
+            if vulkan:
+                row.extend(label for bit, label in enumerate(VULKAN_PARTS) if vulkan & (1 << bit))
+            elif vulkan == 0 and replay & 4:
+                row.append("vulkan-unresolved")
             result.append(row)
         return result
 
@@ -141,7 +151,7 @@ def compare_eye_gaps(summary):
 def replay_counts(eye):
     """Count each Q8 sample once, keeping simultaneous R bits together."""
     totals = dict.fromkeys(MARKERS)
-    segments = (*REPLAY_PARTS, "replay-unresolved")
+    segments = (*REPLAY_PARTS, "replay-unresolved", *VULKAN_PARTS, "vulkan-unresolved")
     for viewer in MARKERS:
         windows = [window[viewer] for window in eye.values()]
         if not windows or any(rows is None for rows in windows):

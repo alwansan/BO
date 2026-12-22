@@ -1080,7 +1080,14 @@ namespace audio {''',audio_file)
                         f'roomStreamActivity.fetch_or({bit}u, std::memory_order_relaxed);',filename)
         pending[filename]='#include <atomic>\nextern std::atomic<unsigned> roomStreamActivity;\n'+source
     vk_file='native/vulkan.cpp'
-    pending[vk_file]=observe_body_samples(originals[vk_file].decode('utf-8').replace('\r\n','\n'),vk_file)
+    vk=observe_body_samples(originals[vk_file].decode('utf-8').replace('\r\n','\n'),vk_file)
+    vk=once(vk,'#include "host.h"', '#include "host.h"\n#include "coop/room_original_frame_continuity_contract.hpp"\n#include <SDL3/SDL_timer.h>',vk_file)
+    for i,call in enumerate(('    bool shown = AcquireImage(index);',
+                             '    Submit(false, shown);',
+                             '    ResetFrame(next);')):
+        vk=once(vk,call,f'    blackcoop::LocalVulkanMarks().Mark({2*i}, SDL_GetTicks());\n'
+                +call+f'\n    blackcoop::LocalVulkanMarks().Mark({2*i+1}, SDL_GetTicks());',vk_file)
+    pending[vk_file]=vk
     touch_file='native/touch.cpp'
     touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')
     touch=once(touch,'#include "host.h"', '''#include "host.h"
@@ -1620,11 +1627,15 @@ X86_FUNC(sub_001EBD60) {
             for (const Cmd& c : b->cmds) {
                 if (c.op == Op::Present) {
                     if (&c != &b->cmds.back()) sample.id = 0;
+                    blackcoop::LocalVulkanMarks() = {};
                     sample.present = SDL_GetTicks();
                 }
                 Execute(*b, c);
             }
-            if (sample.id) sample.returned = SDL_GetTicks();''',threaded)
+            if (sample.id) {
+                sample.returned = SDL_GetTicks();
+                sample.vk = blackcoop::LocalVulkanMarks();
+            }''',threaded)
     replay=once(replay,'                done_.store(id);',
                 '''                if (sample.id) {
                     previousReplay_ = latestReplay_;
@@ -1645,15 +1656,17 @@ X86_FUNC(sub_001EBD60) {
         Wait(last_present_, WaitFor::Frame, nullptr);
         const auto waitEnd = SDL_GetTicks();
         unsigned overlap = 0;
+        unsigned vulkanOverlap = 0;
         if (waitEnd > waitStart && waitEnd - waitStart > 350u) {
             std::unique_lock lock(m_, std::try_to_lock);
             if (lock.owns_lock()) {
                 const auto& prior = latestReplay_.id == last_present_ ? latestReplay_ : previousReplay_;
                 overlap = prior.Overlap(last_present_, waitStart, waitEnd);
+                vulkanOverlap = prior.VulkanOverlap(last_present_, waitStart, waitEnd);
             }
         }
         blackcoop::OriginalLocalFrameGapTrace().PresentQueue(
-            submitStart, submitEnd, waitStart, waitEnd, last_present_ && last_present_ < id, overlap);
+            submitStart, submitEnd, waitStart, waitEnd, last_present_ && last_present_ < id, overlap, vulkanOverlap);
         last_present_ = id;''',threaded)
     for name in pending:
         if name not in originals and (root / name).exists():

@@ -35,7 +35,9 @@ class SceneGapTests(unittest.TestCase):
                          [[4, 2], [4, 0], [16, 0]])
         self.assertEqual(eye_gap_interval(self.before, trace(b"4_G4_W2", b"4_G6_W8", b"16_G0_W0")),
                          [[4, 4, 2], [4, 6, 8], [16, 0, 0]])
-        for code in (b"4_G8_W32_P2_Q8_R17", b"4_G8_W32_P2_Q8_R04", b"4_G8_W32_P2_Q2_R4",
+        for code in (b"4_G8_W32_P2_Q8_R4_V129", b"4_G8_W32_P2_Q8_R4_V01",
+                     b"4_G8_W32_P2_Q8_R2_V1", b"4_G8_W32_P2_Q8_V0",
+                     b"4_G8_W32_P2_Q8_R17", b"4_G8_W32_P2_Q8_R04", b"4_G8_W32_P2_Q2_R4",
                      b"4_G8_W32_P2_R0", b"4_G8_W32_P2_Q33", b"4_G8_W32_P2_Q08", b"4_G8_W32_P8_Q2", b"4_G8_W32_Q1",
                      b"4_G4_W2_P1", b"4_G8_W32_P9", b"4_G8_P1", b"4_G8_W32_P01",
                      b"0", b"04", b"17", b"1 private", b"4_G17", b"1_G2", b"4_G01",
