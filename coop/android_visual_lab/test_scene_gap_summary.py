@@ -338,6 +338,29 @@ class SceneGapTests(unittest.TestCase):
             self.assertEqual(trace(held, gap, returned, held)[key], [5])
         self.assertEqual(trace(*([held]*10), pulse+b"_B15", pulse+b"_B0")[key], [5]*6+[15, 0])
 
+    def test_film_callbacks_reveal_hidden_state_changes_between_playing_samples(self):
+        from scene_gap_summary import summarize_film_interval
+        launch = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        old = b"BO_FILM_SAMPLE_C4_V3_F0_T2_M4_B0_A3_S0"
+        pulse = old+b"_D0"
+        def trace(*items):
+            return summarize_film_interval(self.before, snap(self.anchor,
+                *(row(i+2, item) for i, item in enumerate((launch, pulse, *items)))), include_last=True)
+        key = "playing_callback_mask_tail"
+        for mask in range(8):
+            change = old+b"_D%d" % mask
+            result = trace(change, pulse)
+            self.assertEqual(result[key], [mask, 0])
+            self.assertEqual(result["continuous_playing"], 1 if mask & 2 else 2)
+            self.assertEqual(result["playing_bink_intervals"]["silent"], 2)
+            self.assertEqual(result["playing_stream_intervals"]["neither"], 2)
+        for gap in (launch, old, pulse.replace(b"F0", b"F1"),
+                    pulse.replace(b"C4", b"C3").replace(b"D0", b"D2")):
+            self.assertFalse(trace(pulse, gap, pulse).get(key))
+            self.assertEqual(trace(pulse, gap, pulse, pulse)[key], [0])
+        self.assertEqual(trace(*([pulse]*10))[key], [0]*8)
+        self.assertEqual(trace(pulse.replace(b"C4", b"C3")), {"status": "invalid_film_trace"})
+
     def test_film_pacing_excludes_cross_launch_interval_and_accepts_old_apk(self):
         from scene_gap_summary import summarize_film_interval
         start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
@@ -380,7 +403,7 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(trace(start, full+b"_D7", pulse_d, full+b"_D7", full+b"_D1")[changes],
                          {"index-change": 2, "outside-playing": 1, "press": 1,
                           "changed": 2, "unchanged": 1})
-        for gap in (start, full, pulse_d.replace(b"F0", b"F1"), pulse_d.replace(b"C4", b"C3")):
+        for gap in (start, full, pulse_d.replace(b"F0", b"F1"), full.replace(b"C4", b"C3")+b"_D2"):
             self.assertNotIn(changes, trace(start, pulse_d, gap, pulse_d))
         self.assertNotIn(changes, trace(start, pulse_d, pulse_d, start, pulse_d))
         for bad in (mixed+b"_D1", full+b"_D8", full+b"_D00", pulse_d+b"_D1"):

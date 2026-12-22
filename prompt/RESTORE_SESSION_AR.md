@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 350](https://github.com/alwansan/BO/actions/runs/51068647718/job/157683225915) عند 1f353ba. لا تكرر 304–350 أو أرشيف 347. أبقِ مراقبة 294.
+نجحت [الحزمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview350-build.json) عند 2243f4c وفحوص الساعة الأربعة منفصلة. راجع الاستيراد والانضمام وStart وplaying_callback_intervals والموارد والتحكم وCACHE_REUSED وforward4_recheck والاتجاه والنهايتين و`world_windows.py --present --eye --movement`. لا يتضمن المختبر إصلاح عداد الاستمرارية اللاحق. راجع CI له. استخدم guest-callback-clock للبناء التالي. لا تمدد 350ms أو تعوّض اللقطات أو تفعّل الكتابات.
+
 ## 2026-12-22 — تابع [بناء 350](https://github.com/alwansan/BO/actions/runs/51066101992) عند 2243f4c. لا تكرر البناء أو 304–349 أو أرشيف 347. أبقِ مراقبة 294.
 نجحت الفحوص الخمسة والمراقب. طابق الهوية و32 بصمة من [تجهيز 350](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview350-preflight.json) واقرأ OFFLINE_PREVIEW 304 قبل حجز الزوج مرة واحدة وتحديث run فورًا. افحص playing_callback_intervals والموارد والتحكم ونهايتي الحركة. راجع CI لساعة الضيف منفصلًا؛ استخدم guest-callback-clock للبناء التالي فقط. لا تمدد 350ms أو تفعّل الكتابات.
 

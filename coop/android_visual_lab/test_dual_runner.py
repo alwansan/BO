@@ -1484,6 +1484,8 @@ class SceneGraceTests(unittest.TestCase):
         # Mixer activity, silence and queue errors are diagnostic only.
         mixer = playing + b"_M4_B0_A"
         for middle, expected in ((playing, 12), (playing.replace(b"F0", b"F1"), 0),
+                                 (mixer+b"3_S0_D2", 0), (mixer+b"3_S0_D7", 0),
+                                 (mixer+b"3_S0_D1", 12), (mixer+b"3_S0_D4", 12),
                                  (mixer+b"0", 12), (mixer+b"3", 12), (mixer+b"4", 12),
                                  (mixer+b"8", 0), (mixer.replace(b"F0", b"F1")+b"3", 0),
                                  (mixer.replace(b"F0", b"F2")+b"3", 0),
