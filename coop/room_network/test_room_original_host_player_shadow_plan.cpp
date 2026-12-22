@@ -21,6 +21,7 @@ struct ShadowIO {
  std::map<uint32_t,uint32_t> owned;
  uint64_t scene=9;unsigned writes=0;bool copyFailure=false,cameraFails=false,modelCopyFailure=false,inputCopyFailure=false;
  unsigned allocs=0,frees=0,cameraCalls=0,ownedWrites=0,ownedAttempts=0,failOwnedAttempt=0;
+ unsigned revokeAt=0,change=0;
  ShadowIO(){
   owned={{0x500000,0x16C0},{0x503000,0x900},{0x504000,0x40},{0x505000,0x40},{0x506000,0x630}};
   set(0x2D45D4,0x100000);set(0x2D12B8,0x120000);
@@ -46,7 +47,14 @@ struct ShadowIO {
   if((failOwnedAttempt&&ownedAttempts==failOwnedAttempt)||!src||
      !Owns(address,size)||!Span(address,size))return false;
   std::memcpy(memory.data()+address,src,size);
-  ++ownedWrites;return true;
+  if(++ownedWrites==revokeAt){
+   if(change==0)++scene;
+   else if(change==1)owned.erase(0x506000);
+   else if(change==2)set(0x105AE0,0);
+   else if(change==3)set(0x2D45F4,0);
+   else set(0x210000,1);
+  }
+  return true;
  }
  bool Free(uint32_t address){
   if(!owned.erase(address))return false;
@@ -273,6 +281,18 @@ int main(){
   assert(stage.MaterializeOwned(io)==OriginalHostPlayerStageStatus::Incomplete);
   assert(io.ownedWrites==0);
   assert(stage.ReleaseConstructorOnly(io)==OriginalStorageStatus::Released);
+ }
+ for(unsigned at=1;at<=5;++at)for(unsigned change=0;change<5;++change){
+  ShadowIO io;io.set(b.core+0x30+0x320,0x210000);
+  io.set(b.core+0x354u,0x220000);io.set(0x220000+0xA8u,0x230000);
+  io.set(b.core+0x5AE0u,0x1Cu);io.revokeAt=at;io.change=change;
+  OriginalHostPlayerStage stage;
+  assert(stage.Prepare(io,b)==OriginalHostPlayerStageStatus::Prepared);
+  assert(stage.MaterializeOwned(io)==OriginalHostPlayerStageStatus::CleanupRequired);
+  assert(!stage.Materialized()&&!stage.MaterializedView(io).actor);
+  assert(stage.MaterializeOwned(io)==OriginalHostPlayerStageStatus::CleanupRequired);
+  assert(stage.ReleaseConstructorOnly(io)==OriginalStorageStatus::EngineCleanupRequired);
+  assert(io.ownedAttempts==at&&io.ownedWrites==at&&!io.frees);
  }
  std::cout<<"ORIGINAL_HOST_PLAYER_SHADOW_PLAN_PASS: no original writes, isolated camera/actor/weapon/parts plan, safe scope/thread\n";
 }

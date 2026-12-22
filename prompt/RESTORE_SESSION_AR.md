@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 346](https://github.com/alwansan/BO/actions/runs/50994883633) دون تكرار 304–346. أبقِ مراقبة 294.
+افحص CI لإعادة التحقق بعد كل نسخ لذاكرة اللاعب الثاني، وطبّق [البصمة الجديدة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-shadow-write-boundaries.json) ضمن 29 ملفًا للبناء التالي فقط. عند اكتمال 157433884551 افحص الاستيراد والانضمام وW32 وafter-mod وفق الفقرة التالية. أبقِ 350ms وتفعيل P2 محجوبًا.
+
 ## 2026-12-22 — بدأ [زوج 346](https://github.com/alwansan/BO/actions/runs/50994883633) عند f20bb5a بعد تحقق الحزمة و29 بصمة وقياس 304. لا تكرر 304–346. أبقِ مراقبة 294.
 افحص المهمة 157433884551 عند اكتمالها: المنتقي وfixture_picker_launcher_wait_sent وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن W32 وafter-mod وفجوات المصدر والاستلام والانتهاء لكل نافذة عبر `world_windows.py --present --eye` وغياب طلب الضيف مع 26/45 دون تمديد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview346-build.json).
 

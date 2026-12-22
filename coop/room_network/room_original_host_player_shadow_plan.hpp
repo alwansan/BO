@@ -241,8 +241,16 @@ private:
      io.Scene()!=b.scene)return false;
   const uint32_t addresses[]={t.owner,t.actor,t.input,t.weapons,t.parts};
   const uint32_t sizes[]={0x16C0u,0x900u,0x40u,0x40u,0x630u};
-  for(unsigned i=0;i<5;i++)
-   if(!io.Owns(addresses[i],sizes[i])||!io.Span(addresses[i],sizes[i]))return false;
+  // A completed write may invalidate a different block already populated.
+  // Check the entire binding at each boundary, including final publication.
+  const auto current=[&]{
+   if(io.Scene()!=b.scene)return false;
+   for(unsigned i=0;i<5;i++)
+    if(!io.Owns(addresses[i],sizes[i])||!io.Span(addresses[i],sizes[i]))return false;
+   uint32_t phase=0;
+   return SourceStillCurrent(io)&&io.Read32(b.core+0x5AE0u,phase)&&
+          phase==0x1Cu&&io.Scene()==b.scene;
+  };
   uint32_t core=0,owner=0,physics=0,npcs=0,phase=0;
   uint32_t model=0,partA=0,partB=0,manager=0,input=0;
   const uint32_t local=b.core+0x30u;
@@ -258,15 +266,15 @@ private:
      !manager||!io.Read32(manager+0xA8u,input)||input!=donorInput_)
    return false;
   // Do not commit a stale source even if its root pointers are unchanged.
-  if(!SourceStillCurrent(io))return false;
+  if(!current())return false;
   // This operation does NOT register an original second actor, call setup,
   // swap original P1 context, attach a physical proxy or send input.
   const std::array<uint8_t,0x40> blankWeapons{};
-  return io.WriteOwned(t.parts,parts_.data(),0x630u)&&
-         io.WriteOwned(t.input,input_.data(),0x40u)&&
-         io.WriteOwned(t.weapons,blankWeapons.data(),0x40u)&&
-         io.WriteOwned(t.owner,owner_.data(),0x16C0u)&&
-         io.WriteOwned(t.actor,actor_.data(),0x900u);
+  return io.WriteOwned(t.parts,parts_.data(),0x630u)&&current()&&
+         io.WriteOwned(t.input,input_.data(),0x40u)&&current()&&
+         io.WriteOwned(t.weapons,blankWeapons.data(),0x40u)&&current()&&
+         io.WriteOwned(t.owner,owner_.data(),0x16C0u)&&current()&&
+         io.WriteOwned(t.actor,actor_.data(),0x900u)&&current();
  }
 };
 

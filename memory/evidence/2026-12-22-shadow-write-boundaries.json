@@ -1,0 +1,12 @@
+{
+  "base":"3abee4bbfb7d06635d12abc3c77fccb853259564",
+  "basePassed":[50995163791,50995163799],
+  "mergeOrder":["2026-12-22-preview346-preflight.json#mergeOrder","2026-12-22-shadow-write-boundaries.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_shadow_plan.hpp":"3f34ab859984f32bfb3c64833f42e214fb51f33833c999edddde635aef5e8df0"},
+  "expectedHashes":29,"unchangedHashes":28,"stagingTests":16,
+  "asanUbsan":["shadow_plan","storage","link_exchange"],
+  "syntheticRevocations":["scene","parts ownership","phase","physics root","model content"],
+  "boundaries":["parts","input","weapons","owner","actor"],
+  "regressionFailedBefore":true,"quarantinedCasesAfter":25,
+  "includedIn346":false,"nativeActorActivated":false
+}
