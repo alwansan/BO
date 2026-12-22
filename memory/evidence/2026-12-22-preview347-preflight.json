@@ -1,0 +1,14 @@
+{
+  "base":"c4a0a552b24e8a3213fef624a9dcf6fd90da0c20",
+  "basePassed":[50998689655,50998689750,50998689693,50998689708],
+  "mergeOrder":["2026-12-22-shadow-write-boundaries.json#mergeOrder","2026-12-22-preview347-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/d3d/d3d8.cpp":"3b5f2383565a8339e33205f7d2218247d09c8f9e9f8a336570a4c60cc887e96d",
+    "src/coop/room_original_eye_witness.hpp":"1249362fa2016959bac5359fae2291ff8e6f301c445c8cf33427dda2458237d6",
+    "src/coop/room_original_frame_continuity_contract.hpp":"939676c5b28a34ca5d76e7c243cde88b501a2845a533dce8b8212e1245f8df09"
+  },
+  "expectedHashes":29,"stagingTests":16,"visualTests":211,"unchangedReports":[342,343,344,345,346],
+  "asanUbsan":"frame continuity: 8 masks x 7 order cases",
+  "P":"Only G&8, one ordered same-thread backend Present expression. Bits 1 before, 2 inside including SurfaceOf, 4 after, 8 distributed; 0 unresolved or inapplicable. No GPU cost inference.",
+  "freshnessMs":350,"liveBenefitVerified":false
+}

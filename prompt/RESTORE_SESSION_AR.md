@@ -1,3 +1,6 @@
+## 2026-12-22 — حُلّل [زوج 346](https://github.com/alwansan/BO/actions/runs/50994883633). لا تكرر 304–346. أبقِ مراقبة 294.
+راجع CI لقياس P حول Present ثم تحقق من الشهادة وعدم التكرار قبل بناء 347 مرة واحدة. طابق [29 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-preflight.json) واقرأ OFFLINE_PREVIEW من 156177589449 قبل الزوج وحدّث المتابعة فور كل إطلاق. قارن W32 مع P عبر `world_windows.py --present --eye` وغياب طلب الضيف 21/33. أبقِ 350ms وP2 وتطبيق أحداث الضيف محجوبين عن أي تغيير.
+
 ## 2026-12-22 — تابع [زوج 346](https://github.com/alwansan/BO/actions/runs/50994883633) دون تكرار 304–346. أبقِ مراقبة 294.
 افحص CI لإعادة التحقق بعد كل نسخ لذاكرة اللاعب الثاني، وطبّق [البصمة الجديدة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-shadow-write-boundaries.json) ضمن 29 ملفًا للبناء التالي فقط. عند اكتمال 157433884551 افحص الاستيراد والانضمام وW32 وafter-mod وفق الفقرة التالية. أبقِ 350ms وتفعيل P2 محجوبًا.
 

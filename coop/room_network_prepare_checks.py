@@ -986,7 +986,10 @@ int main() {
             self.assertLess(init.index('CreateThreadedBackend'),init.index('ReserveAtBackendInit'))
             self.assertEqual(sdkdraw.count('ReserveAtBackendInit(*g_backend)'),1)
             swap=sdkdraw.split('HLE_STDCALL(D3DDevice_Swap, 1) {',1)[1].split('\n}',1)[0]
-            self.assertIn('g_backend->Present(SurfaceOf(g_buffers[1]));\n        blackcoop::OriginalModNameTextures().ObserveSubmittedPresent(*g_backend);',swap)
+            self.assertIn('OriginalLocalFrameGapTrace().PresentBegin(SDL_GetTicks());\n'
+                          '        g_backend->Present(SurfaceOf(g_buffers[1]));\n'
+                          '        blackcoop::OriginalLocalFrameGapTrace().PresentReturned(SDL_GetTicks());\n'
+                          '        blackcoop::OriginalModNameTextures().ObserveSubmittedPresent(*g_backend);',swap)
             self.assertEqual(sdkdraw.count('ObserveSubmittedPresent(*g_backend)'),1)
             self.assertNotIn('ConfirmSubmittedPresent',swap)
             for name in ('room_original_scene_scope_witness.hpp','room_original_guest_span.hpp',

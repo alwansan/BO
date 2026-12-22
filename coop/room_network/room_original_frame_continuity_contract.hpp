@@ -84,7 +84,7 @@ public:
 struct OriginalFrameGapDiagnostic {
     bool report=false;
     unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
-    unsigned slowSegments=0, gridSegments=0, bodySegments=0;
+    unsigned slowSegments=0, gridSegments=0, bodySegments=0, presentSegments=0;
 };
 // Missing eye-path sample reasons observed on this same thread. A bit is
 // negative diagnostic evidence only, never a lifetime or readiness token.
@@ -101,6 +101,8 @@ class OriginalFrameGapTrace final {
     uint64_t waitStart_=0,waitEnd_=0;
     bool waitSeen_=false,waitValid_=false;
     bool deferred_=false;
+    uint64_t presentStart_=0,presentEnd_=0;
+    unsigned presentStep_=0;
     unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
@@ -135,6 +137,15 @@ public:
     void ModFinished(uint64_t at) noexcept {
         gridStep_=gridStep_==2 && at>=gridEnd_ && !entered_ ? 3u : 4u;
         modEnd_=at;
+    }
+    // Only one complete backend call after the mod on this game thread.
+    void PresentBegin(uint64_t at) noexcept {
+        presentStep_=!presentStep_ && gridStep_==3 && !entered_ && at>=modEnd_ ? 1u : 3u;
+        presentStart_=at;
+    }
+    void PresentReturned(uint64_t at) noexcept {
+        presentStep_=presentStep_==1 && !entered_ && at>=presentStart_ ? 2u : 3u;
+        presentEnd_=at;
     }
     bool SampleSlow(unsigned mask,uint64_t at) noexcept {
         if(!mask || !at || reports_>=360u ||
@@ -180,6 +191,12 @@ public:
                             (modEnd_-gridEnd_>350u?4u:0u) |
                             (entered_-modEnd_>350u?8u:0u);
                         if(!out.gridSegments) out.gridSegments=16u;
+                        if((out.gridSegments&8u) && presentStep_==2 && presentEnd_<=entered_){
+                            out.presentSegments=(presentStart_-modEnd_>350u?1u:0u) |
+                                (presentEnd_-presentStart_>350u?2u:0u) |
+                                (entered_-presentEnd_>350u?4u:0u);
+                            if(!out.presentSegments) out.presentSegments=8u;
+                        }
                         if(deferred_)out.bodySegments=32u; // queued, no wait or completion claim
                         if((out.gridSegments&4u) && waitValid_ && waitEnd_<=modEnd_){
                             out.bodySegments=(waitStart_-gridEnd_>350u?1u:0u) |
@@ -192,7 +209,7 @@ public:
             }
         }
         returned_=finished_=entered_=0;
-        gridStep_=0;waitSeen_=waitValid_=deferred_=false;
+        presentStep_=gridStep_=0;waitSeen_=waitValid_=deferred_=false;
         prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
         return out;
     }

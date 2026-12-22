@@ -1574,10 +1574,12 @@ X86_FUNC(sub_001EBD60) {
         blackcoop::OriginalModNameTextures().ReserveAtBackendInit(*g_backend);
 }''',d3d)
     shader=once(shader,'        g_backend->Present(SurfaceOf(g_buffers[1]));',
-        '''        g_backend->Present(SurfaceOf(g_buffers[1]));
+        '''        blackcoop::OriginalLocalFrameGapTrace().PresentBegin(SDL_GetTicks());
+        g_backend->Present(SurfaceOf(g_buffers[1]));
+        blackcoop::OriginalLocalFrameGapTrace().PresentReturned(SDL_GetTicks());
         blackcoop::OriginalModNameTextures().ObserveSubmittedPresent(*g_backend);''',d3d)
     shader=once(shader,'#include "gpu/vertex.h"',
-                '#include "gpu/vertex.h"\n#include "coop/gpu_decl_witness.hpp"\n#include "coop/room_mod_name_texture_lifetime.hpp"',d3d)
+                '#include "gpu/vertex.h"\n#include "coop/gpu_decl_witness.hpp"\n#include "coop/room_mod_name_texture_lifetime.hpp"\n#include "coop/room_original_frame_continuity_contract.hpp"\n#include <SDL3/SDL_timer.h>',d3d)
     shader=once(shader,'    gpu::ParseDeclaration(*vs);',
                  '    gpu::ParseDeclaration(*vs);\n    blackcoop::ObserveOriginalGpuDecl(*vs); // fixed event categories only',d3d)
     # Original D3D8 draw is a stronger witness than shader *creation*:
