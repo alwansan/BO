@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [مرشح 352](https://github.com/alwansan/BO/actions/runs/51086022217/job/157743656655) عند 4cef7fb بعد نجاح فحوصه الستة والمراقب 19+10. لا تكرر البناء أو 304–351 أو أرشيف 347 و350. أبقِ مراقبة 294.
+طابق الهوية و32 بصمة عبر `2026-12-22-prior-present-replay.json#mergeOrder` واقرأ OFFLINE_PREVIEW 304 قبل حجز الزوج مرة واحدة وتحديث run فورًا. في [351](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview351-dual.json) غاب الجسم عند الضيف بنهايتي الحركة وفشلت محاذاة أسفل الجسم عند المضيف. افحص R عند Q8 والنهايتين دون تعويض. حافظ على 350ms وتعطيل الكتابات.
+
 ## 2026-12-22 — تابع [زوج 351](https://github.com/alwansan/BO/actions/runs/51077025014/job/157712031748) عند 83475d1، جارٍ 14:31 UTC. لا تكرر 304–351 أو أرشيف 347 و350. أبقِ مراقبة 294.
 نجح فحصا 035f415. استخرج الملخص محليًا عند الاكتمال وافحص قائمة الضيف والانضمام وStart والفيلم وREADY/COMMIT والتحكم والاتجاه والنهايتين و`world_windows.py --present --eye --movement`. راجع CI [لقياس انتظار الرسم](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-prior-present-replay.json) منفصلًا؛ سلسلة prior-present-replay تبدأ من pair-pose-order للبناء اللاحق فقط. حافظ على 350ms ومنع تعويض اللقطات والكتابات.
 
