@@ -1,0 +1,19 @@
+{
+  "date":"2026-12-22","version":353,"build":51133754779,"attempt":1,
+  "source":"0779774932327d5aee22cbfa0ce2bd4126518fa0","conclusion":"success",
+  "observer":157911052624,"candidate":157911437360,"observerPassed":[19,10],"candidatePassed":[15,35],
+  "shiftChecksPassed":[51133589402,51133589532],
+  "checks":"2026-12-22-vulkan-overlap.json#mergeOrder","archiveMatches":32,"candidateLogMatches":32,
+  "archive":{"changed_packaging":135,"sdk_resource_witness":1,"expectedMatches":[31,1],
+    "duplicateFields":0,"duplicateNormalizedPaths":0,"allPathsWithDigestInCandidateLog":136,
+    "sdkPath":"runtime/kernel/coop_stage_resource_contract.hpp",
+    "sdkSha256":"803d843b4676709b6387549a7920c6c840fcfd8763e5de3d3148e8671d2d2e5a"},
+  "metadataArtifact":17580081859,"metadataDigestVerified":true,"encryptedArtifact":17578959307,
+  "apkSha256":"f8c74c5295d840b0f51ccb957487aecf23d21d2c5ab4244f2db1145ab031b9d2","apkBytes":22372295,
+  "package":"org.bocoop.black.roomnet","wire":14,"profile":14,"apkBuilt":true,"debugSignature":true,
+  "packageAndActivity":true,"jniExport":true,"noOriginalAssets":true,"sharedCampaignVerified":false,
+  "offline304Rechecked":{"job":156177589449,"step":"measured","phase":"draw","boot_taper_motion":true,"horizontal_shift_stable_background":true},
+  "lab":"e599a3c6b4209044832da294017d604c448e7a39","run":51136622147,"workflowNumber":158,
+  "labAttempt":1,"job":157921108989,"mode":"dual","isoMode":"fixture-provider","statusAtCheck":"in_progress",
+  "sharedGameplayVerified":false
+}

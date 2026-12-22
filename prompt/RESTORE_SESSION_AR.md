@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 353](https://github.com/alwansan/BO/actions/runs/51136622147/job/157921108989) عند e599a3c. لا تكرر 304–353 أو مراجعة أرشيف 347 و350. أبقِ مراقبة 294.
+نجح [البناء عند 0779774](https://github.com/alwansan/BO/actions/runs/51133754779) و79 اختبارًا وفحصا الإزاحة. طابقت [البصمات](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview353-build.json) بما فيها SDK. عند الاكتمال افحص الانضمام وStart والفيلم وREADY/COMMIT والتحكم والاتجاه والنهايتين وسبب رفض الإزاحة وV عند R4 عبر `world_windows.py --present --eye --movement --replay`. لم يثبت اللعب المشترك. حافظ على 350ms والنهايات الأصلية ومنع الكتابات.
+
 ## 2026-12-22 — تابع [مرشح 353](https://github.com/alwansan/BO/actions/runs/51133754779/job/157911437360) عند 0779774 بعد نجاح المراقب 19+10 وراجع [فحص المصدر](https://github.com/alwansan/BO/actions/runs/51133589532). لا تكرر البناء أو 304–352 أو أرشيف 347 و350. أبق مراقبة 294.
 نجحت فحوص 810316b الستة. عند نجاح البناء طابق الهوية و31 بصمة `changed_packaging` وواحدة `sdk_resource_witness` والسجل عبر `2026-12-22-vulkan-overlap.json#mergeOrder`. اقرأ قياس 304 قبل حجز الزوج مرة واحدة وتحديث المتابعة فورًا. راجع V عند R4 وسبب رفض الإزاحة. حافظ على 350ms وشروط الجسم والنهايات الأصلية ومنع الكتابات.
 
