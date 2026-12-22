@@ -1,0 +1,16 @@
+{
+  "version":350,"build":51066101992,"run":51068647718,"job":157683225915,
+  "apkSource":"2243f4c0d44bfc5a35ab87f076dfc151287e95de","lab":"1f353ba5e95848b6ff8f582c5950c37f6cf4f1ed",
+  "workflowNumber":155,"attempt":1,"conclusion":"failure","encryptedArtifact":17552805664,
+  "pairStep":"guest-overlay","error":"RuntimeError",
+  "both":{"renderPercent":67,"apkInstalled":true,"providerCopyVerified":true,"pickerObserved":true,
+    "isoSelected":true,"nativeImageOpened":true,"fixtureGameLogConfirmed":false,"baselineReady":true,
+    "launcherWaitAttempted":false,"importWaitAttempted":false,"originalMenuOcrObserved":true},
+  "hostNavigation":{"captures":6,"menuAttempts":2,"rowAttempts":2,"unmatchedFrames":1,"dialogSeen":true},
+  "hostRoomCreatedBeforeGuestBootstrap":true,
+  "guestNavigation":{"captures":14,"menuAttempts":1,"unmatchedFrames":13,"contrastReads":4},
+  "roomJoined":false,"hostStartPressed":false,"sharedGameplayVerified":false,
+  "worldWindows":{"windows":{},"present":{},"eye":{},"movement_requests":{"host":null,"guest":null}},
+  "unavailable":"No installed pair hash confirmation, pre-Start journal anchors, callback intervals, outside-playing, resources, READY/COMMIT, control, cache reuse, positioning, headings, endpoints or host action.",
+  "separateParserSource":"746381eded89ac44f597b42792780e1a9d6b602f","parserPassed":[51070125751,51070125665,51070125641]
+}

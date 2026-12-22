@@ -1,0 +1,71 @@
+name: Classify archived 350 guest room navigation
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-350-overlay-review.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: coop/android_visual_lab
+      - name: Prepare OCR and verify pinned archive from 51068647718
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-eng
+          gh api repos/alwansan/BO/actions/artifacts/17552805664/zip > paired.zip
+          echo "c0683a6cb802a0631e45383146905aee445a0c096482d89373c6214ac69fdc61  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Compare fixed label classifications only
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f paired.tar.gz paired.cms paired.zip' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in paired.cms -out paired.tar.gz
+          unset PRIVATE_KEY
+          PYTHONPATH="$GITHUB_WORKSPACE/coop/android_visual_lab" OMP_THREAD_LIMIT=1 python3 -B - <<'PY'
+          import re, subprocess, tarfile
+          from dual_runner import phrase_target, check_screencap, room_menu_back_key
+          def classify(text):
+              labels = ("HOST ROOM","JOIN ROOM","CO-OP","CO - OP","HOST","JOIN","ROOM",
+                        "OPTIONS","NEW GAME","BLACK","BACK","PROFILE","SELECT","DIFFICULTY",
+                        "CONTINUE","LOAD GAME","EXTRAS","START","QUIT","CAMPAIGN","MULTIPLAYER")
+              return sum(1<<i for i,label in enumerate(labels) if phrase_target(text,label)) | (int(room_menu_back_key(text) is not None)<<21)
+          def run(args,data):
+              return subprocess.run(args,input=data,capture_output=True,check=True,timeout=20).stdout
+          data={}
+          with tarfile.open('paired.tar.gz','r:gz') as archive:
+              for item in archive:
+                  m=re.fullmatch(r'\./guest-pair/([0-9]+)-open-room\.(tsv|png)',item.name)
+                  if m and item.isreg() and item.size<5000000:
+                      data.setdefault(int(m[1]),{})[m[2]]=archive.extractfile(item).read()
+          assert len(data)==14
+          for i,frame in enumerate(v for _,v in sorted(data.items())):
+              image=frame['png']
+              check_screencap(image)
+              results=[classify(frame['tsv'].decode(errors='replace'))]
+              for scale,filter_,psm in [(2,'',11),(2,',negate,eq=contrast=1.8',6),
+                                        (3,',negate',11),(3,',negate',6),
+                                        (3,',lut=y=if(gte(val\\,150)\\,0\\,255)',11),
+                                        (3,',lut=y=if(gte(val\\,150)\\,0\\,255)',6)]:
+                  vf=f'scale=iw*{scale}:ih*{scale}:flags=lanczos,format=gray'+filter_
+                  png=run(['ffmpeg','-v','error','-i','pipe:0','-vf',vf,'-frames:v','1','-threads','1','-f','image2pipe','-vcodec','png','-'],image)
+                  text=run(['tesseract','stdin','stdout','-l','eng','--psm',str(psm),'tsv'],png)
+                  results.append(classify(text.decode(errors='replace')))
+              print('MENU350',i+1,*results,flush=True)
+          PY

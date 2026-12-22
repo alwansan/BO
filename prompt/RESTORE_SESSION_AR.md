@@ -1,3 +1,6 @@
+## 2026-12-22 — فشل [زوج 350](https://github.com/alwansan/BO/actions/runs/51068647718/job/157683225915) قبل الانضمام عند guest-overlay. لا تكرر 304–350 أو أرشيف 347. أبقِ مراقبة 294.
+افحص مراجعة أرشيف 350 فقط `MENU350` لتحديد سبب غياب صف الغرفة في 14 لقطة. نجحت فحوص 746381e الثلاثة. لم يصل الزوج إلى Start أو الفيلم أو الحركة. حافظ على دقة التعرف و350ms. استخدم guest-callback-clock للبناء اللاحق فقط.
+
 ## 2026-12-22 — تابع [زوج 350](https://github.com/alwansan/BO/actions/runs/51068647718/job/157683225915) عند 1f353ba. لا تكرر 304–350 أو أرشيف 347. أبقِ مراقبة 294.
 نجحت [الحزمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview350-build.json) عند 2243f4c وفحوص الساعة الأربعة منفصلة. راجع الاستيراد والانضمام وStart وplaying_callback_intervals والموارد والتحكم وCACHE_REUSED وforward4_recheck والاتجاه والنهايتين و`world_windows.py --present --eye --movement`. لا يتضمن المختبر إصلاح عداد الاستمرارية اللاحق. راجع CI له. استخدم guest-callback-clock للبناء التالي. لا تمدد 350ms أو تعوّض اللقطات أو تفعّل الكتابات.
 
