@@ -66,12 +66,25 @@
     unsigned pairMask_ = 0, pairReports_ = 0;
     unsigned pairCounts_[4]{};
     std::chrono::steady_clock::time_point pairNext_{};
+    // Keep only the allocation across short gaps. Present always invalidates
+    // the composition id; StartPreviewLayer clears before each new draw.
+    unsigned previewIdle_ = 0;
+    bool previewReuseReported_ = false;
+    void FinishPreviewLayer(bool shown) {
+        auto& im = previewLayer_.img;
+        if (previewActive_) previewIdle_ = 0;
+        else if (im && (!pairTracking_ || !shown || ++previewIdle_ > 4u)) {
+            Retire(im);
+            previewIdle_ = 0;
+        }
+        previewActive_ = 0;
+    }
     void ReportPairPresent(bool shown) {
-        if (!pairTracking_ || pairReports_ >= 360u) return;
         const unsigned state = !shown ? 3u : pairComposed_ ? 2u : pairRequested_ ? 1u : 0u;
+        pairRequested_ = pairComposed_ = false;
+        if (!pairTracking_ || pairReports_ >= 360u) return;
         pairMask_ |= 1u << state;
         if (pairCounts_[state] < 10000u) ++pairCounts_[state];
-        pairRequested_ = pairComposed_ = false;
         const auto now = std::chrono::steady_clock::now();
         if (now < pairNext_) return;
         // 10000 is an overflow sentinel. Never report saturated counts as exact.
@@ -88,6 +101,8 @@
         if (source.img.fmt != kBgra || !source.w || !source.h ||
             source.w > 4096 || source.h > 4096) return false;
         if (im && (im.w != source.w || im.h != source.h)) Retire(im);
+        const bool reused = im && previewIdle_ && pairTracking_;
+        previewIdle_ = 0;
         if (!im && !CreateImage(im, kBgra, source.w, source.h, 1, 1, 1,
                 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
                 VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
@@ -102,6 +117,10 @@
         VkImageSubresourceRange range{VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
         vkCmdClearColorImage(Cb(), im.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                              &transparent, 1, &range);
+        if (reused && !previewReuseReported_) {
+            previewReuseReported_ = true;
+            LOGR("BO_PREVIEW_CACHE_REUSED");
+        }
         source.previewLayerId = previewActive_ = ++previewSequence_;
         return true;
     }

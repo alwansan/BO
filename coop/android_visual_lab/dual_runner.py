@@ -782,8 +782,16 @@ def position_guest(devices, before, report, *, checkpoint=None):
     report["sent"] = []
     stop_forward = False
     last_end = None
-    for step in ("forward", "forward2", "forward3", "forward4", "turn1", "turn2", "turn3",
-                 "turn4", "turn5"):
+    # 348 had only one host projection since forward3. Allow one passive
+    # surface/journal recheck before spending the last travel gesture.
+    recheck = False
+    for step in ("forward", "forward2", "forward3", "forward4", "recheck-forward4",
+                 "turn1", "turn2", "turn3", "turn4", "turn5"):
+        capture_label = step
+        if step == "recheck-forward4":
+            if not recheck:
+                continue
+            step = "forward4"
         correction = step in ("turn4", "turn5")
         delayed = False
         mixed_exit = False
@@ -807,7 +815,7 @@ def position_guest(devices, before, report, *, checkpoint=None):
             continue
         images = []
         for viewer, device in enumerate(devices):
-            image, xml = device.capture("position-" + step)
+            image, xml = device.capture("position-" + capture_label)
             images.append(image)
             gate = report.setdefault("guest" if viewer else "host", {})
             command = game_stick(device, image, xml, 1, gate)
@@ -816,7 +824,7 @@ def position_guest(devices, before, report, *, checkpoint=None):
                 return False
         # Reuse the existing private captures. Only fixed palette categories
         # enter the report. Never forward these poses to movement/fire tests.
-        evidence = report.setdefault("pixels_before", {}).setdefault(step, {})
+        evidence = report.setdefault("pixels_before", {}).setdefault(capture_label, {})
         visible = [measure_capture(images[i], i, evidence.setdefault(role, {})) is not None
                    for i, role in enumerate(("host", "guest"))]
         width, height = png_size(image.read_bytes())
@@ -887,6 +895,19 @@ def position_guest(devices, before, report, *, checkpoint=None):
             report["travel_stopped_before"] = step
             stop_forward = True
             continue
+        if step == "forward4":
+            prior = report["clip_before"]["forward3"]["host"]
+            current = progress["host"].get("clip_history")
+            if recheck or (isinstance(prior, dict) and prior.get("tail", [])[-2:] == ["vertical"]*2):
+                if (not isinstance(current, dict) or type(current.get("count")) is not int
+                        or type(prior.get("count")) is not int
+                        or current["count"] < prior["count"] + (2 if recheck else 0)):
+                    report["travel_stopped_before"] = step
+                    continue
+                if current["count"] - prior["count"] < 2:
+                    recheck = True
+                    report["forward4_recheck"] = True
+                    continue
         record_clip_checkpoint(report, step, progress)
         if behind:
             report.setdefault("continued_behind", []).append(step)

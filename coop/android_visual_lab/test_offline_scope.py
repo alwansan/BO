@@ -61,7 +61,10 @@ class OfflineScope(unittest.TestCase):
                                                 DEPTH_FAR_BLOCKED=1, DEPTH_FAR_VISIBLE=1,
                                                 DEPTH_FAR_MIXED=1, BASE_MIXED=1, BANDS_LOW_DETAIL=1,
                                                 PRIOR_NONE=1, LATER_DRAW=1))
-        for invalid in ([b"BO_PREVIEW_PRIVATE"], [b"BO_PREVIEW_DRAW_MISS"]*13,
+        reuse = b"BO_PREVIEW_CACHE_REUSED"
+        self.assertEqual(preview_target_interval(log(), log(*([b"BO_PREVIEW_LAYER_COMPOSED"]*12), reuse)),
+                         {"status": "observed", "counts": {"LAYER_COMPOSED": 12, "CACHE_REUSED": 1}})
+        for invalid in ([reuse, reuse], [b"BO_PREVIEW_PRIVATE"], [b"BO_PREVIEW_DRAW_MISS"]*13,
                         [b"BO_PREVIEW_PRIOR_DRAW"]*13, [b"BO_PREVIEW_LATER_CLEAR"]*13,
                         [b"BO_PREVIEW_LAYER_COMPOSED"]*13, [b"BO_PREVIEW_DEPTH_NO_BASE"]*13):
             self.assertEqual(preview_target_interval(log(), log(*invalid)),

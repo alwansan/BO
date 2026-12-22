@@ -235,7 +235,7 @@ def preview_target_interval(before, after):
     allowed.update(("ZERO_INVERSE_HIT", "ZERO_BOTH_EMPTY"))
     allowed.update(("PRIOR_DRAW", "PRIOR_NONE", "LATER_DRAW", "LATER_CLEAR", "LATER_NONE"))
     allowed.update(("BANDS_DARK", "BANDS_TEXTURED", "BANDS_LOW_DETAIL"))
-    allowed.update(("TARGET_SAME", "TARGET_OTHER", "TARGET_SKIPPED", "COPY_UNAVAILABLE", "LAYER_COMPOSED",
+    allowed.update(("TARGET_SAME", "TARGET_OTHER", "TARGET_SKIPPED", "COPY_UNAVAILABLE", "LAYER_COMPOSED", "CACHE_REUSED",
                     "DISPLAY_0", "DISPLAY_1", "DISPLAY_2", "DISPLAY_3"))
     counts = {}
     for row in rows:
@@ -249,6 +249,8 @@ def preview_target_interval(before, after):
         if key not in allowed:
             return {"status": "invalid-preview-trace"}
         counts[key] = counts.get(key, 0) + 1
+    if counts.get("CACHE_REUSED", 0) > 1:
+        return {"status": "invalid-preview-trace"}
     for prefix in ("DRAW_", "FRONT_", "TARGET_", "DISPLAY_", "COPY_", "LAYER_", "DEPTH_",
                    "BASE_", "ZERO_", "BANDS_", "PRIOR_", "LATER_"):
         if sum(n for k, n in counts.items() if k.startswith(prefix)) > (24 if prefix == "COPY_" else 12):

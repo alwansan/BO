@@ -259,8 +259,7 @@ float4 psmain(O i) : SV_Target {
     }
     ReportPairPresent(shown);
     ++previewFrame_;
-    if (!previewActive_ && previewLayer_.img) Retire(previewLayer_.img);
-    previewActive_ = 0;
+    FinishPreviewLayer(shown);
     Submit(false, shown);''', name)
     text = once(text, '    struct Alloc {\n        VkBuffer buf;',
                 (HERE/'room_network/room_preview_probe.inc').read_text(encoding='utf-8') +

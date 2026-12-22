@@ -400,6 +400,33 @@ class MotionTests(unittest.TestCase):
             for call in calls[4:]:
                 self.assertEqual(call.args[4:], ("826", "130", "186", "130", "6000"))
 
+    def test_sparse_host_projection_before_last_travel(self):
+        from dual_runner import position_guest
+        from unittest.mock import Mock
+        def pair(count, *codes):
+            return {role: {"diagnostics": list(codes), "clip_history": {"count": count,
+                    "tail": ["vertical" if role == "host" else "behind"]*6}}
+                    for role in ("host", "guest")}
+        for resumed, expected in ((pair(71), 4), (pair(70), 3),
+                                  (pair(71, "recent-clip-sample-inside"), 3), (None, 3)):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            report = {}
+            with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.capture_scene_snapshot"), \
+                 patch("dual_runner.motion_allowed", side_effect=lambda p: p is not None), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[
+                     pair(63), pair(66), pair(69), pair(70), resumed, pair(73, "recent-guest-heading-150")]), \
+                 patch("dual_runner.action_interval", return_value={"host": [], "guest": []}):
+                self.assertEqual(position_guest(devices, [None, None], report), resumed is not None)
+            self.assertTrue(report["forward4_recheck"])
+            self.assertIn("recheck-forward4", report["pixels_before"])
+            self.assertEqual(devices[1].adb.call_count, expected)
+            self.assertEqual(len(set(report["sent"])), expected)
+            devices[0].adb.assert_not_called()
+
     def test_guest_turn_stops_on_facing_or_large_change_without_pixel_credit(self):
         from dual_runner import position_guest
         from unittest.mock import Mock

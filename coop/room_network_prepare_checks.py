@@ -417,11 +417,61 @@ public class IsoResult {
                     'Transition(previewLayer_.img', 'BindSet(set, cbuf.off',
                     'BindSet(previewSet, cbuf.off', 'BO_PREVIEW_LAYER_COMPOSED', 'RenderUi()')
             ordered('Present','UploadTarget','AcquireImage','CopyPreview(*t, 1)',
-                    'previewPending_ = 0','DrawFrame(t, index)','previewActive_ = 0','Submit(false, shown)')
+                    'previewPending_ = 0','DrawFrame(t, index)','ReportPairPresent(shown)',
+                    'FinishPreviewLayer(shown)','Submit(false, shown)')
             probe=text.split('void CopyPreview(',1)[1].split('struct Alloc {',1)[0]
             self.assertNotIn('Submit(',probe)
             self.assertIn('Transition(im, layout);',probe)
             self.assertIn('Destroy(sample.buffer);',probe)
+
+    def test_paired_layer_retains_storage_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            prepare(root)
+            text=(root/'native/vulkan.cpp').read_text()
+            finish=text[text.index('unsigned previewIdle_'):text.index('void ReportPairPresent')]
+            start=text[text.index('bool StartPreviewLayer'):text.index('struct Alloc {',text.index('bool StartPreviewLayer'))]
+            anchors=['im.w != source.w','Retire(im)','const bool reused','CreateImage(',
+                     'Transition(im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)','vkCmdClearColorImage(',
+                     'BO_PREVIEW_CACHE_REUSED','source.previewLayerId = previewActive_ = ++previewSequence_']
+            positions=[start.index(a) for a in anchors]
+            self.assertEqual(positions,sorted(positions))
+            path=root/'layer.cpp'
+            path.write_text('''#include <cassert>
+struct Backend {
+    struct Target { bool img = true; } previewLayer_;
+    unsigned previewActive_ = 1, retired = 0;
+    bool pairTracking_ = true;
+    void Retire(bool& im) { assert(im); im=false; ++retired; }
+''' + finish + '''
+};
+int main() {
+    Backend b;
+    for(int cycle=0;cycle<100;++cycle){
+        b.previewActive_=1;
+        b.FinishPreviewLayer(true);
+        assert(!b.previewActive_ && !b.previewIdle_);
+        for(unsigned gap=1;gap<=4;++gap){
+            b.FinishPreviewLayer(true);
+            assert(!b.previewActive_ && b.previewIdle_==gap && !b.retired);
+        }
+    }
+    b.FinishPreviewLayer(true);
+    b.FinishPreviewLayer(true);
+    assert(b.retired==1 && !b.previewLayer_.img);
+    for(int paired=0;paired<2;++paired){
+        Backend other;
+        other.pairTracking_=paired;
+        other.FinishPreviewLayer(true);
+        other.FinishPreviewLayer(!paired);
+        assert(other.retired==1 && !other.previewActive_);
+    }
+}''')
+            binary=root/('layer.exe' if os.name=='nt' else 'layer')
+            subprocess.run([os.environ.get('CXX','g++'),'-std=c++20','-Wall','-Wextra','-Werror',
+                            str(path),'-o',str(binary)],check=True)
+            subprocess.run([str(binary)],check=True)
 
     def test_touch_look_budget_and_original_sampling(self):
         with tempfile.TemporaryDirectory() as directory:

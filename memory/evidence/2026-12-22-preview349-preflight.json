@@ -1,0 +1,10 @@
+{
+  "base":"829cd826a220c9588cb5e5643bc2c5f3b8fa343e",
+  "basePassed":[51021712410,51021712405,51021712361,51021712307],
+  "mergeOrder":["2026-12-22-guest-object-exclusive-head.json#mergeOrder","2026-12-22-preview349-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{"native/vulkan.cpp":"12c2d82922b89ab9cedf0d42a191ceb241a6ba7459f5d4dcb5b8a10f7df99ead"},
+  "stagedFiles":32,"visualTests":216,"stagingTests":18,
+  "scope":"Paired QEMU layer storage retained through up to four idle shown presents. No composition ID survives Present. Clear before reuse. One CACHE_REUSED marker per backend.",
+  "position":"One passive pre-forward4 recheck for sparse host updates after vertical clips. No extra gesture, heading override or endpoint replacement.",
+  "runtimeVerified":false
+}
