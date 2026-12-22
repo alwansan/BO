@@ -5,6 +5,34 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_movement_requires_both_endpoints_and_complete_viewer_counts(self):
+        from world_windows import movement_requests
+        roles = ["host", "guest"]
+        report = dict(status="observed", buckets=1, no_request=1, composed=1,
+                      not_composed=0, no_swap_image=0, present_calls=dict(
+                          no_request=2, composed=4, not_composed=0, no_swap_image=0))
+        gate = {"present_windows": {r+"-move": dict.fromkeys(roles, report) for r in roles},
+                "baseline_present": {r: dict.fromkeys(roles, report) for r in roles}}
+        summary = {"movement_gestures_sent": roles, "motion_gate": gate,
+                   "body_pixel_hints": {r: {"both_views_after": False} for r in roles},
+                   "body_settle": {"samples": [{}], "settle_present": dict.fromkeys(roles, report)}}
+        for mover in roles:
+            for viewer in roles:
+                self.assertEqual(movement_requests(summary), dict.fromkeys(roles))
+                gate[f"{mover}-move-{viewer}"] = {"after": {"idle_palette": "absent"}}
+        counted = {"no_request": 4, "total": 12}
+        self.assertEqual(movement_requests(summary), dict.fromkeys(roles, counted))
+        endpoint = gate["host-move-guest"]["after"]
+        for label in ("invalid-frame", "decode-failed", True, "unknown"):
+            endpoint["idle_palette"] = label
+            self.assertEqual(movement_requests(summary), dict.fromkeys(roles))
+        endpoint["idle_palette"] = "absent"
+        gate["present_windows"]["guest-move"]["guest"] = {"status": "present-sequence-gap"}
+        self.assertEqual(movement_requests(summary), {"host": counted, "guest": None})
+        for sent in (["host"], roles[::-1], roles + ["guest"]):
+            self.assertEqual(movement_requests(dict(summary, movement_gestures_sent=sent)),
+                             dict.fromkeys(roles))
+
     def test_missing_capture_and_invalid_present_preserve_other_samples(self):
         from world_windows import compare_eye_gaps
         samples = [None, {"eye_gaps": {"host": [], "guest": [[4, 8, 0, 2]]}},

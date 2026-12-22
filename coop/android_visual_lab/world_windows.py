@@ -160,6 +160,30 @@ def compare_present(summary):
             for phase, group in groups.items()}
 
 
+def movement_requests(summary):
+    """Compare both gestures only. Present calls cannot establish visible pixels."""
+    totals = dict.fromkeys(MARKERS)
+    if summary.get("movement_gestures_sent") != ["host", "guest"]:
+        return totals
+    gate = summary.get("motion_gate")
+    for mover in MARKERS:
+        result = _window(summary.get("body_pixel_hints"), mover)
+        if type(_window(result, "both_views_after")) is not bool:
+            return totals
+        for viewer in MARKERS:
+            capture = _window(gate, f"{mover}-move-{viewer}")
+            if _window(_window(capture, "after"), "idle_palette") not in (
+                    "absent", "excessive-area", "edge-or-incomplete", "shape-mismatch", "silhouette"):
+                return totals
+    calls = compare_present(summary)
+    for viewer in MARKERS:
+        intervals = [calls[mover + "-move"][viewer] for mover in MARKERS]
+        if all(intervals):
+            totals[viewer] = {key: sum(row[key] for row in intervals)
+                              for key in ("no_request", "total")}
+    return totals
+
+
 if __name__ == "__main__":
     import argparse
     import json
@@ -167,13 +191,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--present", action="store_true", help="include separate Present call totals")
     parser.add_argument("--eye", action="store_true", help="include sampled native eye gap segments")
+    parser.add_argument("--movement", action="store_true", help="sum missing requests over two measured gestures")
     args = parser.parse_args()
     summary = json.load(sys.stdin)
     result = compare_windows(summary)
-    if args.present or args.eye:
+    if args.present or args.eye or args.movement:
         result = {"windows": result}
         if args.present:
             result["present"] = compare_present(summary)
         if args.eye:
             result["eye"] = compare_eye_gaps(summary)
+        if args.movement:
+            result["movement_requests"] = movement_requests(summary)
     print(json.dumps(result, indent=2))
