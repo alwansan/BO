@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-22","version":353,"build":51133754779,"attempt":1,
+  "source":"0779774932327d5aee22cbfa0ce2bd4126518fa0","observer":157911052624,
+  "observerPassed":[19,10],"candidate":157911437360,"candidateStatusAtCheck":"in_progress",
+  "statusAtDispatch":"in_progress","certificateJob":157051726881,"publicKeyContinuity":true,
+  "vulkanSource":"810316b8ad9351b85105360d58a49e7820b42c11",
+  "vulkanPassed":[51132683737,51132683556,51132683874,51132683632,51132683617,51132683721],
+  "shiftChecks":[51133589402,51133589532],"shiftStatusAtDispatch":["success","in_progress"],
+  "checks":"2026-12-22-vulkan-overlap.json#mergeOrder","expectedPackaging":31,"expectedSdkWitness":1,
+  "archiveVerified":false,"pairDispatched":false,"sharedGameplayVerified":false
+}
