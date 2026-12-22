@@ -5,6 +5,22 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_null_diagnostic_groups_do_not_erase_other_windows(self):
+        from world_windows import compare_eye_gaps
+        summary = {"movement_gestures_sent": ["host", "guest"], "motion_gate": {
+            "baseline_present": None, "present_windows": {"host-move": None},
+            "movement_world_hints": None, "movement_eye_gaps": None,
+            "baseline_eye_gaps": None}, "body_settle": {"settle_present": None,
+            "samples": [{"world_hints": {"host": [], "guest": []},
+                         "eye_gaps": {"host": [[4, 2]], "guest": None}}]}}
+        missing = {"host": None, "guest": None}
+        self.assertEqual(compare_present(summary), {phase: missing for phase in
+            ("host-baseline", "guest-baseline", "host-move", "guest-move", "settle")})
+        self.assertEqual(compare_windows(summary), {"host-move": None, "guest-move": None,
+                                                    "settle-1": []})
+        self.assertEqual(compare_eye_gaps(summary), {"host-move": missing, "guest-move": missing,
+            "settle-1": {"host": [["between-updates", "original-grid"]], "guest": None}})
+
     def test_grid_breakdown_requires_a_matching_outer_segment(self):
         from world_windows import compare_eye_gaps
         report = {"body_settle": {"samples": [{"eye_gaps": {

@@ -25,6 +25,11 @@ def markers(window):
     return result
 
 
+def _window(group, key):
+    # A null diagnostic group cannot provide evidence for any viewer.
+    return group.get(key) if isinstance(group, dict) else None
+
+
 def compare_windows(summary):
     gate = summary.get("motion_gate", {})
     rows = {}
@@ -36,7 +41,7 @@ def compare_windows(summary):
         for index, window in enumerate(baseline, 1):
             rows[f"{role}-baseline-{index}"] = markers(window)
         if role in summary.get("movement_gestures_sent", []):
-            rows[role + "-move"] = markers(gate.get("movement_world_hints", {}).get(role))
+            rows[role + "-move"] = markers(_window(gate.get("movement_world_hints"), role))
     samples = summary.get("body_settle", {}).get("samples", [])
     if len(samples) > 3:
         raise ValueError("excess settling windows")
@@ -49,13 +54,13 @@ def compare_eye_gaps(summary):
     gate = summary.get("motion_gate", {})
     groups = {}
     for role in MARKERS:
-        baselines = gate.get("baseline_eye_gaps", {}).get(role)
+        baselines = _window(gate.get("baseline_eye_gaps"), role)
         count = len(gate.get("baseline_pairs", {}).get(role, []))
         if baselines is not None and (not isinstance(baselines, list) or len(baselines) != count):
             raise ValueError("unmatched eye gap windows")
         for i in range(count):
             groups[f"{role}-baseline-{i+1}"] = baselines[i] if baselines else None
-        groups[role+"-move"] = gate.get("movement_eye_gaps", {}).get(role)
+        groups[role+"-move"] = _window(gate.get("movement_eye_gaps"), role)
     for i, sample in enumerate(summary.get("body_settle", {}).get("samples", []), 1):
         groups[f"settle-{i}"] = sample.get("eye_gaps")
 
@@ -83,7 +88,7 @@ def compare_eye_gaps(summary):
             result.append(row)
         return result
 
-    return {key: {role: decode(groups[key].get(role)) if isinstance(groups[key], dict) else None
+    return {key: {role: decode(_window(groups[key], role))
                   for role in MARKERS} for key in compare_windows(summary)}
 
 
@@ -113,12 +118,12 @@ def compare_present(summary):
     groups = {}
     for role in MARKERS:
         if role in summary.get("movement_gestures_sent", []):
-            groups[role + "-baseline"] = gate.get("baseline_present", {}).get(role, {})
-            groups[role + "-move"] = gate.get("present_windows", {}).get(role + "-move", {})
+            groups[role + "-baseline"] = _window(gate.get("baseline_present"), role)
+            groups[role + "-move"] = _window(gate.get("present_windows"), role + "-move")
     settle = summary.get("body_settle", {})
     if settle.get("samples"):
         groups["settle"] = settle.get("settle_present", {})
-    return {phase: {role: present_counts(group.get(role)) for role in MARKERS}
+    return {phase: {role: present_counts(_window(group, role)) for role in MARKERS}
             for phase, group in groups.items()}
 
 

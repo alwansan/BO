@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [زوج 344](https://github.com/alwansan/BO/actions/runs/50978482737) عند 61b6a8c بعد تحقق الحزمة و25 بصمة وقياس 304. لا تكرر 304–344. أبقِ مراقبة 294.
+عند اكتمال 157380615548 افحص fixture_picker_launcher_wait_sent وfixture_import_wait_sent والمنتقي وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن المصدر والاستلام والانتهاء وG لكل نافذة عبر `world_windows.py --present --eye` دون تمديد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview344-build.json).
+
 ## 2026-12-22 — بدأ [بناء 344](https://github.com/alwansan/BO/actions/runs/50967981670) مرة واحدة عند 6260074. لا تكرر البناء أو 304–343. أبقِ مراقبة 294.
 طابقت الملفات المحلية [بصمات 343 الـ25](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview343-preflight.json). تحقق من سجل المرشح وهوية APK ثم اقرأ OFFLINE_PREVIEW 304 من المهمة 156177589449 قبل حجز الزوج وتحديث المتابعة فورًا. افحص fixture_picker_launcher_wait_sent والمنتقي وفتح الصورة وroom_joined و`world_windows.py --present --eye` دون تمديد 350ms.
 
