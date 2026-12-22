@@ -1,3 +1,6 @@
+## 2026-12-22 — نجح [REPLAY343](https://github.com/alwansan/BO/actions/runs/50967374781) عند ae9c6e7 بإدخال وهمي. لا تكرر 304–343. أبقِ مراقبة 294.
+تحقق من [فحص المصدر](https://github.com/alwansan/BO/actions/runs/50967374566) وحجز 344 قبل الإطلاق. لم تتغير مدخلات APK منذ ddab160. طابق بصمات 343 الـ25 ثم اقرأ OFFLINE_PREVIEW 304 قبل الزوج. افحص fixture_picker_launcher_wait_sent والمنتقي وroom_joined و`world_windows.py --present --eye` دون تمديد 350ms.
+
 ## 2026-12-22 — كشف [أرشيف 343](https://github.com/alwansan/BO/actions/runs/50966887502) عودة نافذة Pixel Launcher في آخر 13 عينة. لا تكرر 304–343. أبقِ مراقبة 294.
 تحقق من REPLAY343 والفحوص، ثم حضّر 344 بنفس بصمات 343 وقياس 304 قبل الزوج. افحص fixture_picker_launcher_wait_sent ثم المنتقي وفتح الصورة وroom_joined و`world_windows.py --present --eye` دون تمديد 350ms.
 
