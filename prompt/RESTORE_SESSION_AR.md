@@ -1,3 +1,6 @@
+## 2026-12-22 — كشف [أرشيف 343](https://github.com/alwansan/BO/actions/runs/50966887502) عودة نافذة Pixel Launcher في آخر 13 عينة. لا تكرر 304–343. أبقِ مراقبة 294.
+تحقق من REPLAY343 والفحوص، ثم حضّر 344 بنفس بصمات 343 وقياس 304 قبل الزوج. افحص fixture_picker_launcher_wait_sent ثم المنتقي وفتح الصورة وroom_joined و`world_windows.py --present --eye` دون تمديد 350ms.
+
 ## 2026-12-22 — فشل [زوج 343](https://github.com/alwansan/BO/actions/runs/50964206912) عند host-bootstrap قبل المنتقي. لا تكرر 304–343. أبقِ مراقبة 294.
 افحص DIALOG343 في black-coop-343-picker-review ثم عالج النافذة المثبتة فقط. لا نوافذ حركة أو رسم، ولا تغيير في 350ms.
 

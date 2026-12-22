@@ -1,4 +1,4 @@
-name: Classify archived 343 host dialogs
+name: Replay archived 343 launcher recovery with mocked input
 on:
   push:
     branches: [experiment/black-coop]
@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: coop/android_visual_lab
       - name: Verify encrypted archive from 50964206912
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,15 +35,19 @@ jobs:
           printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
             -inkey /dev/stdin -in paired.cms -out paired.tar.gz
           unset PRIVATE_KEY
-          python3 -B - <<'PY'
+          PYTHONPATH="$GITHUB_WORKSPACE/coop/android_visual_lab" python3 -B - <<'PY'
           import re, tarfile, xml.etree.ElementTree as ET
+          from runner import fixture_launcher_wait, fixture_launcher_wait_target
+          from unittest.mock import Mock, patch
+          trees = {}
           screens = {}
           with tarfile.open('paired.tar.gz','r:gz') as archive:
               for item in archive:
                   m = re.fullmatch(r'\./bootstrap-host/(01-launch|02-import-(?:0[0-9]|1[0-5]))\.xml',item.name)
                   if not m or not item.isreg() or item.size > 2000000: continue
                   assert m[1] not in screens
-                  nodes = list(ET.fromstring(archive.extractfile(item).read()).iter('node'))
+                  trees[m[1]] = archive.extractfile(item).read()
+                  nodes = list(ET.fromstring(trees[m[1]]).iter('node'))
                   ids = [n.get('resource-id') for n in nodes]
                   titles = [n.get('text','') for n in nodes if n.get('resource-id')=='android:id/alertTitle']
                   kind = next((label for label in ('Pixel Launcher','Process system','Files','BLACK','System UI','Settings','Google')
@@ -50,5 +58,17 @@ jobs:
                   screens[m[1]] = (kind, all(n.get('package')=='android' for n in nodes), valid,
                                    'android:id/aerr_close' in ids, any("responding" in t for t in titles))
           assert len(screens)==17
-          print('DIALOG343', [screens[k] for k in sorted(screens)])
+          ordered = [trees[k] for k in sorted(trees)]
+          hits = sum(fixture_launcher_wait_target(tree) is not None for tree in ordered)
+          assert hits == 14
+          for unchanged, expected in [(True, 2), (False, 1)]:
+              adb = Mock(return_value=b'1')
+              report = dict(iso_filename_selected=False)
+              for i, (tree, following) in enumerate(zip(ordered, ordered[1:])):
+                  if i == 3: report['chooser_tap_attempted'] = True
+                  with patch('ui_capture.fresh_ui_xml', return_value=tree if unchanged else following):
+                      fixture_launcher_wait(tree,'org.bocoop.black.roomnet','emulator-5554',adb,report)
+              taps = sum(c.args[:4]==('shell','input','touchscreen','tap') for c in adb.call_args_list)
+              print('REPLAY343', hits, unchanged, taps)
+              assert taps == expected and report.get('fixture_picker_launcher_wait_sent') is True
           PY

@@ -1,0 +1,11 @@
+{
+  "buildEvidence":"2026-12-22-preview343-build.json","run":50964206912,"job":157333766298,
+  "result":"failure","step":"host-bootstrap","status":"BaselineNotReady",
+  "host":{"installed":true,"providerCopyVerified":true,"processPresent":true,"chooserTap":true,
+    "chooserActionAccepted":false,"launcherWaitAttempted":true,"importWaitAttempted":false,
+    "importWaitSent":null,"pickerObserved":false,"selected":false,"imageOpened":false,"fixtureGameLogConfirmed":false},
+  "guestBootstrap":null,"roomJoined":false,"hostStart":false,"sharedGameplayVerified":false,
+  "windows":{},"present":{},"eye":{},
+  "review":{"run":50966887502,"job":157342579236,"source":"be0587bf53b177f966fc0cb12f4fbb451ec31e18",
+    "launch":"other","importSequence":[["launcher-wait",1],["chooser",2],["launcher-wait",13]]}
+}

@@ -281,10 +281,39 @@ class VisualRunnerTests(unittest.TestCase):
         self.assertEqual(len(calls), 5)
 
     def test_launcher_recovery_never_accepts_game_anr_or_foreign_dialog(self):
-        xml = '<hierarchy><node package="android" resource-id="android:id/alertTitle" text="Pixel Launcher isn&apos;t responding"/><node package="android" resource-id="android:id/aerr_wait" text="Wait" bounds="[10,20][30,40]" enabled="true"/></hierarchy>'
+        xml = '<hierarchy><node package="android" resource-id="android:id/alertTitle" text="Pixel Launcher isn&apos;t responding"/><node package="android" resource-id="android:id/aerr_wait" text="Wait" bounds="[10,20][30,40]" enabled="true" clickable="true"/></hierarchy>'
         self.assertEqual(fixture_launcher_wait_target(xml), (20, 30))
         self.assertIsNone(fixture_launcher_wait_target(xml.replace("Pixel Launcher", "BLACK")))
         self.assertIsNone(fixture_launcher_wait_target(xml.replace('package="android"', 'package="other"')))
+        self.assertIsNone(fixture_launcher_wait_target(xml.replace('clickable="true"', 'clickable="false"')))
+        from runner import fixture_launcher_wait
+        from unittest.mock import Mock
+        adb = Mock(return_value=b"1")
+        def handle(report):
+            return fixture_launcher_wait(xml, "org.bocoop.black.roomnet", "emulator-5554", adb, report)
+        report = dict(iso_filename_selected=False)
+        with patch("ui_capture.fresh_ui_xml", return_value=xml):
+            self.assertTrue(handle(report))
+            self.assertFalse(handle(report))
+            report["chooser_tap_attempted"] = True
+            self.assertTrue(handle(report))
+            for _ in range(12):
+                self.assertFalse(handle(report))
+        self.assertEqual(adb.call_count, 4)
+        self.assertTrue(report["fixture_launcher_wait_sent"])
+        self.assertTrue(report["fixture_picker_launcher_wait_sent"])
+        for changed in (xml.replace("Pixel Launcher", "Process system"),
+                        xml.replace("30,40", "50,60"), "<hierarchy/>"):
+            adb.reset_mock()
+            report = dict(iso_filename_selected=False, chooser_tap_attempted=True)
+            self.assertFalse(handle(dict(report, picker_observed=True)))
+            self.assertFalse(handle(dict(report, iso_filename_selected=True)))
+            with patch("ui_capture.fresh_ui_xml", return_value=changed):
+                self.assertTrue(handle(report))
+                self.assertFalse(handle(report))
+            self.assertNotIn("fixture_picker_launcher_wait_sent", report)
+            adb.assert_called_once_with("shell", "getprop", "ro.kernel.qemu")
+
     def test_root_reset_selects_only_actual_recent_drawer_row(self):
         xml = '<hierarchy><node package="picker" resource-id="picker:id/breadcrumb_text" text="Recent" bounds="[1,2][3,4]"/><node package="picker" resource-id="android:id/title" text="Recent" bounds="[10,20][30,40]"/></hierarchy>'
         self.assertEqual(drawer_entry_target(xml, {"picker"}, "Recent"), (20, 30))

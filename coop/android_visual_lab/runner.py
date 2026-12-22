@@ -86,24 +86,19 @@ def provider_drawer_target(xml, packages):
 
 
 def fixture_launcher_wait_target(xml):
-    nodes = list(ET.fromstring(xml).iter("node"))
-    if not any(n.get("package") == "android"
-               and n.get("resource-id") == "android:id/alertTitle"
-               and n.get("text") == "Pixel Launcher isn't responding" for n in nodes):
-        return None
-    buttons = [n for n in nodes if n.get("package") == "android"
-               and n.get("resource-id") == "android:id/aerr_wait"]
-    if len(buttons) != 1:
-        return None
-    return select_target(ET.tostring(buttons[0]), {"Wait"}, {"android"})
+    return _wait_target(xml, "Pixel Launcher isn't responding")
 
 
 def import_wait_target(xml):
+    return _wait_target(xml, "Process system isn't responding")
+
+
+def _wait_target(xml, title):
     nodes = list(ET.fromstring(xml).iter("node"))
     if any(n.get("package") != "android" for n in nodes):
         return None
     titles = [n.get("text") for n in nodes if n.get("resource-id") == "android:id/alertTitle"]
-    if titles != ["Process system isn't responding"]:
+    if titles != [title]:
         return None
     buttons = [n for n in nodes if n.get("resource-id") == "android:id/aerr_wait"]
     if (len(buttons) != 1 or buttons[0].get("text") != "Wait"
@@ -113,20 +108,37 @@ def import_wait_target(xml):
     return target
 
 
+def fixture_launcher_wait(xml, package, serial, adb, summary):
+    if (package != "org.bocoop.black.roomnet" or summary.get("picker_observed")
+            or summary.get("iso_filename_selected") is not False):
+        return False
+    # Returning to the launcher after Choose ISO must not restart the activity
+    # over a pending document request. Bound recovery separately in each phase.
+    key = ("fixture_picker_launcher_wait" if summary.get("chooser_tap_attempted")
+           else "fixture_launcher_wait")
+    return _fixture_wait(xml, serial, adb, summary, key, fixture_launcher_wait_target)
+
+
 def fixture_import_wait(xml, package, serial, adb, summary):
     if (package != "org.bocoop.black.roomnet" or not summary.get("chooser_tap_attempted")
             or summary.get("iso_filename_selected") is not False or summary.get("picker_observed")
             or summary.get("fixture_import_wait_attempted")):
         return False
-    candidate = import_wait_target(xml)
+    return _fixture_wait(xml, serial, adb, summary, "fixture_import_wait", import_wait_target)
+
+
+def _fixture_wait(xml, serial, adb, summary, key, find_target):
+    if summary.get(key + "_attempted"):
+        return False
+    candidate = find_target(xml)
     if not candidate:
         return False
     from ui_capture import fresh_ui_xml
     require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
-    summary["fixture_import_wait_attempted"] = True
-    if import_wait_target(fresh_ui_xml(adb, "bo-import-wait")) == candidate:
+    summary[key + "_attempted"] = True
+    if find_target(fresh_ui_xml(adb, "bo-import-wait")) == candidate:
         adb("shell", "input", "touchscreen", "tap", *map(str, candidate))
-        summary["fixture_import_wait_sent"] = True
+        summary[key + "_sent"] = True
     # Discard the old hierarchy even when the dialog vanished during validation.
     return True
 
@@ -526,16 +538,13 @@ def run(args):
                 image_anchor = fixture_game_log(adb, args.serial, args.package)
             confirmation = immersive_confirmation_target(xml)
             imported = import_confirmation_target(xml, args.package)
-            launcher_wait = fixture_launcher_wait_target(xml)
             if args.iso_mode == "fixture-provider" and fixture_import_wait(
                     xml, args.package, args.serial, adb, summary):
                 pass
-            elif (launcher_wait and args.iso_mode == "fixture-provider"
-                    and not summary.get("fixture_launcher_wait_attempted")):
-                require_emulator_fixture(args.serial, adb("shell", "getprop", "ro.kernel.qemu"))
-                adb("shell", "input", "touchscreen", "tap", *map(str, launcher_wait))
-                summary["fixture_launcher_wait_attempted"] = True
-                launch_activity(adb, private, summary, args.package, activity)
+            elif args.iso_mode == "fixture-provider" and fixture_launcher_wait(
+                    xml, args.package, args.serial, adb, summary):
+                if not summary.get("chooser_tap_attempted") and summary.get("fixture_launcher_wait_sent"):
+                    launch_activity(adb, private, summary, args.package, activity)
             elif imported:
                 adb("shell", "input", "touchscreen", "tap", *map(str, imported))
                 summary["import_confirmation_dismissed"] = True
