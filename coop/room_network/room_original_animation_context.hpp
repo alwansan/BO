@@ -573,7 +573,7 @@ class OriginalWeaponSoundContext final {
  Region firstManager_,extraManager_,firstPool_,extraPool_,firstEffects_,extraEffects_,selector_;
  uint64_t scene_=0;
  uint32_t selectorParent_=0;
- bool bound_=false,entered_=false,poisoned_=false,voicesRetired_=false;
+ bool binding_=false,bound_=false,entered_=false,poisoned_=false,voicesRetired_=false;
  bool owner()const noexcept{return thread_==std::this_thread::get_id();}
  static uint32_t word(const uint8_t* p){uint32_t v=0;std::memcpy(&v,p,4);return v;}
  static bool span(uint32_t p,uint32_t n){
@@ -591,10 +591,16 @@ class OriginalWeaponSoundContext final {
    uint32_t b=word(second);if(!span(b,0x18u))return 0;
    return b+0xCu;
   }
-  template<class IO>bool resolveExchange(IO& io,uint8_t*& manager,uint8_t*& selectors)const{
+   template<class IO>bool resolveExchange(IO& io,uint8_t*& manager,uint8_t*& selectors,
+                                         bool binding=false)const{
   uint32_t parent=0;
-  if(!owner()||!bound_||poisoned_||voicesRetired_||io.Scene()!=scene_||
-     resolveSelector(io,parent)!=selector_.address||parent!=selectorParent_)return false;
+   if(!owner()||(!bound_&&!binding)||poisoned_||voicesRetired_||io.Scene()!=scene_||
+      resolveSelector(io,parent)!=selector_.address||parent!=selectorParent_)return false;
+   if(!io.OwnsLiveWeaponSoundContext(firstManager_.address,extraManager_.address,
+                                     firstPool_.address,extraPool_.address)||
+      !io.OwnsLiveAudioEffectsContext(firstEffects_.address,extraEffects_.address)||
+      io.Scene()!=scene_||resolveSelector(io,parent)!=selector_.address||
+      parent!=selectorParent_)return false;
    for(const auto& region:{firstManager_,extraManager_,firstPool_,extraPool_,
                            firstEffects_,extraEffects_,selector_}){
    if(!io.Map(region.address,region.bytes)||
@@ -602,13 +608,10 @@ class OriginalWeaponSoundContext final {
   }
   manager=io.Map(managerRoot_,4u);
    selectors=io.Map(selector_.address,selector_.bytes);
-   return manager&&selectors&&manager!=selectors&&
-     word(manager)==(entered_?extraManager_:firstManager_).address&&
-     word(selectors)==(entered_?extraPool_:firstPool_).address&&
-     word(selectors+8u)==(entered_?extraEffects_:firstEffects_).address&&
-     io.OwnsLiveWeaponSoundContext(firstManager_.address,extraManager_.address,
-                                   firstPool_.address,extraPool_.address)&&
-     io.OwnsLiveAudioEffectsContext(firstEffects_.address,extraEffects_.address);
+    return manager&&selectors&&manager!=selectors&&io.Scene()==scene_&&
+      word(manager)==(entered_?extraManager_:firstManager_).address&&
+      word(selectors)==(entered_?extraPool_:firstPool_).address&&
+      word(selectors+8u)==(entered_?extraEffects_:firstEffects_).address;
  }
 public:
  OriginalWeaponSoundContext()=default;
@@ -617,8 +620,12 @@ public:
  bool Entered()const noexcept{return owner()&&entered_;}
  bool Quarantined()const noexcept{return owner()&&poisoned_;}
   template<class IO>bool Bind(IO& io,uint32_t extraManager,uint32_t extraPool,uint32_t extraEffects){
-  if(!owner()||bound_||poisoned_||!io.Scene())return false;
-  uint32_t parent=0;
+   if(!owner()||binding_||bound_||poisoned_)return false;
+   binding_=true;
+   struct Exit {bool& busy;~Exit(){busy=false;}} exit{binding_};
+   const auto scene=io.Scene();
+   if(!scene)return false;
+   uint32_t parent=0;
   const auto selector=resolveSelector(io,parent);
   if(!selector||parent==managerRoot_||parent==soundRoot_)return false;
   auto* managerRoot=io.Map(managerRoot_,4u);
@@ -636,14 +643,13 @@ public:
    item.generation=io.Generation(item.address,item.bytes);
    if(!item.generation)return false;
   }
-   if(!io.OwnsLiveWeaponSoundContext(regions[0].address,extraManager,regions[2].address,extraPool)||
-      !io.OwnsLiveAudioEffectsContext(regions[4].address,extraEffects))
-    return false;
-   firstManager_=regions[0];extraManager_=regions[1];
+    firstManager_=regions[0];extraManager_=regions[1];
    firstPool_=regions[2];extraPool_=regions[3];
    firstEffects_=regions[4];extraEffects_=regions[5];selector_=regions[6];
   selectorParent_=parent;
-  scene_=io.Scene();bound_=true;return true;
+   scene_=scene;
+   bound_=resolveExchange(io,managerRoot,selectors,true);
+   return bound_;
  }
  template<class IO>bool CanExchange(IO& io)const{
    uint8_t *manager=nullptr,*selectors=nullptr;
@@ -674,27 +680,34 @@ public:
    const auto* pool=io.Map(extraPool_.address,extraPool_.bytes);
    const auto* records=io.Map(extraManager_.address,extraManager_.bytes);
    if(!pool||!records)return false;
-   const uint32_t firstBank=word(pool),secondBank=word(pool+0x10u);
-   if(!firstBank||!secondBank||firstBank==secondBank)return false;
-   for(uint32_t i=0;i<2u;++i){
-    const auto* record=records+8u+i*0x38u;
-    const uint32_t sound=extraPool_.address+0x360u+i*2u*0x290u;
-    const auto* bank=pool+i*0x10u;
-    if(word(record+8u)!=sound+0x290u||word(record+0xCu)!=sound||
-       word(record+0x10u)!=word(bank)||bank[0xFu]!=1u)return false;
-   }
-   if(!Exchange(io))return false;
+   const uint32_t banks[]={word(pool),word(pool+0x10u)};
+   if(!banks[0]||!banks[1]||banks[0]==banks[1])return false;
+   // A release can change the other record. Verify the entire pair before
+   // the next call and check that retired voices have not reappeared.
+   const auto matches=[&](unsigned retired){
+    if(io.Map(extraPool_.address,extraPool_.bytes)!=pool||
+       io.Map(extraManager_.address,extraManager_.bytes)!=records||!CanExchange(io))return false;
+    for(unsigned i=0;i<2u;++i){
+     const auto* record=records+8u+i*0x38u;
+     const auto* bank=pool+i*0x10u;
+     if(i<retired){
+      if(word(record+8u)||word(record+0xCu)||word(record+0x10u)||
+         record[0x30u]||bank[0xFu])return false;
+     }else{
+      const uint32_t sound=extraPool_.address+0x360u+i*2u*0x290u;
+      if(word(record+8u)!=sound+0x290u||word(record+0xCu)!=sound||
+         word(record+0x10u)!=banks[i]||word(bank)!=banks[i]||bank[0xFu]!=1u)return false;
+     }
+    }
+    return true;
+   };
+   if(!matches(0)||!Exchange(io))return false;
    bool released=false;
    try{
-    released=true;
+    released=entered_&&matches(0);
     for(uint32_t i=0;i<2u&&released;++i){
      const uint32_t address=extraManager_.address+8u+i*0x38u;
-     const bool returned=invokeRelease(address);
-     if(!returned||!entered_||!CanExchange(io)){released=false;break;}
-     const auto* record=io.Map(address,0x38u);
-     const auto* bank=io.Map(extraPool_.address+i*0x10u,0x10u);
-     released=record&&bank&&!word(record+8u)&&!word(record+0xCu)&&
-              !word(record+0x10u)&&!record[0x30u]&&!bank[0xFu];
+     released=invokeRelease(address)&&entered_&&matches(i+1u);
     }
    }catch(...){released=false;}
    bool restored=false;
@@ -837,24 +850,33 @@ class OriginalWeaponHeapReservations final {
  std::array<Entry,3> slots_{};
  const std::thread::id thread_=std::this_thread::get_id();
  uint64_t scene_=0;
+ template<class IO>static bool available(IO& io,uint64_t scene,const Entry& e){
+  constexpr auto total=OriginalWeaponBankLayout::Total;
+  return e.base&&e.generation&&io.Scene()==scene&&
+    io.IndependentWeaponBackingGeneration(e.base,total)==e.generation&&
+    io.VerifiedUnusedOriginalWeaponHeap(e.first)&&
+    io.VerifiedUnusedOriginalWeaponHeap(e.second)&&
+    io.IndependentWeaponBackingGeneration(e.base,total)==e.generation&&io.Scene()==scene;
+ }
 public:
  template<class IO>bool Reserve(IO& io,uint8_t peer,uint32_t first,uint32_t second,
     uint32_t base,uint32_t size,OriginalWeaponBankLayout& layout){
   if(thread_!=std::this_thread::get_id()||peer<2||peer>4||
      first==second||first==13||first==14||second==13||second==14||
-     slots_[peer-2].base||!io.Scene()||(scene_&&scene_!=io.Scene()))return false;
+     first>255||second>255||slots_[peer-2].base)return false;
+  const auto scene=io.Scene();
+  if(!scene||(scene_&&scene_!=scene))return false;
   OriginalWeaponBankLayout next{};
-  if(!OriginalWeaponBankLayout::Build(base,size,next)||
-     !io.VerifiedUnusedOriginalWeaponHeap(first)||
-     !io.VerifiedUnusedOriginalWeaponHeap(second))return false;
+  if(!OriginalWeaponBankLayout::Build(base,size,next))return false;
   const auto gen=io.IndependentWeaponBackingGeneration(base,OriginalWeaponBankLayout::Total);
-  if(!gen)return false;
+  const Entry candidate{first,second,base,gen};
+  if(!available(io,scene,candidate)||slots_[peer-2].base||(scene_&&scene_!=scene))return false;
   for(const auto& e:slots_)if(e.base){
    if(first==e.first||first==e.second||second==e.first||second==e.second||
       (uint64_t(base)<uint64_t(e.base)+OriginalWeaponBankLayout::Total&&
        uint64_t(e.base)<uint64_t(base)+OriginalWeaponBankLayout::Total))return false;
   }
-  scene_=io.Scene();slots_[peer-2]={first,second,base,gen};layout=next;return true;
+  scene_=scene;slots_[peer-2]=candidate;layout=next;return true;
  }
  // Recheck lifetime and the still-unused descriptors immediately before
  // handing out the planned backing. No reservation alone grants writes.
@@ -863,10 +885,7 @@ public:
   if(thread_!=std::this_thread::get_id()||peer<2||peer>4||
      !scene_||io.Scene()!=scene_)return false;
   const auto& e=slots_[peer-2];
-  if(!e.base||!e.generation||
-     io.IndependentWeaponBackingGeneration(e.base,OriginalWeaponBankLayout::Total)!=e.generation||
-     !io.VerifiedUnusedOriginalWeaponHeap(e.first)||
-     !io.VerifiedUnusedOriginalWeaponHeap(e.second))return false;
+   if(!available(io,scene_,e))return false;
   return OriginalWeaponBankLayout::Build(e.base,OriginalWeaponBankLayout::Total,layout);
  }
 };
@@ -934,7 +953,7 @@ public:
  static bool Build(const Manager& donor,const Pool& pool,uint32_t firstManager,
    uint32_t extraManager,const std::array<uint32_t,2>& extraBanks,
    const std::array<uint32_t,2>& heaps,Manager& result)noexcept{
-  if(!donor[0xC4u]||get(pool.data()+0x130Cu)!=9u||
+  if(&result==&donor||!donor[0xC4u]||get(pool.data()+0x130Cu)!=9u||
      !range(firstManager,0xD0u)||!range(extraManager,0xD0u)||
      overlap(firstManager,0xD0u,extraManager,0xD0u)||
      heaps[0]>255u||heaps[1]>255u||heaps[0]==heaps[1]||
@@ -942,6 +961,8 @@ public:
   const std::array<uint32_t,2> firstBanks{get(pool.data()),get(pool.data()+0x10u)};
   for(unsigned i=0;i<2;i++){
    if(!range(firstBanks[i],0xC0u)||!range(extraBanks[i],0xC0u)||
+      overlap(firstBanks[i],0xC0u,firstManager,0xD0u)||
+      overlap(firstBanks[i],0xC0u,extraManager,0xD0u)||
       overlap(extraBanks[i],0xC0u,firstManager,0xD0u)||
       overlap(extraBanks[i],0xC0u,extraManager,0xD0u))return false;
    for(unsigned j=0;j<2;j++)if(overlap(extraBanks[i],0xC0u,firstBanks[j],0xC0u))return false;

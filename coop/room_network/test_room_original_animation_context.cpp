@@ -292,7 +292,16 @@ int main() {
     assert(!effects.Exchange(fx)&&effects.Quarantined()&&fx.m==before);
   }
   {
-    IO snd;OriginalWeaponSoundContext sound;
+    struct SoundIO:IO {
+      unsigned revoke=0;
+      bool OwnsLiveAudioEffectsContext(uint32_t a,uint32_t b){
+        if(revoke==1)++scene;
+        if(revoke==2)++generation;
+        if(revoke==3)w(0x17000Cu,0x194000u);
+        return IO::OwnsLiveAudioEffectsContext(a,b);
+      }
+    } snd;
+    OriginalWeaponSoundContext sound;
     snd.w(0x2D12D8u,0x180000u);snd.w(0x2D0D60u,0x100000u);
     snd.w(0x100000u+0xD3C8u,0x170000u);snd.w(0x17000Cu,0x190000u);
     snd.w(0x170010u,77u);snd.w(0x170014u,0x198000u);
@@ -305,7 +314,15 @@ int main() {
     snd.audioEffectsOwned=false;
     assert(!sound.Bind(snd,0x181000u,0x194000u,0x199000u));
     snd.audioEffectsOwned=true;
+    snd.revoke=1;
+    assert(!sound.Bind(snd,0x181000u,0x194000u,0x199000u));
+    snd.revoke=0;
     assert(sound.Bind(snd,0x181000u,0x194000u,0x199000u));
+    for(unsigned fault=1;fault<=3;++fault){
+      auto probe=snd;probe.revoke=fault;
+      assert(!sound.Exchange(probe)&&!sound.Entered());
+      assert(probe.r(0x2D12D8u)==0x180000u&&probe.r(0x170014u)==0x198000u);
+    }
     snd.w(0x170014u,0x199000u);
     before=snd.m;
     assert(!sound.CanExchange(snd)&&!sound.Exchange(snd)&&snd.m==before);
@@ -359,7 +376,8 @@ int main() {
     assert(std::memcmp(stock.data()+model,io.m.data()+model,0x240u)==0);
     assert(std::memcmp(stock.data()+controller,io.m.data()+controller,0x9D0u)==0);
   }
-  for(const bool failSecond:{false,true}){
+   for(unsigned fault=0;fault<=5;++fault){
+     const bool failSecond=fault==1;
     IO io;OriginalWeaponSoundContext sound;
     constexpr uint32_t manager=0x181000u,pool=0x194000u;
     io.w(0x2D12D8u,0x180000u);io.w(0x2D0D60u,0x100000u);
@@ -379,7 +397,11 @@ int main() {
       const uint32_t i=calls++;
       assert(i<2u&&record==manager+8u+i*0x38u);
       assert(io.r(0x2D12D8u)==manager&&io.r(0x17000Cu)==pool&&io.r(0x170014u)==0x199000u);
-      if(i==1u&&failSecond)throw i;
+       if(i==1u&&failSecond)throw i;
+       if(!i&&fault==2)io.w(manager+0x48u,0x190360u);
+       if(!i&&fault==3){io.w(pool+0x10u,0x197000u);io.w(manager+0x50u,0x197000u);}
+       if(!i&&fault==4)io.m[pool+0x1Fu]=0;
+       if(i&&fault==5)io.w(manager+0x10u,0x190360u);
       io.w(record+8u,0);io.w(record+0xCu,0);io.w(record+0x10u,0);
       io.m[record+0x30u]=0;io.m[pool+i*0x10u+0xFu]=0;
       return true;
@@ -388,12 +410,13 @@ int main() {
     before=io.m;
     assert(!sound.RetireWeaponVoices(io,release)&&calls==0&&io.m==before);
     io.m[pool+0x1Fu]=1;
-    assert(sound.RetireWeaponVoices(io,release)==!failSecond&&calls==2u);
-    assert(!sound.Entered()&&sound.Quarantined()==failSecond&&!sound.CanExchange(io));
+     const unsigned expectedCalls=fault>=2&&fault<=4?1u:2u;
+     assert(sound.RetireWeaponVoices(io,release)==(fault==0)&&calls==expectedCalls);
+     assert(!sound.Entered()&&sound.Quarantined()==(fault!=0)&&!sound.CanExchange(io));
     assert(io.r(0x2D12D8u)==0x180000u&&io.r(0x17000Cu)==0x190000u);
     assert(io.r(0x170010u)==77u&&io.r(0x170014u)==0x198000u);
-    assert(io.m[pool+0xFu]==0u&&io.m[pool+0x1Fu]==unsigned(failSecond));
-    assert(!sound.RetireWeaponVoices(io,release)&&calls==2u);
+     assert(io.m[pool+0xFu]==0u&&io.m[pool+0x1Fu]==unsigned(fault>=1&&fault<=3));
+     assert(!sound.RetireWeaponVoices(io,release)&&calls==expectedCalls);
   }
   {
     IO io;OriginalAnimationContext anim;OriginalWeaponSoundContext sound;
@@ -433,6 +456,27 @@ int main() {
   {
     IO io;OriginalWeaponHeapReservations heaps;OriginalWeaponBankLayout p2{},p3{},p4{};
     constexpr auto bytes=OriginalWeaponBankLayout::Total;
+    struct ChangingIO:IO {
+      unsigned fault=0;
+      bool VerifiedUnusedOriginalWeaponHeap(uint32_t id){
+        if(id==18){
+          if(fault==1)++scene;
+          if(fault==2)++generation;
+        }
+        return IO::VerifiedUnusedOriginalWeaponHeap(id);
+      }
+    };
+    for(unsigned fault:{1u,2u}){
+      ChangingIO probe;OriginalWeaponHeapReservations plan;
+      OriginalWeaponBankLayout result{};result.weapon[0]=42;
+      probe.fault=fault;
+      assert(!plan.Reserve(probe,2,16,18,0x1000000u,bytes,result));
+      assert(result.weapon[0]==42);
+      probe.fault=0;
+      assert(plan.Reserve(probe,2,16,18,0x1000000u,bytes,result));
+      result.weapon[0]=42;probe.fault=fault;
+      assert(!plan.ReadyForConstruction(probe,2,result)&&result.weapon[0]==42);
+    }
     assert(!heaps.Reserve(io,2,13,18,0x1000000u,bytes,p2));
     assert(heaps.Reserve(io,2,16,18,0x1000000u,bytes,p2));
     assert(p2.weapon[0]==0x1000000u&&p2.weapon[1]==p2.weapon[0]+OriginalWeaponBankLayout::WeaponBytes);
@@ -539,6 +583,13 @@ int main() {
     assert(get(out,0x7Cu)==extra+8&&get(out,0x80u)==extra+0x40u);
     assert(get(out,0xCu)==0&&get(out,0x24u)==0&&get(out,0x28u)==0);
     const auto ready=out;
+    for(uint32_t alias:{0x190000u,0x1900BCu,0x191000u,0x190F34u}){
+      assert(!OriginalWeaponManagerImage::Build(donor,pool,first,alias,banks,heaps,out)&&out==ready);
+      auto relocated=donor;
+      put(relocated,0x7Cu,alias+8);put(relocated,0x80u,alias+0x40u);
+      assert(!OriginalWeaponManagerImage::Build(relocated,pool,alias,extra,banks,heaps,out)&&out==ready);
+    }
+    assert(!OriginalWeaponManagerImage::Build(donor,pool,first,extra,banks,heaps,donor)&&donor==saved);
     assert(!OriginalWeaponManagerImage::Build(donor,pool,first,extra,{banks[0],banks[0]},heaps,out)&&out==ready);
     put(donor,0x18u,0x199000u);
     assert(!OriginalWeaponManagerImage::Build(donor,pool,first,extra,banks,heaps,out)&&out==ready);

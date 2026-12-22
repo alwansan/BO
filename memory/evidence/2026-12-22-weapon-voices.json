@@ -1,0 +1,8 @@
+{
+  "date":"2026-12-22","base":"0b353fe7ce2d155ce7374162324bd2f8844ba776",
+  "heapPassed":[51151024683,51151024745,51151024711,51151024734],
+  "failuresReproduced":["reservation scene and generation changed","manager overlaps donor bank","output aliases donor","voice changed by preceding release","sound scene changed while binding"],
+  "asanUbsan":true,"retirementFaults":["throw","other voice changed","bank replaced","bank retired","first voice reappeared"],
+  "limits":"Synthetic serial IO only. No native activation, original audio lifetime proof or changes to APK 354.",
+  "sharedGameplayVerified":false
+}

@@ -1,0 +1,19 @@
+{
+  "date":"2026-12-22","version":354,"build":51146711545,"source":"1ea5b2810dcf4ce0e6cc8db23b564fb38414099e",
+  "lab":"8cabdf939db14de177830d32415e3b959907ef8b","run":51149971414,"job":157967614748,
+  "workflowNumber":159,"attempt":1,"encryptedArtifact":17587694140,"conclusion":"failure",
+  "failedStep":"Real Android pixels, import and encrypted diagnostics","pairStep":"post-start","error":"ValueError",
+  "matchingInstalls":true,"providerCopiesVerified":true,"nativeImagesOpened":true,"renderPercent":[67,67],
+  "guestNavigation":{"captures":6,"recheck":1,"contrast":1,"menu":1,"row":1,"unmatched":2},
+  "discovery":"single","retried":false,"phases":["HOSTING","JOINED"],"counts":[2,2],"hostStartPresses":1,
+  "skipAttempts":[0,0],"postStartSamples":24,"gracePairs":12,"changedFrames":[3,2],"pauseGlyph":[12,12],
+  "host":{"finalSnapshot":"snapshot_unavailable","journal":"journal_unavailable","film":null},
+  "guest":{"checklist":["prepare"],"difficultyNormal":true,"stageEvents":["launch"],"resources":"no-marker",
+    "filmSamples":47,"continuousPlaying":46,"silentNoScope":46,"binkSilent":46,"callbackUnchanged":46,
+    "mixerPutOk":46,"streamNeither":46,"lastEightIBDZero":true},
+  "orderedPairConfirmed":false,"controls":null,"heading":null,"movementGestures":[],"actualEndpoints":null,
+  "passiveShiftRejection":null,"hostFire":false,
+  "analysis":{"windows":{},"present":{},"eye":{},"movement_requests":{"host":null,"guest":null},"replay":{"host":null,"guest":null}},
+  "limits":"No R4/V observations. Guest entry and occupancy masks do not establish playback or cause. Host snapshot loss cannot identify a crash.",
+  "sharedGameplayVerified":false
+}
