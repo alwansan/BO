@@ -364,6 +364,32 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(trace(*([pulse]*10))[key], [0]*8)
         self.assertEqual(trace(pulse.replace(b"C4", b"C3")), {"status": "invalid_film_trace"})
 
+    def test_bink_entry_and_occupancy_are_independent_of_returns(self):
+        from scene_gap_summary import summarize_film_interval
+        start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        old = b"BO_FILM_SAMPLE_C4_V3_F0_T2_M4_B0_A3_S0_D0"
+        pulse = old + b"_I0"
+        def trace(*rows):
+            return summarize_film_interval(self.before, snap(self.anchor,
+                *(row(i+2, v) for i, v in enumerate((start, pulse, *rows)))), include_last=True)
+        key = "playing_bink_scope_intervals"
+        tail = "playing_bink_scope_tail"
+        for mask in range(16):
+            result = trace(old + b"_I%d" % mask)
+            self.assertEqual(result[tail], [mask])
+            self.assertEqual(result["playing_bink_intervals"]["silent"], 1)
+            for i, name in enumerate(("do-entry", "next-entry", "inside-do", "inside-next")):
+                self.assertEqual(result[key][name], (mask >> i) & 1)
+            self.assertEqual(result[key]["observed" if mask else "silent-no-scope"], 1)
+        self.assertEqual(trace(pulse.replace(b"B0", b"B8"))[key]["observed"], 1)
+        for gap in (start, old, pulse.replace(b"F0", b"F2"),
+                    pulse.replace(b"C4", b"C3").replace(b"D0", b"D2")):
+            self.assertNotIn(key, trace(gap, pulse))
+            self.assertEqual(trace(gap, pulse, pulse)[tail], [0])
+        self.assertEqual(trace(*([pulse]*12))[tail], [0]*8)
+        for bad in (old+b"_I16", old+b"_I00", pulse+b"_I1", pulse.replace(b"_D0", b"")):
+            self.assertEqual(trace(bad), {"status": "invalid_film_trace"})
+
     def test_film_pacing_excludes_cross_launch_interval_and_accepts_old_apk(self):
         from scene_gap_summary import summarize_film_interval
         start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"

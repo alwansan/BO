@@ -1,3 +1,6 @@
+## 2026-12-22 — حُلّل [زوج 353](https://github.com/alwansan/BO/actions/runs/51136622147/job/157921108989) عند e599a3c. نجحت فحوص 4924509 الأربعة منفصلة. لا تكرر 304–353 أو أرشيف 347 و350. أبق مراقبة 294.
+نجح الانضمام وStart وبقي الطرفان عند PREPARE مع 68 عينة فيلم لكل طرف، بلا نهايات أو V. تحقق من فحوص [قياس Bink](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-bink-scope.json) والشهادة والفرع والحجوزات قبل بناء 354 مرة واحدة وتحديث المتابعة فورًا. استخدم `2026-12-22-bink-scope.json#mergeOrder` المبني على controller-readback، وطابق 32+2. حافظ على 350ms والنهايات الأصلية ومنع الكتابات وتخطي الفيلم.
+
 ## 2026-12-22 — تابع [زوج 353](https://github.com/alwansan/BO/actions/runs/51136622147/job/157921108989) عند e599a3c. نجحت فحوص c6ecebc الأربعة. لا تكرر 304–353 أو أرشيف 347 و350. أبق مراقبة 294.
 عند الاكتمال افحص الانضمام وStart والفيلم وREADY/COMMIT والتحكم والاتجاه والنهايتين وسبب رفض الإزاحة وV عند R4 عبر `world_windows.py --present --eye --movement --replay`. راجع فحوص [تبديل الإدخال](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-controller-readback.json) خارج 353. سلسلة البناء اللاحق `2026-12-22-controller-readback.json#mergeOrder` تبدأ من pad-binding. حافظ على 350ms والنهايات الأصلية ومنع الكتابات.
 

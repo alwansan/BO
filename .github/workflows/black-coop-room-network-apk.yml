@@ -186,10 +186,12 @@ jobs:
               raise SystemExit("Missing isolated Xbox source witness header")
           import hashlib,json,os
           header = pathlib.Path("reference/sdk") / changed[1]
-          witness = {changed[1]: hashlib.sha256(header.read_text(encoding="utf-8").encode()).hexdigest()}
+          movie = "runtime/xdk/bink.cpp"
+          witness = {changed[1]: hashlib.sha256(header.read_text(encoding="utf-8").encode()).hexdigest(),
+                     movie: hashlib.sha256((pathlib.Path("reference/sdk") / movie).read_text(encoding="utf-8").encode()).hexdigest()}
           identity = pathlib.Path(os.environ["RUNNER_TEMP"]) / "candidate-identity.json"
           report = json.loads(identity.read_text())
-          if changed[1] in report["changed_packaging"] or "sdk_resource_witness" in report:
+          if set(witness).intersection(report["changed_packaging"]) or "sdk_resource_witness" in report:
               raise SystemExit("Duplicate SDK witness identity")
           report["sdk_resource_witness"] = witness
           identity.write_text(json.dumps(report, indent=2))

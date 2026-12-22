@@ -1,0 +1,21 @@
+{
+  "date":"2026-12-22","version":353,"build":51133754779,"source":"0779774932327d5aee22cbfa0ce2bd4126518fa0",
+  "lab":"e599a3c6b4209044832da294017d604c448e7a39","run":51136622147,"job":157921108989,
+  "workflowNumber":158,"attempt":1,"conclusion":"success","encryptedArtifact":17583486130,
+  "roleOrder":["host","guest"],"matchingInstalls":true,"providerCopiesVerified":true,"nativeImagesOpened":true,
+  "renderPercent":[67,67],"captures":[4,9],"menuAttempts":[1,2],"rowAttempts":[1,1],"unmatched":[1,4],
+  "guestRecheckCaptures":1,"guestContrastReads":1,"discovery":"single","retried":false,
+  "roomJoined":true,"phases":["HOSTING","JOINED"],"counts":[2,2],"startPresses":1,
+  "mode":"host-start-only","postStartSamples":24,"skipAttempts":[0,0],"graceSamples":16,
+  "changedFrames":[2,3],"pauseGlyph":[16,16],"graceFilmCounts":[[49,51],[49,51]],"extraJournalSamples":12,
+  "film":{"transitionReports":[3,0],"eligibleReports":[1,0],"eligiblePressReports":[0,0],
+    "launches":[1,1],"postLaunchSamples":[68,68],"continuousPlaying":[67,67],"timingBothInRange":[68,68],
+    "unchangedIntervals":[67,67],"outsidePlaying":[0,0],"indexChange":[0,0],"press":[0,0],
+    "lastEightMasksZero":[true,true],"binkSilent":[67,67],"streamNeither":[67,67],"mixerPutOk":[67,67]},
+  "both":{"observedChecklist":["prepare"],"difficultyNormal":true,"menuConfirm":true,"stageOpenEvents":["launch"],"resourceHint":"no-marker"},
+  "controlWait":{"samples":0,"result":"journal-blocked"},"headingObservations":[],"movementGestures":[],
+  "actualEndpoints":null,"passiveShiftRejection":null,"hostFire":false,
+  "analysis":{"windows":{},"present":{},"eye":{},"replay":{"host":null,"guest":null},"movement_requests":{"host":null,"guest":null}},
+  "limits":"No READY/COMMIT or pad qualification. No Q8/R4/V measurement. Periodic callbacks do not establish advancing playback. Guest no_film_marker refers to transition records only.",
+  "sharedGameplayVerified":false
+}

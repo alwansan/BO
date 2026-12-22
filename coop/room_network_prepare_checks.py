@@ -299,8 +299,9 @@ public class IsoResult {
             helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
             self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
             self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u", '
-                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes);\n'
+            self.assertIn('const unsigned activity = events & 15u;',helper)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u", '
+                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight);\n'
                           '            changes = 0;',helper)
             self.assertIn('if (samples && index != lastIndex) changes |= 1u;',helper)
             self.assertIn('if (background || state != kFilmPlaying) changes |= 2u;',helper)

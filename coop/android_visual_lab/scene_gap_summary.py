@@ -531,6 +531,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     change_counts = {}
     change_tail = []
     previous_instrumented = False
+    scope_counts, scope_tail = {}, []
+    previous_scope = False
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -557,6 +559,9 @@ def summarize_film_interval(before, after, *, include_last=False):
                 change_counts.clear()
                 change_tail.clear()
                 previous_instrumented = False
+                scope_counts.clear()
+                scope_tail.clear()
+                previous_scope = False
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -564,7 +569,9 @@ def summarize_film_interval(before, after, *, include_last=False):
                 launch_seen = True
                 eligible_after_launch = False
             if payload.startswith(b"BO_FILM_SAMPLE"):
-                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7])(?:_S([0-9]|1[0-5])(?:_D([0-7]))?)?)?)?)?)?", payload)
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])"
+                                     rb"(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7])(?:_S([0-9]|1[0-5])"
+                                     rb"(?:_D([0-7])(?:_I([0-9]|1[0-5]))?)?)?)?)?)?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
@@ -628,6 +635,20 @@ def summarize_film_interval(before, after, *, include_last=False):
                     else:
                         change_tail.clear()
                     previous_instrumented = instrumented
+                    # Occupancy is instantaneous. Repeated bits cannot establish
+                    # that the same call persisted across samples.
+                    scoped = instrumented and pulse[10] is not None
+                    if previous_scope and scoped:
+                        mask = int(pulse[10])
+                        scope_tail.append(mask)
+                        for key, bit in (("do-entry", 1), ("next-entry", 2),
+                                         ("inside-do", 4), ("inside-next", 8)):
+                            scope_counts[key] = scope_counts.get(key, 0) + int(bool(mask & bit))
+                        key = "silent-no-scope" if not mask and pulse[6] == b"0" else "observed"
+                        scope_counts[key] = scope_counts.get(key, 0) + 1
+                    else:
+                        scope_tail.clear()
+                    previous_scope = scoped
                     if previous_unpaused and unpaused:
                         # Keep the endpoint diagnostics, but don't credit a
                         # known interruption toward extra journal observation.
@@ -678,6 +699,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "playing_timing_counts": timing_counts,
                 "playing_bink_intervals": bink_counts,
                 "playing_bink_mask_tail": bink_tail[-8:],
+                **({"playing_bink_scope_intervals": scope_counts,
+                    "playing_bink_scope_tail": scope_tail[-8:]} if scope_counts else {}),
                 "playing_mixer_intervals": mixer_counts,
                 "playing_stream_intervals": stream_counts,
                 "playing_stream_mask_tail": stream_tail[-8:],

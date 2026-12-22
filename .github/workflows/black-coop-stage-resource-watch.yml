@@ -5,6 +5,7 @@ on:
     paths:
       - 'coop/stage_resources/**'
       - 'coop/prepare_stage_resource_watch.py'
+      - 'coop/prepare_bink_watch.py'
       - '.github/workflows/black-coop-stage-resource-watch.yml'
   workflow_dispatch:
 permissions:
@@ -29,7 +30,9 @@ jobs:
           ref: 99078b119b5d5e0d1d6afb1390e29437c0c984c0
           path: sdk
           persist-credentials: false
-          sparse-checkout: runtime/kernel
+          sparse-checkout: |
+            runtime/kernel
+            runtime/xdk/bink.cpp
           sparse-checkout-cone-mode: false
           lfs: false
       - name: Fuzz exact case/path whitelist and atomic unique Xbox file-open source contract

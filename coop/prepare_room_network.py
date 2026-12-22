@@ -421,7 +421,7 @@ def observe_skip_video(text, name):
     # Count only completed stock vblank writes. Do not reread guest memory.
     write = '        W32(kDevice + XDK_CDevice_VBlankCount, count);\n'
     text = once(text, write, write + '        roomVblankPulses.fetch_add(1u, std::memory_order_relaxed);\n', name)
-    text = '#include <atomic>\nstd::atomic<unsigned> roomBinkActivity{};\nstd::atomic<unsigned> roomMixerActivity{};\nstd::atomic<unsigned> roomStreamActivity{};\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
+    text = '#include <atomic>\nstd::atomic<unsigned> roomBinkActivity{}, roomBinkInside[2]{};\nstd::atomic<unsigned> roomMixerActivity{};\nstd::atomic<unsigned> roomStreamActivity{};\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
                                      bool background, unsigned state, bool intro,
@@ -461,10 +461,15 @@ def observe_skip_video(text, name):
             ++samples;
             const unsigned phase = background ? 0u : state < 2 ? 1u :
                 state < 4 ? 2u : state < kFilmPlaying ? 3u : state == kFilmPlaying ? 4u : 5u;
-            const unsigned activity = roomBinkActivity.exchange(0u, std::memory_order_relaxed);
+            const unsigned events = roomBinkActivity.exchange(0u, std::memory_order_relaxed);
+            const unsigned activity = events & 15u;
+            // Entries since the last sample and two independent occupancy reads.
+            const unsigned callsInFlight = ((events >> 4) & 3u)
+                | (roomBinkInside[0].load(std::memory_order_relaxed) ? 4u : 0u)
+                | (roomBinkInside[1].load(std::memory_order_relaxed) ? 8u : 0u);
             const unsigned mixer = roomMixerActivity.exchange(0u, std::memory_order_relaxed);
             const unsigned streams = roomStreamActivity.exchange(0u, std::memory_order_relaxed);
-            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight);
             changes = 0;
         }
     }

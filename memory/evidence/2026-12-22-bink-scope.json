@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-22","base":"4924509eb7aeef1568b19023ef2ce9850e15c4ae",
+  "controllerPassed":[51142393598,51142393620,51142393534,51142393206],
+  "mergeOrder":["2026-12-22-controller-readback.json#mergeOrder","2026-12-22-bink-scope.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/game/hooks.cpp":"5ff52b85a34ea18b8470e9c4581e56e40a16e51da082832c8fb2edbdbd155989",
+    "runtime/xdk/bink.cpp":"d8055d59bde41577ec3d90350ade666b8a52599384ada6a3b990840539e3b4ca"
+  },
+  "stagedPaths":34,"expectedMatches":{"changed_packaging":32,"sdk_resource_witness":2},
+  "tests":{"visual":224,"staging":19,"sdk":2,"masks":16,"metadataConflictsRejected":2},
+  "I":{"1":"DoFrame entry","2":"NextFrame entry","4":"inside DoFrame at read","8":"inside NextFrame at read"},
+  "limits":"Process-wide entry flags and independent occupancy reads, not matched calls or movie identity. Synthetic wrapper tests only. No input or clock changes. Not in 353.",
+  "runtimeVerified":false,"sharedGameplayVerified":false
+}
