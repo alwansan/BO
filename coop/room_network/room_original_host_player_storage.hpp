@@ -35,6 +35,13 @@ class OriginalHostPlayerStorage {
  const std::thread::id thread_=std::this_thread::get_id();
  OriginalPlayerStorageScene scene_{};
  bool constructorReady_=false;
+ // Guest calls and allocator callbacks can re-enter on the owning thread.
+ bool busy_=false;
+ struct Operation {
+  bool& busy;
+  explicit Operation(bool& flag):busy(flag){busy=true;}
+  ~Operation(){busy=false;}
+ };
  enum class State {Empty,ConstructorOnly,EngineTouched};State state_=State::Empty;
  static bool range(uint32_t p,uint32_t n){return p>=0x10000&&n&&uint64_t(p)+n<=0x100000000ull;}
  static bool overlap(uint32_t a,uint32_t n,uint32_t b,uint32_t m){return uint64_t(a)<uint64_t(b)+m&&uint64_t(a)+n>b;}
@@ -44,7 +51,7 @@ class OriginalHostPlayerStorage {
   return b.scene&&b.IndependentRoots()&&io.Scene()==b.scene&&
    io.Span(b.core,0x5CC0)&&io.Span(b.owner,0x16C0)&&io.Span(b.physics,0x2974)&&io.Span(b.npcs,0x8540)&&
    io.Read32(0x2D45D4,c)&&c==b.core&&io.Read32(0x2D12B8,o)&&o==b.owner&&
-   io.Read32(0x2D45F4,p)&&p==b.physics&&io.Read32(0x2D1980,n)&&n==b.npcs;
+   io.Read32(0x2D45F4,p)&&p==b.physics&&io.Read32(0x2D1980,n)&&n==b.npcs&&io.Scene()==b.scene;
  }
  static uint32_t constructorWord(uint32_t offset){
   // Exact writes in c5 14380..1448F, including five 0x60 embedded objects.
@@ -82,11 +89,12 @@ public:
  OriginalHostPlayerStorage(const OriginalHostPlayerStorage&)=delete;
  OriginalHostPlayerStorage& operator=(const OriginalHostPlayerStorage&)=delete;
  // No destructor engine call: cleanup must occur on its owning game thread.
- OriginalPlayerStorageView View()const{return owner()?OriginalPlayerStorageView{
+ OriginalPlayerStorageView View()const{return owner()&&!busy_?OriginalPlayerStorageView{
   blocks_[0].address,blocks_[1].address,blocks_[2].address,blocks_[3].address,blocks_[4].address,0x630}:OriginalPlayerStorageView{};}
  template<class IO>OriginalStorageStatus Allocate(IO& io,const OriginalPlayerStorageScene& binding){
   if(!owner())return OriginalStorageStatus::WrongThread;
-  if(state_!=State::Empty)return OriginalStorageStatus::AlreadyOwned;
+  if(busy_||state_!=State::Empty)return OriginalStorageStatus::AlreadyOwned;
+  Operation operation(busy_);
   if(!scene(io,binding))return OriginalStorageStatus::SceneMismatch;
   scene_=binding;constexpr uint32_t sizes[]={0x16C0,0x900,0x40,0x40,0x630};
   state_=State::ConstructorOnly;
@@ -126,11 +134,20 @@ public:
  // MUST be called BEFORE the first original setup call or any borrowed-field
  // copying. Even failed/partial setup can acquire resources: no shallow free.
  template<class IO>bool BeginOriginalSetup(IO& io){
-  if(!owner()||!constructorReady_||state_!=State::ConstructorOnly||!scene(io,scene_)||!pristine(io))return false;
+  if(!owner()||busy_||!constructorReady_||state_!=State::ConstructorOnly)return false;
+  Operation operation(busy_);
+  // Zero words are safe for constructor-only release but do not prove setup readiness.
+  uint32_t first=0,last=0;
+  const auto camera=blocks_[0].address;
+  if(!scene(io,scene_)||!pristine(io)||!io.Owns(camera,0x16C0)||
+     !io.Read32(camera,first)||first!=constructorWord(0)||
+     !io.Read32(camera+0x790,last)||last!=constructorWord(0x790)||!scene(io,scene_))return false;
   state_=State::EngineTouched;return true;
  }
  template<class IO>OriginalStorageStatus ReleaseConstructorOnly(IO& io){
   if(!owner())return OriginalStorageStatus::WrongThread;
+  if(busy_)return OriginalStorageStatus::AlreadyOwned;
+  Operation operation(busy_);
   if(state_==State::EngineTouched)return OriginalStorageStatus::EngineCleanupRequired;
   if(!pristine(io)){state_=State::EngineTouched;return OriginalStorageStatus::EngineCleanupRequired;}
   return rollback(io)?OriginalStorageStatus::Released:OriginalStorageStatus::CleanupFailed;

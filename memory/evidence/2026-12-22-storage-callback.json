@@ -1,0 +1,9 @@
+{
+  "base":"14dd8a15b55ad7554d988138fd429577ae21d6ea",
+  "previous":"2026-12-22-player-storage-roots.json#replaceOrAdd",
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage.hpp":"f8e1de7b209e6e87b3020d2d1fae47d67b32401b8625ecf2a3a4a0211fcee900"},
+  "unchangedStagedHashes":26,"stagingTests":16,
+  "syntheticNestedReleaseFailedBefore":true,
+  "asanUbsanPassed":["storage","shadow_plan"],
+  "liveActorVerified":false
+}

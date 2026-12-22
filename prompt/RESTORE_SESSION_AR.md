@@ -1,3 +1,6 @@
+## 2026-12-22 — راجع [زوج 344](https://github.com/alwansan/BO/actions/runs/50978482737) عند اكتماله. لا تكرر 304–344 وأبقِ مراقبة 294.
+نجحت فحوص 14dd8a1 الأربعة. تحقق من CI لحارس إنشاء الكاميرا اللاحق، واستعمل [آخر بصمة تخزين](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-storage-callback.json) ضمن 27 ملفًا للبناء التالي. افحص الاستيراد والانضمام ثم `world_windows.py --present --eye` دون تمديد 350ms.
+
 ## 2026-12-22 — تابع [زوج 344](https://github.com/alwansan/BO/actions/runs/50978482737) عند 61b6a8c دون تكرار 304–344. أبقِ مراقبة 294.
 تحقق من CI لعزل مناطق المشهد بعد إطلاق الزوج. افحص 157380615548 عند اكتماله وفق الفقرة التالية. [بصمتان إضافيتان](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-player-storage-roots.json) للبناء التالي فقط.
 
