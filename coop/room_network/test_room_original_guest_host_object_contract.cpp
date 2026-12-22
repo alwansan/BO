@@ -272,7 +272,71 @@ static void TestPartDepletionLocalScope(){
  std::cout<<"ORIGINAL_GUEST_PART_LOCAL_CALLBACK_SCOPE_PASS local scope around sample, callback and readback; synthetic only\n";
 }
 
+void TestExclusiveHead(){
+ using namespace blackcoop;
+ using Result=OriginalObjectApplyResult;
+ const OriginalGuestLaunchMatchKey key{77,7,5,3,9,0,0,2,3};
+ const int32_t first[]={7,5,3,9,1,6,0,555,1,1};
+ const int32_t second[]={7,5,3,9,2,7,0,555,1,1};
+ for(bool reset:{false,true}){
+  OriginalGuestHostObjectInbox inbox;
+  const int32_t part[]={7,5,3,9,1,6,7,(20<<16)|14,4,1,1,2,3,0x3F800000};
+  assert(inbox.Ingest(part,14,key));
+  struct PartCallback:PartIO{
+   OriginalGuestHostObjectInbox& queue;
+   bool reset;
+   PartCallback(OriginalGuestHostObjectInbox& q,bool r):queue(q),reset(r){}
+   bool DepleteOriginalPart(const Key& k,const Sample& before){
+    OriginalHostObjectEvent event{};
+    assert(!queue.Take(event));
+    if(reset)queue.Reset();
+    return PartIO::DepleteOriginalPart(k,before);
+   }
+  } io(inbox,reset);
+  assert(inbox.ApplyNext(io,key,99)==(reset?Result::Quarantined:Result::Applied));
+  assert(io.calls==1&&io.samples==(reset?2u:3u)&&inbox.Poisoned()==reset);
+  assert(inbox.Pending()==0);
+ }
+ for(unsigned mode=0;mode<5;++mode){
+  OriginalGuestHostObjectInbox inbox;
+  struct IO:ObjectIO{
+   OriginalGuestHostObjectInbox& queue;
+   OriginalGuestLaunchMatchKey launch;
+   const int32_t* next;
+   unsigned mode;
+   IO(OriginalGuestHostObjectInbox& q,OriginalGuestLaunchMatchKey k,const int32_t* n,unsigned m)
+    :queue(q),launch(k),next(n),mode(m){resolved=true;}
+   bool ResolveOriginalObject(uint64_t id,uint8_t kind,uint32_t& actor,uint64_t& gen){
+    if(mode==1)queue.Reset();
+    if(mode==2){auto newer=launch;++newer.sceneEpoch;assert(!queue.CheckLocalLaunch(newer));}
+    return ObjectIO::ResolveOriginalObject(id,kind,actor,gen);
+   }
+   bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+    OriginalHostObjectEvent event{};
+    ObjectIO nested;nested.resolved=true;
+    assert(!queue.Take(event)&&!queue.CanAcceptPolledEvent());
+    assert(!queue.Ingest(next,10,launch));
+    assert(queue.ApplyNext(nested,launch,99)==Result::Rejected&&nested.calls==0);
+    if(mode==3)queue.QuarantineRejectedPoll();
+    if(mode==4)queue.Reset();
+    return ObjectIO::VerifyOriginalHostState(actor,kind,value);
+   }
+  } io(inbox,key,second,mode);
+  assert(inbox.Ingest(first,10,key));
+  assert(inbox.ApplyNext(io,key,99)==(mode?Result::Quarantined:Result::Applied));
+  assert(io.calls==unsigned(mode!=1&&mode!=2)&&inbox.Pending()==0);
+  assert(inbox.Poisoned()==bool(mode));
+  if(mode){
+   assert(inbox.ApplyNext(io,key,99)==Result::Quarantined);
+   inbox.Reset();assert(inbox.Ingest(first,10,key));
+  }
+  assert(inbox.CanAcceptPolledEvent()&&inbox.Ingest(second,10,key));
+  assert(inbox.Pending()==(mode?2u:1u));
+ }
+}
+
 int main(){
+ TestExclusiveHead();
  TestPartDepletionLocalScope();
  TestUnsignedObjectRevision();
  TestNaturallyDepletedPart();

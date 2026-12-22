@@ -1,4 +1,5 @@
 ## 2026-12-22 — تابع [زوج 348](https://github.com/alwansan/BO/actions/runs/51017006107/job/157507274102) عند 64d4cd3. لا تكرر 304–348. أبقِ مراقبة 294.
+نجح فحصا 2514a75. راجع CI [لمنع السحب المزدوج](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-guest-object-exclusive-head.json). اعتمد mergeOrder منه للبناء التالي فقط؛ يشمل إصلاح صلاحية الضيف.
 تحققت [الحزمة و30 بصمة وقياس 304](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview348-build.json). افحص التثبيت والاستيراد وحقول Wait وfixture_game_log_confirmed والانضمام وStart وREADY/COMMIT والتحكم والنهايتين. استخدم `world_windows.py --present --eye --movement` وقارن Q2 وQ8 وP وW32 وفجوات المصدر والاستلام والانتهاء وغياب طلب الضيف مع 21/33 في 346. لا تمدد 350ms أو تفعّل الكتابات. للبناء التالي ادمج 2026-12-22-guest-resolution-authority.json.
 
 ## 2026-12-22 — تابع [بناء 348](https://github.com/alwansan/BO/actions/runs/51014156110) عند 2fbf004. لا تكرر البناء أو 304–347. أبقِ مراقبة 294.

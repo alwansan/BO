@@ -2244,7 +2244,7 @@ int main() {
                             after_call.index('if(n==1)'))
             self.assertLess(after_call.index('!SameOriginalGuestCanonicalScope(key,completed)'),
                             after_call.index('GuestOriginalHostObjects().Ingest('))
-            self.assertIn('return owner()&&!poisoned_&&count_<kCapacity;',objContract)
+            self.assertIn('return owner()&&!applying_&&!poisoned_&&count_<kCapacity;',objContract)
             self.assertIn('GuestOriginalHostObjects().CheckLocalLaunch(key)',before_call)
             lookup=before_call.split('jmethodID method=env->GetMethodID(cls,',1)[1].split('const bool canDequeue=',1)[0]
             self.assertNotIn('GuestOriginalHostObjects().Reset()',lookup)

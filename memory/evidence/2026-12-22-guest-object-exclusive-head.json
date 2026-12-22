@@ -1,0 +1,12 @@
+{
+  "base":"2514a7573c837eb83c7de3732c9bb5eb6b20da65",
+  "basePassed":[51017466763,51017466209],
+  "excludedFromBuild":51014156110,
+  "mergeOrder":["2026-12-22-guest-resolution-authority.json#mergeOrder","2026-12-22-guest-object-exclusive-head.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_guest_host_object_contract.hpp":"2092b165658f792b43b5e1a6f770320bb41a47f8af0dfc44ff2d230d059db4e5"},
+  "before":"Synthetic Take during VerifyOriginalHostState consumed the same event twice. Applied returned with pending SIZE_MAX.",
+  "after":"One head consumer through readback. Reject nested consumption and intake. Quarantine reset or launch loss during dispatch.",
+  "syntheticCases":{"object":5,"part":2},
+  "asanUbsan":["host_object_contract","canonical_source_barrier","host_npc_contract"],
+  "stagingTests":17,"liveEngineApply":false
+}

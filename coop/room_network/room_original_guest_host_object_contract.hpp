@@ -113,6 +113,7 @@ class OriginalGuestHostObjectInbox final {
  std::array<OriginalHostObjectEvent,kCapacity> queue_{};
  std::thread::id gameThread_{};
  bool bound_=false,scoped_=false,poisoned_=false,revoked_=false;
+ bool applying_=false;
  OriginalGuestLaunchMatchKey next_{};
  uint32_t epoch_=0,revision_=0,seq_=0,tick_=0,episode_=0;
  uint8_t level_=0,stage_=0,self_=0,participants_=0;
@@ -172,7 +173,7 @@ class OriginalGuestHostObjectInbox final {
     if(!authorized())return OriginalObjectApplyResult::Rejected;
     // IO owns native scene and writer-specific checks. It must hold that
     // scope through the call and must not reenter the object inbox.
-     if(!io.DepleteOriginalPart(key,before)||io.OriginalScene()!=nativeScene||
+     if(!io.DepleteOriginalPart(key,before)||poisoned_||io.OriginalScene()!=nativeScene||
         !io.CurrentOriginalPartEvent(matched,event)||
         !io.SampleOriginalPart(key,event.partIndex,after)||
         !IsOriginalPartDepletion(before,after)||
@@ -187,6 +188,7 @@ class OriginalGuestHostObjectInbox final {
  static constexpr size_t kFrameWords=10,kPartFrameWords=14;
  void Reset()noexcept{
   if(!owner())return;
+  if(applying_){poisoned_=true;return;}
   queue_={};scoped_=poisoned_=revoked_=false;next_={};
   epoch_=revision_=seq_=tick_=episode_=0;token_=0;head_=count_=0;
   level_=stage_=self_=participants_=0;
@@ -204,6 +206,7 @@ class OriginalGuestHostObjectInbox final {
   }
   const uint64_t token=(uint64_t(key.tokenHi)<<32)|key.tokenLo;
   if(key.sceneEpoch!=epoch_||key.rosterRevision!=revision_||token!=token_){
+   if(applying_){poisoned_=true;return false;}
    // Discard old pending values, but retain replay watermarks until a
    // strictly newer signed scope is accepted by Ingest.
    queue_={};head_=count_=0;
@@ -225,7 +228,7 @@ class OriginalGuestHostObjectInbox final {
  // and its signed HOST PREPARE. Java TLS has already checked the room session.
  bool Ingest(const int32_t* data,size_t n,
              const OriginalGuestLaunchMatchKey& matched)noexcept{
-   if(!owner()||!data||(n!=kFrameWords&&n!=kPartFrameWords)||poisoned_)return false;
+   if(!owner()||applying_||!data||(n!=kFrameWords&&n!=kPartFrameWords)||poisoned_)return false;
   if(!matched.originalEpisode||matched.sceneEpoch==0||
      matched.rosterRevision==0||matched.selfSlot<2||matched.selfSlot>4||
      (matched.participants!=3&&matched.participants!=7&&matched.participants!=15)||
@@ -298,7 +301,7 @@ class OriginalGuestHostObjectInbox final {
  // Future engine object-identity matcher must call Take() on the SAME
  // original guest thread, and then map the stable key to a proven actor.
   bool Take(OriginalHostObjectEvent& output)noexcept{
-   if(!owner()||!scoped_||poisoned_||!count_)return false;
+   if(!owner()||applying_||!scoped_||poisoned_||!count_)return false;
    output=queue_[head_];
     PopHead();return true;
   }
@@ -320,18 +323,28 @@ class OriginalGuestHostObjectInbox final {
  }
  template<class IO,class Current>OriginalObjectApplyResult ApplyNext(IO& io,
      const OriginalGuestLaunchMatchKey& matched,uint64_t nativeScene,const Current& authorized){
-  if(!owner()||!nativeScene)return OriginalObjectApplyResult::Rejected;
+  if(!owner()||applying_||!nativeScene)return OriginalObjectApplyResult::Rejected;
   if(poisoned_||!CheckLocalLaunch(matched))return OriginalObjectApplyResult::Quarantined;
-   if(!count_)return OriginalObjectApplyResult::Empty;
+  if(!count_)return OriginalObjectApplyResult::Empty;
+  // A callback may re-enter this inbox without going through the frame guard.
+  // Keep the head exclusive until readback, including natural convergence.
+  applying_=true;
+  struct Guard {bool& busy;~Guard(){busy=false;}} guard{applying_};
+  const auto valid=[&]{return !poisoned_&&authorized()&&!poisoned_;};
+  const auto result=ApplyHead(io,matched,nativeScene,valid);
+  if(poisoned_)return OriginalObjectApplyResult::Quarantined;
+  if(result==OriginalObjectApplyResult::Applied||
+     result==OriginalObjectApplyResult::AlreadyConverged)PopHead();
+  return result;
+ }
+ private:
+ template<class IO,class Current>OriginalObjectApplyResult ApplyHead(IO& io,
+     const OriginalGuestLaunchMatchKey& matched,uint64_t nativeScene,const Current& authorized){
    const auto event=queue_[head_];
    uint32_t actor=0;uint64_t generation=0;
    try{
-    if(event.kind==OriginalHostObjectEvent::PartDepleted){
-     const auto result=ApplyPart(io,event,matched,nativeScene,authorized);
-     if(result==OriginalObjectApplyResult::Applied||
-        result==OriginalObjectApplyResult::AlreadyConverged)PopHead();
-     return result;
-    }
+    if(event.kind==OriginalHostObjectEvent::PartDepleted)
+     return ApplyPart(io,event,matched,nativeScene,authorized);
    if(io.OriginalScene()!=nativeScene)return OriginalObjectApplyResult::Rejected;
    if(!io.ResolveOriginalObject(event.objectKey,event.kind,actor,generation))
     return OriginalObjectApplyResult::WaitingForIdentity;
@@ -345,7 +358,7 @@ class OriginalGuestHostObjectInbox final {
    // application callback. A pre-apply mismatch has made no object write.
    if(io.OriginalScene()!=nativeScene||!authorized())return OriginalObjectApplyResult::Rejected;
    // Once attempted, an uncertain mutation cannot be replayed blindly.
-   if(!io.ApplyOriginalHostState(actor,event.kind,event.state)||
+   if(!io.ApplyOriginalHostState(actor,event.kind,event.state)||poisoned_||
       io.OriginalScene()!=nativeScene||
       !io.StillOwnsOriginalObject(event.objectKey,event.kind,actor,generation)||
       !io.VerifyOriginalHostState(actor,event.kind,event.state)){
@@ -354,9 +367,9 @@ class OriginalGuestHostObjectInbox final {
   }catch(...){
    poisoned_=true;return OriginalObjectApplyResult::Quarantined;
   }
-   PopHead();
   return OriginalObjectApplyResult::Applied;
  }
+ public:
  // A returned event has already left Java's ordered FIFO. A failed
  // native decode/ingest is not a harmless unavailable read: the missing
  // sequence cannot be recovered by applying the retained prefix.
@@ -367,7 +380,7 @@ class OriginalGuestHostObjectInbox final {
  // Only the original owner may ask for another irreversible Java pop.
  // The caller checks local launch first; a new signed scope may empty FIFO.
  bool CanAcceptPolledEvent()const noexcept{
-  return owner()&&!poisoned_&&count_<kCapacity;
+  return owner()&&!applying_&&!poisoned_&&count_<kCapacity;
  }
  size_t Pending()const noexcept{return owner()&&!poisoned_?count_:0u;}
  bool Poisoned()const noexcept{return owner()&&poisoned_;}
