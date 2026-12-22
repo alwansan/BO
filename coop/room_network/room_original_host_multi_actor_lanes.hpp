@@ -40,22 +40,22 @@ class OriginalHostHumanLanes final {
   static bool actorBase(uint32_t v)noexcept{
    return addr(v)&&!(v&3u)&&uint64_t(v)+actorBytes<=0x100000000ull;
   }
-  // Mirror the four separately allocated blocks whose bases are carried
-  // by the lane. The model may be interior to parts, not its allocation base.
+   // Four allocations plus the model view at parts+0x430 in
+   // OriginalHostPlayerShadowPlan. Never treat the view as an allocation base.
   struct Span {
    uint32_t base, size;
    bool overlaps(Span b)const noexcept{
     return base<uint64_t(b.base)+b.size&&b.base<uint64_t(base)+size;
    }
   };
-  using Blocks=std::array<Span,4>;
-  static Blocks storage(const OriginalHumanResources& r)noexcept{
-   return {{{r.actor,actorBytes},{r.owner,0x16c0},{r.input,0x40},{r.weapons,0x40}}};
+   static std::array<Span,5> storage(const OriginalHumanResources& r)noexcept{
+    return {{{r.actor,actorBytes},{r.owner,0x16c0},{r.input,0x40},{r.weapons,0x40},
+             {r.model,0x200}}};
   }
-  static Blocks original(const OriginalHumanHostScene& s)noexcept{
+   static std::array<Span,4> original(const OriginalHumanHostScene& s)noexcept{
    return {{{s.world,0x5cc0},{s.p1Owner,0x16c0},{s.physics,0x2974},{s.npcPool,0x8540}}};
   }
-  static bool independent(const Blocks& blocks,uint32_t alignment)noexcept{
+   template<class Blocks> static bool independent(const Blocks& blocks,uint32_t alignment)noexcept{
    for(unsigned i=0;i<blocks.size();++i){
     const auto a=blocks[i];
     if(!addr(a.base)||a.base%alignment||uint64_t(a.base)+a.size>0x100000000ull)return false;
@@ -63,7 +63,7 @@ class OriginalHostHumanLanes final {
    }
    return true;
   }
-  static bool disjoint(const Blocks& a,const Blocks& b)noexcept{
+   template<class A,class B> static bool disjoint(const A& a,const B& b)noexcept{
    for(auto x:a)for(auto y:b)if(x.overlaps(y))return false;
    return true;
   }
@@ -76,7 +76,7 @@ class OriginalHostHumanLanes final {
      p.phase>OriginalHumanPhase::Gameplay)return false;
    const auto v=values(p.resources);
    const auto owned=storage(p.resources);
-   if(!independent(owned,16)||!disjoint(owned,original(scope_))||!addr(p.resources.model))return false;
+   if(!independent(owned,16)||!disjoint(owned,original(scope_)))return false;
    for(const auto& other:slots_)if(other.peer&&other.peer!=p.peer&&
       !disjoint(owned,storage(other.resources)))return false;
   for(unsigned i=0;i<v.size();i++)if(v[i]){

@@ -84,7 +84,7 @@ public:
 struct OriginalFrameGapDiagnostic {
     bool report=false;
     unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
-    unsigned slowSegments=0;
+    unsigned slowSegments=0, gridSegments=0;
 };
 // Missing eye-path sample reasons observed on this same thread. A bit is
 // negative diagnostic evidence only, never a lifetime or readiness token.
@@ -96,6 +96,8 @@ class OriginalFrameGapTrace final {
     OriginalFrameSceneScope prior_{};
     uint64_t eyeAt_=0;
     uint64_t returned_=0, finished_=0, entered_=0, lastReport_=0;
+    uint64_t gridStart_=0, gridEnd_=0, modEnd_=0;
+    unsigned gridStep_=0;
     unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
@@ -106,6 +108,20 @@ public:
     }
     void Returned(uint64_t at) noexcept { returned_=at; }
     void Finished(uint64_t at) noexcept { finished_=at; }
+    // Require exactly one complete grid callback on this thread. A second
+    // or nested draw invalidates only the finer breakdown.
+    void GridBegin(uint64_t at) noexcept {
+        gridStep_=gridStep_==0 && finished_ && !entered_ && at>=finished_ ? 1u : 4u;
+        gridStart_=at;
+    }
+    void GridReturned(uint64_t at) noexcept {
+        gridStep_=gridStep_==1 && at>=gridStart_ ? 2u : 4u;
+        gridEnd_=at;
+    }
+    void ModFinished(uint64_t at) noexcept {
+        gridStep_=gridStep_==2 && at>=gridEnd_ && !entered_ ? 3u : 4u;
+        modEnd_=at;
+    }
     bool SampleSlow(unsigned mask,uint64_t at) noexcept {
         if(!mask || !at || reports_>=360u ||
            (lastReport_ && (at<lastReport_ || at-lastReport_<2000u))) return false;
@@ -143,10 +159,19 @@ public:
                         (entered_-finished_>350u?4u:0u) |
                         (at-entered_>350u?8u:0u);
                     if(!out.slowSegments) out.slowSegments=16u;
+                    if((out.slowSegments&4u) && gridStep_==3 && finished_<=gridStart_ &&
+                       modEnd_<=entered_){
+                        out.gridSegments=(gridStart_-finished_>350u?1u:0u) |
+                            (gridEnd_-gridStart_>350u?2u:0u) |
+                            (modEnd_-gridEnd_>350u?4u:0u) |
+                            (entered_-modEnd_>350u?8u:0u);
+                        if(!out.gridSegments) out.gridSegments=16u;
+                    }
                 }
             }
         }
         returned_=finished_=entered_=0;
+        gridStep_=0;
         prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
         return out;
     }

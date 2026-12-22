@@ -5,6 +5,15 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_grid_breakdown_requires_a_matching_outer_segment(self):
+        from world_windows import compare_eye_gaps
+        report = {"body_settle": {"samples": [{"eye_gaps": {
+            "host": [[4, 6], [4, 16], [4, 0]], "guest": [[16, 1]]}}]}}
+        self.assertEqual(compare_eye_gaps(report)["settle-1"], {
+            "host": [["between-updates", "original-grid", "mod-callback"],
+                     ["between-updates", "grid-distributed"],
+                     ["between-updates", "grid-unresolved"]], "guest": None})
+
     def test_native_eye_segments_match_only_their_capture(self):
         from world_windows import compare_eye_gaps
         gate = {"baseline_pairs": {"guest": [[]]}, "baseline_world_hints": {"guest": [{}]},

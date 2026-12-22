@@ -60,11 +60,28 @@ def compare_eye_gaps(summary):
         groups[f"settle-{i}"] = sample.get("eye_gaps")
 
     def decode(events):
-        if (not isinstance(events, list) or len(events) > 360 or
-                any(type(e) is not int or not 1 <= e <= 16 for e in events)):
+        if not isinstance(events, list) or len(events) > 360:
             return None
         labels = ("eye-to-return", "post", "between-updates", "entry-to-eye", "distributed")
-        return [[label for bit, label in enumerate(labels) if e & (1 << bit)] for e in events]
+        detail = ("before-grid", "original-grid", "mod-callback", "after-mod", "grid-distributed")
+        result = []
+        for event in events:
+            mask, grid = event, None
+            if isinstance(event, list):
+                if len(event) != 2 or any(type(x) is not int for x in event):
+                    return None
+                mask, grid = event
+                if not 0 <= grid <= 16 or (grid and not mask & 4):
+                    return None
+            if type(mask) is not int or not 1 <= mask <= 16:
+                return None
+            row = [label for bit, label in enumerate(labels) if mask & (1 << bit)]
+            if grid:
+                row.extend(label for bit, label in enumerate(detail) if grid & (1 << bit))
+            elif grid == 0 and mask & 4:
+                row.append("grid-unresolved")
+            result.append(row)
+        return result
 
     return {key: {role: decode(groups[key].get(role)) if isinstance(groups[key], dict) else None
                   for role in MARKERS} for key in compare_windows(summary)}

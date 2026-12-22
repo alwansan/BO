@@ -1247,11 +1247,14 @@ static void ObserveRoomTouchLook(unsigned kind) {
     visual=observe_skip_video(visual.replace('\r\n','\n'),draw)
     visual += '''
 // Original level grid drawing executes once; then mod-owned human markers.
+#include "coop/room_original_frame_continuity_contract.hpp"
 // No original NPC clone, model, animation, actor or AI calls in this path.
 X86_EXTERN_FUNC(__imp__sub_000D1500);
 X86_FUNC(sub_000D1500) {
     const uint32_t originalGrid=ctx.edi;
+    blackcoop::OriginalLocalFrameGapTrace().GridBegin(SDL_GetTicks());
     __imp__sub_000D1500(ctx,base);
+    blackcoop::OriginalLocalFrameGapTrace().GridReturned(SDL_GetTicks());
     // Fresh full-ticket JNI values, independently matched to the original
     // eye/loaded scene. No original actor or AI is created or updated here.
     auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
@@ -1262,6 +1265,7 @@ X86_FUNC(sub_000D1500) {
     if(blackcoop::ReadOriginalModHumanPresentation(env,activity,originalGrid,clock,scene,packet))
         blackcoop::DrawOriginalModHumans(scene,packet,originalGrid,clock, env, activity);
     if(env&&activity)env->DeleteLocalRef(activity);
+    blackcoop::OriginalLocalFrameGapTrace().ModFinished(SDL_GetTicks());
 }
 '''
     visual=once(visual,'#include "game/layout.h"','#include "game/layout.h"\n#include "coop/room_mod_human_presentation_witness.hpp"\n#include <SDL3/SDL_system.h>\n#include <SDL3/SDL_timer.h>',draw)

@@ -56,6 +56,11 @@ int main(){
    auto bad=p;bad.resources.input=input;
    assert(!spans.Advance(bad));
   }
+  for(uint32_t model:{p.resources.input-0x1f0u,scene.world-0x1f0u,
+                      scene.npcPool+0x8530u,0xffffff00u}){
+   auto bad=p;bad.resources.model=model;
+   assert(!spans.Advance(bad));
+  }
   p.resources.weapons=0x1a0000u;
   p.resources.input=p.resources.owner+0x16c0u;
   assert(spans.Advance(p));
@@ -66,6 +71,14 @@ int main(){
   q.resources.weapons=p.resources.weapons+0x30u;
   assert(!spans.Advance(q));
   q.resources.weapons=p.resources.weapons+0x40u;
+  for(uint32_t model:{p.resources.model-0x1f0u,p.resources.model+0x1f0u,
+                      p.resources.weapons-0x1f0u}){
+   auto bad=q;bad.resources.model=model;
+   assert(!spans.Advance(bad));
+  }
+  auto bad=q;bad.resources.actor=p.resources.model+0x1f0u;
+  assert(!spans.Advance(bad));
+  q.resources.model=p.resources.model+0x200u;
   assert(spans.Advance(q));
  }
  assert(lanes.Bind(scene));

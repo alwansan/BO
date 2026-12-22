@@ -914,6 +914,12 @@ int main() {
             self.assertNotIn('OriginalRemoteHumanBotVisual(peer).Draw',hooks)
             self.assertIn('#include <SDL3/SDL_timer.h>',hooks)
             self.assertEqual(hooks.count('__imp__sub_000D1500(ctx,base);'),1)
+            marks = ['.GridBegin(SDL_GetTicks())', '__imp__sub_000D1500(ctx,base);',
+                     '.GridReturned(SDL_GetTicks())', 'blackcoop::DrawOriginalModHumans(scene,packet,',
+                     'env->DeleteLocalRef(activity);', '.ModFinished(SDL_GetTicks())']
+            grid = hooks.split('X86_FUNC(sub_000D1500) {', 1)[1].split('\n}', 1)[0]
+            positions = [grid.index(mark) for mark in marks]
+            self.assertEqual(positions, sorted(positions))
             sdkdraw=(root/'src/d3d/d3d8.cpp').read_text(encoding='utf-8')
             self.assertIn('void blackcoop::DrawOriginalModHumans(',sdkdraw)
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)

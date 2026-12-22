@@ -294,10 +294,16 @@ def eye_gap_interval(before, after):
             return None
         payload = report_payload(match[2])
         if payload.startswith(b"BO_EYE_GAP"):
-            marker = re.fullmatch(rb"BO_EYE_GAP_S([1-9]|1[0-6])", payload)
+            marker = re.fullmatch(rb"BO_EYE_GAP_S([1-9]|1[0-6])(?:_G([0-9]|1[0-6]))?", payload)
             if not marker or len(masks) >= 360:
                 return None
-            masks.append(int(marker[1]))
+            mask = int(marker[1])
+            if marker[2] is None:
+                masks.append(mask)
+            elif int(marker[2]) and not mask & 4:
+                return None
+            else:
+                masks.append([mask, int(marker[2])])
     return masks
 
 

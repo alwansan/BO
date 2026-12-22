@@ -31,7 +31,9 @@ class SceneGapTests(unittest.TestCase):
                                        for i, code in enumerate(codes)))
         self.assertEqual(eye_gap_interval(trace(b"1"), trace(b"1", b"4", b"16")), [4, 16])
         self.assertEqual(eye_gap_interval(self.before, self.before), [])
-        for code in (b"0", b"04", b"17", b"1 private"):
+        self.assertEqual(eye_gap_interval(self.before, trace(b"4_G2", b"4_G0", b"16_G0")),
+                         [[4, 2], [4, 0], [16, 0]])
+        for code in (b"0", b"04", b"17", b"1 private", b"4_G17", b"1_G2", b"4_G01"):
             self.assertIsNone(eye_gap_interval(self.before, trace(b"4", code)))
         self.assertIsNone(eye_gap_interval(self.before, trace(*([b"1"]*361))))
         self.assertIsNone(eye_gap_interval(self.before, snap(self.anchor, self.anchor)))

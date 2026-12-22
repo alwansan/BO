@@ -1,0 +1,20 @@
+{
+  "buildEvidence":"2026-12-22-preview342-build.json","run":50954992127,"job":157303380432,
+  "lab":"fe8c06f8bd6f562447793dd54c7e5d107ce25c88","workflowConclusion":"success","encryptedArtifact":17505945418,
+  "both":{"installedMatches":true,"picker":true,"selected":true,"imageOpened":true,
+    "fixtureGameLogConfirmed":false,"importWaitAttempted":false,"importWaitSent":null,
+    "renderPercent":67,"memory256MiB":{"total":11,"available":5},"sameFolder":true,"orderedCommit":true,
+    "playingSamples":19,"silentBink":18,"silentStream":18,"mixerOk":18,"mixerFailed":0,"heading90":true,"correctionInside":3},
+  "roomJoined":true,"route":"single","retry":false,"hostStart":true,"bothPadsSample":14,
+  "clipHistory":[118,136],"movementInside":9,"movementTotal":9,
+  "windows":["host-baseline-1","host-baseline-2","host-baseline-3","host-move","guest-baseline-1","guest-baseline-2","guest-move","settle-1","settle-2","settle-3"],
+  "source":[1,1,1,1,1,1,1,1,1,0],"receipt":[1,1,1,1,1,1,1,1,1,1],"repeat":[1,1,1,1,1,1,1,1,1,1],
+  "hostBetweenUpdates":[2,2,3,3,2,2,3,2,1,1],"guestBetweenUpdates":[0,0,1,1,1,0,2,1,0,0],
+  "guestDistributed":[3,2,1,2,1,2,2,0,0,1],
+  "presentMissingTotalByViewer":{"host":{"hostBaseline":[1,15],"hostMove":[2,8],"guestBaseline":[2,8],"guestMove":[0,5],"settle":[3,6]},
+    "guest":{"hostBaseline":[28,45],"hostMove":[12,19],"guestBaseline":[17,28],"guestMove":[8,13],"settle":[13,20]}},
+  "hostBaselinesAndEnd":["alignment-boots","absent"],"guestBaselinePairs":[["absent","absent"],["silhouette","silhouette"]],
+  "guestMoveEnd":["silhouette-boot-taper","silhouette-boot-taper"],"passiveShift":[false,true],
+  "passiveBackground":["unknown","unknown"],"reciprocalSettle":[false,false,false],
+  "hostFire":false,"sharedGameplayVerified":false
+}

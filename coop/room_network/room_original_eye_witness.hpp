@@ -207,7 +207,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         resourceScene.episode,resourceScene.world,resourceScene.level,resourceScene.stage};
     const auto frameGap=OriginalLocalFrameGapTrace().Eye(frameScope,at);
     if(OriginalLocalFrameGapTrace().SampleSlow(frameGap.slowSegments,at))
-        LOGR("BO_EYE_GAP_S%u",frameGap.slowSegments);
+        LOGR("BO_EYE_GAP_S%u_G%u",frameGap.slowSegments,frameGap.gridSegments);
     // Query only exact SDK backing allocations, not arbitrary readable game
     // heap objects. No positive lifetime conclusion from matching endpoints.
     struct BackingIO {

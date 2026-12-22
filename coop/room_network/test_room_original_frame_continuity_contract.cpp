@@ -11,6 +11,33 @@ static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool 
     return c.ObserveCompletedFrame(p,p,fresh);
 }
 int main(){
+    for(unsigned mask=0;mask<16;++mask){
+        OriginalFrameGapTrace t;
+        const auto scene=P(1).scene;
+        t.Eye(scene,100);t.Returned(110);t.Post(scene);t.Finished(120);
+        uint64_t at=120;
+        t.GridBegin(at+=350+(mask&1));
+        t.GridReturned(at+=350+((mask>>1)&1));
+        t.ModFinished(at+=350+((mask>>2)&1));
+        t.Enter(at+=350+((mask>>3)&1));
+        auto gap=t.Eye(scene,at+10);
+        assert(gap.slowSegments==4 && gap.gridSegments==(mask?mask:16));
+        t.Returned(at+20);t.Post(scene);t.Finished(at+30);t.Enter(at+500);
+        assert(!t.Eye(scene,at+510).gridSegments);
+    }
+    for(unsigned fault=0;fault<6;++fault){
+        OriginalFrameGapTrace t;
+        const auto scene=P(1).scene;
+        t.Eye(scene,100);t.Returned(110);t.Post(scene);t.Finished(120);
+        t.GridBegin(fault==0?119:130);
+        if(fault==1)t.GridBegin(131);
+        t.GridReturned(fault==2?129:500);
+        if(fault!=3)t.ModFinished(fault==4?499:510);
+        if(fault==5)t.LifecycleBoundary();
+        t.Enter(600);
+        auto gap=t.Eye(scene,610);
+        assert(!gap.gridSegments && gap.slowSegments==(fault==5?0u:4u));
+    }
     // Frames can remain consecutive across arbitrarily slow host scheduling;
     // wall-clock freshness is not supplied to this local-only contract.
     {

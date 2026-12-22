@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-22","base":"a8e3b2d90c6305ab4e3ddbc4147e6d25d59afb87",
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd","2026-12-21-preview338-preflight.json#replaceOrAdd","2026-12-21-preview339-preflight.json#replaceOrAdd","2026-12-21-preview340-preflight.json#replaceOrAdd","2026-12-22-preview341-preflight.json#replaceOrAdd","2026-12-22-preview342-preflight.json#replaceOrAdd","2026-12-22-preview343-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/game/hooks.cpp":"c9616e2a1ff01edaf6c592a4e0fb5a067b52ccb2392f258ec6b863e130de9708",
+    "src/coop/room_original_host_multi_actor_lanes.hpp":"25922e244e34d8bee9cd29f75d3b569779ed0aaec5e7e707a58b6c839fcd7388",
+    "src/coop/room_original_eye_witness.hpp":"d500c86e84941d20d67ee6d0d8afc8a6c1b91740d1cdaf1ea3914816d28bf40d",
+    "src/coop/room_original_frame_continuity_contract.hpp":"db5ec271e2a5540ef26c0d252bd847315e297675c62d10fd6ab4fb1f1d72814a"
+  },
+  "expectedHashes":25,"visualTests":204,"stagingTests":16,"missionPassMarkers":107,
+  "laneAndFrameAsanUbsan":true,"freshnessMs":350,"liveGridBreakdownVerified":false
+}
