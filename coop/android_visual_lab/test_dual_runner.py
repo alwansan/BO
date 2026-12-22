@@ -780,6 +780,19 @@ class MotionTests(unittest.TestCase):
                 self.assertEqual(device.capture.call_count, 2 if revoke else 3)
 
     def test_native_eye_windows_follow_each_viewer_across_retries_moves_and_settle(self):
+        self.check_native_eye_windows([b"1", b"2", b"4", b"8"],
+            [["eye-to-return"], ["post"], ["between-updates"], ["entry-to-eye"]])
+
+    def test_grid_detail_survives_paired_capture_and_json_round_trip(self):
+        self.check_native_eye_windows(
+            [b"4_G0", b"4_G1", b"4_G2", b"4_G4", b"4_G8", b"4_G16", b"16_G0", b"5_G6"],
+            [["between-updates", label] for label in (
+                "grid-unresolved", "before-grid", "original-grid", "mod-callback",
+                "after-mod", "grid-distributed")] + [["distributed"],
+                ["eye-to-return", "between-updates", "original-grid", "mod-callback"]])
+
+    def check_native_eye_windows(self, codes, expected):
+        import json
         from dual_runner import attempt_motion, observe_unconfirmed_bodies
         from test_scene_gap_summary import row, snap
         from world_windows import compare_eye_gaps
@@ -789,7 +802,7 @@ class MotionTests(unittest.TestCase):
             device.capture.return_value = ("private", None)
         def history(n, viewer):
             return snap(row(1, b"BO_EYE_GAP_S16"), *(row(i+2,
-                b"[    1.000] [info] [t000a] BO_EYE_GAP_S%d" % (1 << ((i+viewer) % 4)))
+                b"[    1.000] [info] [t000a] BO_EYE_GAP_S" + codes[(i+viewer) % len(codes)])
                 for i in range(n)))
         def pair(n):
             return tuple(history(n, viewer) for viewer in range(2))
@@ -805,13 +818,13 @@ class MotionTests(unittest.TestCase):
              patch("dual_runner.action_interval", return_value={"host": [], "guest": []}):
             end = attempt_motion(devices, pair(0), sent, {}, trace, checkpoint=pair(0))
             observe_unconfirmed_bodies(devices, pair(0), end, settle)
-        results = compare_eye_gaps({"movement_gestures_sent": sent, "motion_gate": trace,
-                                    "body_settle": settle})
-        labels = ["eye-to-return", "post", "between-updates", "entry-to-eye"]
+        summary = {"movement_gestures_sent": sent, "motion_gate": trace, "body_settle": settle}
+        results = compare_eye_gaps(json.loads(json.dumps(summary)))
         keys = [role+suffix for role in ("host", "guest")
                 for suffix in ("-baseline-1", "-baseline-2", "-baseline-3", "-move")]
         keys.extend(["settle-1", "settle-2", "settle-3"])
-        self.assertEqual(results, {key: {"host": [[labels[i % 4]]], "guest": [[labels[(i+1) % 4]]]}
+        self.assertEqual(results, {key: {"host": [expected[i % len(expected)]],
+                                         "guest": [expected[(i+1) % len(expected)]]}
                                    for i, key in enumerate(keys)})
 
     def test_baseline_present_uses_previous_checkpoint_through_selected_pair(self):

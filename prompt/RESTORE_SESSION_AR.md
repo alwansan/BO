@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [بناء 343](https://github.com/alwansan/BO/actions/runs/50962212427) عند ddab160 مرة واحدة بعد نجاح الفحوص الستة. لا تكرر البناء أو 304–342. أبقِ مراقبة 294.
+نجح المراقب 157327145016. افحص المرشح 157327348307 وهوية الحزمة و[25 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview343-preflight.json)، ثم اقرأ OFFLINE_PREVIEW 304 قبل حجز الزوج وتحديث المتابعة. افحص G عبر `world_windows.py --present --eye` مع ثبات 350ms.
+
 ## 2026-12-22 — حُلّل [زوج 342](https://github.com/alwansan/BO/actions/runs/50954992127) عند fe8c06f. لا تكرر 304–342. أبقِ مراقبة 294.
 كل فجوات المضيف الـ21 بين تحديثين. تحقق من CI لتقسيم زمن الرسم وعزل النموذج ثم [25 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview343-preflight.json) وقياس 304 قبل الزوج التالي. افحص `world_windows.py --present --eye` دون تمديد 350ms. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-22-preview342-build.md).
 
