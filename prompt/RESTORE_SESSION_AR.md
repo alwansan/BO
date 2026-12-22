@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 349](https://github.com/alwansan/BO/actions/runs/51028830718/job/157547329310) عند 1a8b98c. لا تكرر 304–349 أو أرشيف 347. أبقِ مراقبة 294.
+تحققت [الحزمة و32 بصمة وقياس 304](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview349-build.json). افحص التثبيت والاستيراد والمنتقي وWait وفتح الصورة والانضمام وStart والموارد وREADY/COMMIT والتحكم. قارن CACHE_REUSED وforward4_recheck واتجاه الضيف ونهايتي الحركة عبر `world_windows.py --present --eye --movement` مع 348 (Q8 في 18/24 و8/8 W32 وغياب طلب الضيف 17/24). لا تعوّض أي نهاية أو تمدد 350ms أو تفعّل الكتابة الحية. راجع CI لاختبار الطبقة الموسع على حدة.
+
 ## 2026-12-22 — حُلّل [زوج 348](https://github.com/alwansan/BO/actions/runs/51017006107/job/157507274102). لا تكرر 304–348 أو أرشيف 347. أبقِ مراقبة 294.
 راجع CI لتجهيز [349](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview349-preflight.json) ثم الشهادة 157051726881 وعدم التكرار قبل حجز البناء مرة واحدة وتحديث المتابعة فورًا. طابق 32 بصمة عبر mergeOrder واقرأ OFFLINE_PREVIEW 304 قبل الزوج. تحقق من CACHE_REUSED وforward4_recheck والاتجاه والنهايتين و`world_windows.py --present --eye --movement`. في 348 كل W32 الثماني مع Q8، طلب الضيف غائب 17/24 والمضيف خلفه. لا تمدد 350ms أو تفعّل الكتابات.
 

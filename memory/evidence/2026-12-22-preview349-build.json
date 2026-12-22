@@ -1,0 +1,19 @@
+{
+  "date":"2026-12-22","version":349,"source":"1a8b98c40b290a0d1ea0b7b4a501196717fbd5ee",
+  "preflightPassed":[51025417259,51025417469,51025417381,51025417326,51025417247,51025417335],
+  "certificateJob":157051726881,"publicKeyContinuity":true,"certificateValidAtDispatch":true,
+  "build":51026169701,"buildAttempt":1,"observer":157538251144,"candidate":157538555879,
+  "conclusion":"success","observerSuitesPassed":[18,10],"candidateSuitesPassed":[15,34],
+  "checks":"2026-12-22-preview349-preflight.json#mergeOrder","matchedStagedHashes":32,
+  "apkSha256":"a615d34168595e4707afc141304aba86d52d3aca15e1512a74931b15cc8c3525","apkBytes":22370215,
+  "package":"org.bocoop.black.roomnet","wire":14,"profile":14,"debugSignature":true,
+  "packageAndActivity":true,"jniExport":true,"noOriginalAssets":true,
+  "metadataArtifact":17532259414,"metadataDigestVerified":true,"encryptedArtifact":17532628760,
+  "offline304Rechecked":{"run":50614336938,"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "lab":"1a8b98c40b290a0d1ea0b7b4a501196717fbd5ee","labMode":"dual","isoMode":"fixture-provider",
+  "run":51028830718,"job":157547329310,"workflowNumber":154,"attempt":1,"statusAtDispatch":"in_progress",
+  "postBuildSyntheticCheck":{"stagingPassed":18,"pairedCycles":100,"idlePresentsPerCycle":4,
+    "sanitizers":["ASan","UBSan"],"rejectedMutations":["retain-active-id","skip-reuse-clear","retire-one-present-late","retain-composed-flag-at-cap"],
+    "limits":"Staged methods against mock Vulkan commands only. Expanded test excluded from build and lab commits."},
+  "installedPairVerifiedAtDispatch":false,"sharedGameplayVerified":false
+}

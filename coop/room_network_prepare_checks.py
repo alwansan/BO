@@ -430,7 +430,7 @@ public class IsoResult {
             self.source(root)
             prepare(root)
             text=(root/'native/vulkan.cpp').read_text()
-            finish=text[text.index('unsigned previewIdle_'):text.index('void ReportPairPresent')]
+            layer=text[text.index('Target previewLayer_'):text.index('struct Alloc {',text.index('bool StartPreviewLayer'))]
             start=text[text.index('bool StartPreviewLayer'):text.index('struct Alloc {',text.index('bool StartPreviewLayer'))]
             anchors=['im.w != source.w','Retire(im)','const bool reused','CreateImage(',
                      'Transition(im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)','vkCmdClearColorImage(',
@@ -439,17 +439,59 @@ public class IsoResult {
             self.assertEqual(positions,sorted(positions))
             path=root/'layer.cpp'
             path.write_text('''#include <cassert>
+#include <chrono>
+#include <cstdint>
+#include <string_view>
+enum { kBgra=1, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT=1, VK_IMAGE_USAGE_SAMPLED_BIT=2,
+       VK_IMAGE_USAGE_TRANSFER_DST_BIT=4, VK_IMAGE_USAGE_TRANSFER_SRC_BIT=8,
+       VK_IMAGE_VIEW_TYPE_2D=10, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL=11, VK_IMAGE_ASPECT_COLOR_BIT=12 };
+struct VkClearColorValue { unsigned rgba[4]; };
+struct VkImageSubresourceRange { unsigned aspect,level,levels,base,layers; };
 struct Backend {
-    struct Target { bool img = true; } previewLayer_;
-    unsigned previewActive_ = 1, retired = 0;
-    bool pairTracking_ = true;
-    void Retire(bool& im) { assert(im); im=false; ++retired; }
-''' + finish + '''
+    struct Image {
+        unsigned image=0,w=0,h=0,fmt=kBgra;
+        bool view=false,attach=false;
+        explicit operator bool() const { return image!=0; }
+    };
+    struct Target { Image img{}; unsigned w=640,h=360; uint64_t previewLayerId=0; };
+    unsigned created=0,retired=0,clears=0,reports=0,phase=0;
+    bool dirty=false,fail=false;
+    void Retire(Image& im) { assert(im); im={}; ++retired; }
+    bool CreateImage(Image& im,int,unsigned w,unsigned h,int,int,int,int,int) {
+        assert(!im);
+        if(fail) return false;
+        im={++created,w,h,kBgra,true,true};
+        return true;
+    }
+    void EndRender(){ assert(!phase); phase=1; }
+    void Transition(Image& im,int layout) {
+        assert(phase==1 && im && layout==VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        phase=2;
+    }
+    int Cb(){ return 1; }
+    void vkCmdClearColorImage(int,unsigned id,int layout,const VkClearColorValue* color,
+                              unsigned n,const VkImageSubresourceRange* range) {
+        assert(phase==2 && !previewActive_ && id==previewLayer_.img.image);
+        assert(layout==VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL && n==1);
+        assert(range->aspect==VK_IMAGE_ASPECT_COLOR_BIT && !range->level && !range->base);
+        assert(range->layers==1 && range->levels==1);
+        for(auto channel:color->rgba) assert(!channel);
+        phase=0; dirty=false; ++clears;
+    }
+    void LOGR(std::string_view message,...) {
+        if(message=="BO_PREVIEW_CACHE_REUSED"){assert(!dirty); ++reports;}
+    }
+''' + layer + '''
 };
 int main() {
     Backend b;
+    Backend::Target target;
+    b.pairTracking_=true;
     for(int cycle=0;cycle<100;++cycle){
-        b.previewActive_=1;
+        auto old=target.previewLayerId;
+        assert(b.StartPreviewLayer(target));
+        assert(!b.dirty && target.previewLayerId>old && b.previewActive_==target.previewLayerId);
+        b.dirty=true;
         b.FinishPreviewLayer(true);
         assert(!b.previewActive_ && !b.previewIdle_);
         for(unsigned gap=1;gap<=4;++gap){
@@ -457,16 +499,35 @@ int main() {
             assert(!b.previewActive_ && b.previewIdle_==gap && !b.retired);
         }
     }
+    assert(b.created==1 && b.clears==100 && b.reports==1);
     b.FinishPreviewLayer(true);
+    assert(b.retired==1 && !b.previewLayer_.img && !b.previewIdle_);
     b.FinishPreviewLayer(true);
     assert(b.retired==1 && !b.previewLayer_.img);
     for(int paired=0;paired<2;++paired){
         Backend other;
         other.pairTracking_=paired;
+        assert(other.StartPreviewLayer(target));
         other.FinishPreviewLayer(true);
         other.FinishPreviewLayer(!paired);
         assert(other.retired==1 && !other.previewActive_);
     }
+    assert(b.StartPreviewLayer(target));
+    b.FinishPreviewLayer(true);
+    b.FinishPreviewLayer(true);
+    ++target.w;
+    assert(b.StartPreviewLayer(target) && b.created==3 && b.retired==2);
+    target.h=0;
+    assert(!b.StartPreviewLayer(target) && !b.previewActive_);
+    target.h=360;
+    b.previewLayer_.img.attach=false;
+    assert(!b.StartPreviewLayer(target) && !b.previewActive_ && b.retired==3);
+    b.fail=true;
+    assert(!b.StartPreviewLayer(target) && !b.previewActive_ && b.clears==102);
+    b.pairReports_=360;
+    b.pairComposed_=b.pairRequested_=true;
+    b.ReportPairPresent(true);
+    assert(!b.pairComposed_ && !b.pairRequested_ && !b.pairMask_);
 }''')
             binary=root/('layer.exe' if os.name=='nt' else 'layer')
             subprocess.run([os.environ.get('CXX','g++'),'-std=c++20','-Wall','-Wextra','-Werror',
