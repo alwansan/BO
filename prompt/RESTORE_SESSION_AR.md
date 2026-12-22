@@ -1,3 +1,6 @@
+## 2026-12-22 — حُلّل [زوج 345](https://github.com/alwansan/BO/actions/runs/50986661902). لا تكرر 304–345، وأبقِ مراقبة 294.
+انتظار الجسم تجاوز 350ms في 22/23 عينة مضيف بطيئة. افحص CI لتأجيل الانتظار على محاكي المضيف ثم احجز 346 مرة واحدة بعد التحقق من الشهادة وعدم التكرار. [29 بصمة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview346-preflight.json)، واقرأ OFFLINE_PREVIEW من 156177589449 قبل الزوج وحدّث المتابعة فور الإطلاق. قارن W32 وafter-mod وغياب الطلب 26/45 عبر `world_windows.py --present --eye`. ثبّت 350ms ولا تفتح P2 أو تطبيق أحداث الضيف.
+
 ## 2026-12-22 — تابع [زوج 345](https://github.com/alwansan/BO/actions/runs/50986661902) ولا تكرر 304–345. أبقِ مراقبة 294.
 راجع CI لعزل مراجع الرسم بعد 5a5bb65، وأدرج [بصمتي الرسم](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-vertex-generation.json) ضمن 29 ملفًا للبناء التالي فقط. عند انتهاء 157407188052 افحص الاستيراد والانضمام وW وفق الفقرة التالية، دون تغيير 350ms.
 

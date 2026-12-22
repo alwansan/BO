@@ -7,7 +7,7 @@ struct ModPlaceholderLease {
   uint32_t header = 0, data = 0;
   uint64_t generation = 0;
 };
-enum class ModPlaceholderSubmitResult { Rejected, Completed, Quarantined };
+enum class ModPlaceholderSubmitResult { Rejected, Completed, Quarantined, Pending };
 struct ModBodyWaitObserver {
   uint64_t (*clock)() noexcept = nullptr;
   void (*record)(uint64_t,uint64_t) noexcept = nullptr;
@@ -15,14 +15,14 @@ struct ModBodyWaitObserver {
 // IO owns both allocations. Free/Quarantine must be noexcept. Scope must
 // independently validate the live ticket, scene, frame, target and camera;
 // this routine does NOT establish that the prepared matrices are BLACK's.
-// Deliberately synchronous initial implementation: never reuse vertex bytes
+// Synchronous unless the caller explicitly retains a fenced lease. Never reuse vertex bytes
 // while a queued render-thread draw can still read them. No original State
 // changes and no original actor, NPC, resource or game-memory access.
 template <class IO, class Scope, size_t Boxes>
 ModPlaceholderSubmitResult
 SubmitModPlaceholder(gpu::Backend &backend, IO &io,
                      const ModTrianglePacket<Boxes> &packet, Scope scope,
-                     ModBodyWaitObserver timing = {}) {
+                     ModBodyWaitObserver timing = {}, bool defer = false) {
   ModPlaceholderLease lease{};
   bool allocated = false, mayBeQueued = false;
   try {
@@ -53,6 +53,10 @@ SubmitModPlaceholder(gpu::Backend &backend, IO &io,
     if (!fence) {
       io.Quarantine(lease);
       return ModPlaceholderSubmitResult::Quarantined;
+    }
+    if constexpr(requires { io.RetainUntilIdle(lease,fence); }) {
+      if(defer && io.RetainUntilIdle(lease,fence))
+        return ModPlaceholderSubmitResult::Pending;
     }
     const bool observe=timing.clock && timing.record;
     const uint64_t start=observe ? timing.clock() : 0;

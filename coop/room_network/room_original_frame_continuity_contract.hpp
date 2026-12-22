@@ -100,6 +100,7 @@ class OriginalFrameGapTrace final {
     unsigned gridStep_=0;
     uint64_t waitStart_=0,waitEnd_=0;
     bool waitSeen_=false,waitValid_=false;
+    bool deferred_=false;
     unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
@@ -123,8 +124,13 @@ public:
     // Only partition a callback containing one ordered body fence wait.
     // Time on either side includes unrelated work, including JNI and names.
     void BodyWait(uint64_t start,uint64_t end) noexcept {
+        deferred_=false;
         waitValid_=!waitSeen_ && gridStep_==2 && gridEnd_<=start && start<=end;
         waitSeen_=true;waitStart_=start;waitEnd_=end;
+    }
+    void BodyDeferred() noexcept {
+        deferred_=!waitSeen_ && gridStep_==2;
+        waitSeen_=true;waitValid_=false;
     }
     void ModFinished(uint64_t at) noexcept {
         gridStep_=gridStep_==2 && at>=gridEnd_ && !entered_ ? 3u : 4u;
@@ -174,6 +180,7 @@ public:
                             (modEnd_-gridEnd_>350u?4u:0u) |
                             (entered_-modEnd_>350u?8u:0u);
                         if(!out.gridSegments) out.gridSegments=16u;
+                        if(deferred_)out.bodySegments=32u; // queued, no wait or completion claim
                         if((out.gridSegments&4u) && waitValid_ && waitEnd_<=modEnd_){
                             out.bodySegments=(waitStart_-gridEnd_>350u?1u:0u) |
                                 (waitEnd_-waitStart_>350u?2u:0u) |
@@ -185,7 +192,7 @@ public:
             }
         }
         returned_=finished_=entered_=0;
-        gridStep_=0;waitSeen_=waitValid_=false;
+        gridStep_=0;waitSeen_=waitValid_=deferred_=false;
         prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
         return out;
     }

@@ -557,7 +557,8 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
                                     const ModHumanPresentation &p,
                                     Scope scope,uint32_t* completedPeers=nullptr,
                                     bool* finishedWithoutBatchFailure=nullptr,
-                                    ModBodyWaitObserver timing={}) {
+                                    ModBodyWaitObserver timing={},bool* deferredHost=nullptr) {
+  if(deferredHost)*deferredHost=false;
   if(completedPeers)*completedPeers=0;
   if(finishedWithoutBatchFailure)*finishedWithoutBatchFailure=false;
   if (p.count < 1 || p.count > 3)
@@ -592,7 +593,13 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
     else if (p.epoch && p.participants == 3 && p.count == 1 &&
              ((p.self == 1 && b.peer == 2) || (p.self == 2 && b.peer == 1)))
       draw.state.simple[gpu::kMBlendColor/4] = 0x424f4833u;
-    const auto result=SubmitModPlaceholder(backend, io, draw, peerScope, timing);
+    const bool defer=deferredHost && p.epoch && p.participants==3 && p.count==1 &&
+                     p.self==1 && b.peer==2;
+    const auto result=SubmitModPlaceholder(backend, io, draw, peerScope, timing,defer);
+    if(result==ModPlaceholderSubmitResult::Pending){
+      *deferredHost=true;
+      return 0; // no completed peer, clip evidence or name submission
+    }
     // Rejected has no queued work from this lease. Only an explicit
     // peer-local scope rejection allows other peers to be attempted.
     // Never continue after an allocation/upload error or uncertain fence.

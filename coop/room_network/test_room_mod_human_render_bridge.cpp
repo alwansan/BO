@@ -852,6 +852,46 @@ int main() {
     allowEmptyFence=false;
     std::cout<<"MOD_BODY_RESOURCE_BUSY_FENCE_PASS completed numeric fence with busy vertex quarantines and stops batch; explicit idle drain releases once; synthetic only\n";
   }
+  {
+    OriginalWorldCameraFrame current;
+    ObserveOriginalWorldCameraAfterBegin(rw,1);
+    assert(ReadCurrentOriginalWorldCameraFrame(current));
+    auto& backend=*d3d::g_backend;
+    ModVertexUploadKernel<sizeof(completedVertices),1> pool(backend);
+    auto pair=named;
+    pair.count=1;pair.participants=3;pair.self=1;pair.bodies[0].peer=2;
+    pair.bodies[0].flags=4;
+    uint32_t completed=1;
+    bool finished=true,deferred=false;
+    auto submit=[&]{return SubmitModHumanPresentation(backend,pool,s,current,pair,
+        [](uint32_t){return true;},&completed,&finished,{},&deferred);};
+    const auto prior=frees;
+    assert(submit()==0 && pending && deferred && !completed && !finished);
+    pool.CollectIdle(backend);
+    assert(submit()==0 && !deferred && !finished && frees==prior);
+    backend.WaitFence(backend.Fence());
+    vertexBusy=true;
+    pool.CollectIdle(backend);
+    assert(frees==prior);
+    vertexBusy=false;
+    DeferredBackend other;
+    pool.CollectIdle(other);
+    std::thread foreign([&]{pool.CollectIdle(backend);});
+    foreign.join();
+    assert(frees==prior);
+    pool.CollectIdle(backend);pool.CollectIdle(backend);
+    assert(frees==prior+1);
+    pair.self=2;pair.bodies[0].peer=1;
+    assert(submit()==1 && !pending && !deferred && completed==1 && finished);
+    ModPlaceholderLease held{};
+    assert(pool.Allocate(held) && !pool.RetainUntilIdle(held,0));
+    assert(pool.RetainUntilIdle(held,1) && !pool.RetainUntilIdle(held,2));
+    pool.Free(held);
+    assert(!pool.Upload(held,completedVertices.data(),sizeof(completedVertices)));
+    assert(frees==prior+2);
+    pool.CollectIdle(backend);
+    assert(frees==prior+3);
+  }
   // The allocator deliberately recycles both addresses. An old handle
   // must not upload into, quarantine or free the replacement allocation.
   {

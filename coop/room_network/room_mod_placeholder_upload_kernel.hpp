@@ -27,6 +27,7 @@ class ModVertexUploadKernel {
   struct Entry {
     ModPlaceholderLease lease{};
     bool quarantined = false;
+    uint32_t pendingFence = 0;
   };
   gpu::Backend *const backend_;
   std::array<Entry, Slots> entries_{};
@@ -74,7 +75,7 @@ public:
   bool Upload(const ModPlaceholderLease &l, const void *bytes,
               uint32_t size) noexcept {
     auto *e = owner() ? find(l) : nullptr;
-    if (!e || e->quarantined || !bytes || size != Bytes)
+    if (!e || e->quarantined || e->pendingFence || !bytes || size != Bytes)
       return false;
     // Same resource header ABI as pinned Android d3d8.cpp UpVertices.
     std::memcpy(kernel::HostPtr(l.data), bytes, size);
@@ -85,15 +86,33 @@ public:
   }
   void Free(const ModPlaceholderLease &l) noexcept {
     auto *e = owner() ? find(l) : nullptr;
-    if (!e || e->quarantined)
+    if (!e || e->quarantined || e->pendingFence)
       return;
     mem::FreeSystem(l.header);
     mem::FreeContiguous(l.data);
     *e = {};
   }
+  // The original Present submits the batch. Keep both allocations pinned
+  // across frames; exhaustion rejects new allocations without recycling.
+  bool RetainUntilIdle(const ModPlaceholderLease &l,uint32_t fence) noexcept {
+    auto *e=owner()?find(l):nullptr;
+    if(!e || !fence || e->quarantined || e->pendingFence)return false;
+    e->pendingFence=fence;
+    return true;
+  }
+  void CollectIdle(gpu::Backend &backend) {
+    if(!BackendIs(backend))return;
+    for(auto &e:entries_){
+      if(!e.pendingFence || e.quarantined)continue;
+      // Busy tracks the full last-use ID even when Fence truncates it.
+      if(backend.FencePending(e.pendingFence) || backend.Busy(e.lease.header))continue;
+      e.pendingFence=0;
+      Free(e.lease);
+    }
+  }
   void Quarantine(const ModPlaceholderLease &l) noexcept {
     auto *e = owner() ? find(l) : nullptr;
-    if (e)
+    if (e && !e->pendingFence)
       e->quarantined = true;
   }
   bool Drain(gpu::Backend &backend) {

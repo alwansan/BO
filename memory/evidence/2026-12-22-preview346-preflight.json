@@ -1,0 +1,16 @@
+{
+  "base":"b3345d641da738a1934606638e6c8303f09f5d47",
+  "basePassed":[50990302807,50990302559,50990302646,50990302556,50990302672],
+  "mergeOrder":["2026-12-22-vertex-generation.json#mergeOrder","2026-12-22-preview346-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_mod_human_presentation.hpp":"6e6d69a7c19b56396c368d837b13f8aef6cbdc53daf759cb96313956e827ad97",
+    "src/d3d/d3d8.cpp":"c4312ce0350c73bdc39dd3301e31c02b2723411bd973019aa88f48eee19636e7",
+    "src/coop/room_original_frame_continuity_contract.hpp":"f9b99c0b9e6dc3963a5b1f66d533dfaa0bac465b75c98a779a58123f92d03b76",
+    "src/coop/room_mod_placeholder_submit.hpp":"a9ec46eface6db23cc1c553b775678acb6842af5955f7a53902d2e4727641fe3",
+    "src/coop/room_mod_placeholder_upload_kernel.hpp":"96ecadd39dc9adf3bcf3f4bee2b0d07f4e22ef5a36a3f0da722664db46c2019f"
+  },
+  "expectedHashes":29,"stagingTests":16,"visualTests":209,"unchangedReports":[342,343,344,345],
+  "asanUbsan":["human_render_bridge","frame_continuity","human_presentation","placeholder_submit","name_texture_lifetime"],
+  "experiment":"QEMU only, host with one guest between synchronous clip samples. W32 denotes deferred submission in an ordered slow between-updates interval. No label or completed-peer claims for pending draws.",
+  "freshnessMs":350,"liveBenefitVerified":false
+}

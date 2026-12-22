@@ -9,6 +9,22 @@
 #include "coop/room_original_world_camera_witness.hpp"
 #include "coop/room_world_tick.hpp"
 #include "coop/room_original_frame_continuity_contract.hpp"
+#ifdef __ANDROID__
+#include <sys/system_properties.h>
+#endif
+namespace {
+bool ModHostDeferredLab() noexcept {
+#ifdef __ANDROID__
+  static const bool emulator=[]{
+    char value[PROP_VALUE_MAX]{};
+    return __system_property_get("ro.kernel.qemu",value)==1 && value[0]=='1';
+  }();
+  return emulator;
+#else
+  return false;
+#endif
+}
+}
 void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
                                       const ModHumanPresentation &packet,
                                       uint32_t grid,
@@ -45,6 +61,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     static ModPlaceholderUploadKernel upload(*d3d::g_backend);
     if (!upload.BackendIs(*d3d::g_backend))
       return;
+    upload.CollectIdle(*d3d::g_backend);
     // Geometry for this frame only. Authority and name requests continue
     // using the exact original packet, never interpolated coordinates.
     static ModHumanVisualMotion motion;
@@ -82,12 +99,24 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     };
     uint32_t completedPeers=0;
     bool bodyBatchFinished=false;
+    static uint32_t clipEpisode=0,clipSeen=0;
+    static uint64_t clipAt=0,sampleAt=0;
+    static unsigned sampleCount=0;
+    // Retain the synchronous path for every scheduled projection sample.
+    // No delayed projection can enter a later input window.
+    const bool betweenSamples=clipEpisode==scene.episode && sampleCount &&
+        renderAt>=sampleAt && renderAt-sampleAt<2000u;
+    bool deferred=false;
     const auto submitted=SubmitModHumanPresentation(*d3d::g_backend, upload, d3d::State(),
                                                      camera, rendered, scope,&completedPeers,
                                                      &bodyBatchFinished,
       {clock, [](uint64_t start,uint64_t end) noexcept {
         OriginalLocalFrameGapTrace().BodyWait(start,end);
-      }});
+      }},betweenSamples && ModHostDeferredLab()?&deferred:nullptr);
+    if(deferred){
+      OriginalLocalFrameGapTrace().BodyDeferred();
+      return;
+    }
     if(!packet.epoch){
       static uint32_t previewReported=0;
       if(submitted&&bodyBatchFinished&&completedPeers&&previewReported!=packet.revision){
@@ -104,9 +133,6 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     }
     // Diagnostic only, after the paired body completed its upload and fence.
     // Same interpolated pose and camera. Clip bounds do not attest pixels.
-    static uint32_t clipEpisode=0,clipSeen=0;
-    static uint64_t clipAt=0,sampleAt=0;
-    static unsigned sampleCount=0;
     if(submitted==1&&rendered.count==1&&bodyBatchFinished&&completedPeers){
       if(clipEpisode!=scene.episode){
         clipEpisode=scene.episode;clipSeen=0;clipAt=0;sampleAt=0;sampleCount=0;

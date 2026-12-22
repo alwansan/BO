@@ -78,7 +78,10 @@ def compare_eye_gaps(summary):
                 mask, grid = event[:2]
                 if len(event) == 3:
                     wait = event[2]
-                    if not 0 <= wait <= 8 or (wait and not grid & 4):
+                    if wait == 32:
+                        if not grid:
+                            return None
+                    elif not 0 <= wait <= 8 or (wait and not grid & 4):
                         return None
                 if not 0 <= grid <= 16 or (grid and not mask & 4):
                     return None
@@ -89,7 +92,9 @@ def compare_eye_gaps(summary):
                 row.extend(label for bit, label in enumerate(detail) if grid & (1 << bit))
             elif grid == 0 and mask & 4:
                 row.append("grid-unresolved")
-            if wait:
+            if wait == 32:
+                row.append("body-deferred")
+            elif wait:
                 parts = ("before-body-wait", "body-wait", "after-body-wait", "wait-distributed")
                 row.extend(label for bit, label in enumerate(parts) if wait & (1 << bit))
             elif wait == 0 and grid & 4:
