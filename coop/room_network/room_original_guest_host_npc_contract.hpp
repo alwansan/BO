@@ -147,6 +147,10 @@ class OriginalGuestNpcApplyBatch final {
 public:
  template<class IO>OriginalNpcApplyStatus Apply(IO& io,const OriginalGuestHostNpcInbox& inbox,
     uint64_t nativeScene,uint32_t signedEpoch,uint64_t now){
+  return Apply(io,inbox,nativeScene,signedEpoch,now,[]()noexcept{return true;});
+ }
+ template<class IO,class Current>OriginalNpcApplyStatus Apply(IO& io,const OriginalGuestHostNpcInbox& inbox,
+    uint64_t nativeScene,uint32_t signedEpoch,uint64_t now,const Current& authorized){
   if(thread_!=std::this_thread::get_id())return OriginalNpcApplyStatus::Rejected;
   if(poisoned_)return OriginalNpcApplyStatus::Quarantined;
   if(!nativeScene||!signedEpoch||inbox.Epoch()!=signedEpoch||!inbox.Fresh(now))
@@ -194,7 +198,8 @@ public:
      if(!attempted)return OriginalNpcApplyStatus::WaitingForIdentity;
      poisoned_=true;return OriginalNpcApplyStatus::Quarantined;
     }
-    if(!current())return changed();
+    // The identity probes may revoke the companion player frame or quorum.
+    if(!current()||!authorized())return changed();
     attempted=true;
     if(!io.ApplyOriginalNpc(t.actor,t.value)||
        !current()||io.OriginalScene()!=nativeScene||

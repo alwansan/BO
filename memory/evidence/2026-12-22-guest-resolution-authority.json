@@ -1,0 +1,15 @@
+{
+  "base":"2fbf0046ffc0a074b3e1786d8fe16d42a773b310",
+  "excludedFromBuild":51014156110,
+  "mergeOrder":["2026-12-22-preview348-preflight.json#mergeOrder","2026-12-22-guest-resolution-authority.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_original_guest_canonical_source_barrier.hpp":"3bfc6e248868a036c36e372dc37ad5f64aa4448014084cb15984adcc50da7db0",
+    "src/coop/room_original_guest_host_npc_contract.hpp":"94a9711f8da6ad11ccda3885a71f50e24ecff1870b577fee6b7b4830a3c0cb68",
+    "src/coop/room_original_guest_host_object_contract.hpp":"e921f5a14f39ba6ae84eb5adddebbe1707a01a9613f7aa9da576fae249dc4426"
+  },
+  "before":"One synthetic NPC write after avatar invalidation in identity resolution",
+  "after":"Four NPC/object cases and two part cases block unauthorized callbacks and retain pending events",
+  "asanUbsan":["canonical_source_barrier","host_npc_contract","host_object_contract"],
+  "stagingTests":17,
+  "limits":"Synthetic IO only. Rechecks captured sources at the supplied tick time. No production activation or clock resampling inside callbacks."
+}

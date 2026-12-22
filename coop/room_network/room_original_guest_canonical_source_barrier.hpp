@@ -177,7 +177,7 @@ public:
    ~DispatchScope(){active=false;}
   } dispatch{dispatching_};
   nativeScene_=nativeScene;boundKey_=key;
-  auto npc=batch_.Apply(io,npcs,nativeScene,key.sceneEpoch,now);
+   auto npc=batch_.Apply(io,npcs,nativeScene,key.sceneEpoch,now,current);
   if(npc==OriginalNpcApplyStatus::Quarantined){
    poisoned_=true;return OriginalCanonicalApplyStatus::Quarantined;
   }
@@ -187,7 +187,7 @@ public:
   // the accepted NPC source, and never silently discard unresolved events.
   for(unsigned i=0;i<4;++i){
    if(!current())return OriginalCanonicalApplyStatus::Waiting;
-   const auto object=objects.ApplyNext(io,key,nativeScene);
+    const auto object=objects.ApplyNext(io,key,nativeScene,current);
    if(object==OriginalObjectApplyResult::Quarantined){
     poisoned_=true;return OriginalCanonicalApplyStatus::Quarantined;
    }

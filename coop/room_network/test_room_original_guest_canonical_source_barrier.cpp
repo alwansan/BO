@@ -158,6 +158,31 @@ struct Guest {
  OriginalCanonicalApplyStatus Tick(){return TickAt(now);}
 };
 
+void RejectRevokedResolution(){
+ for(unsigned mode=0;mode<4;++mode){
+  Guest guest(2,2);guest.EstablishSource();guest.Enqueue(kChanges.front());
+  struct IO:MissionIO{
+   Guest& guest;unsigned mode;
+   IO(Guest& g,unsigned m):MissionIO(2),guest(g),mode(m){}
+   bool ResolveOriginalNpc(uint8_t slot,uint32_t& actor,uint64_t& gen){
+    if(mode==0)guest.world.InvalidateValues();
+    if(mode==1)guest.barrier.Reset();
+    return MissionIO::ResolveOriginalNpc(slot,actor,gen);
+   }
+   bool StillOwnsOriginalObject(uint64_t key,uint8_t kind,uint32_t actor,uint64_t gen){
+    if(mode==2)guest.world.InvalidateValues();
+    if(mode==3)guest.barrier.Reset();
+    return MissionIO::StillOwnsOriginalObject(key,kind,actor,gen);
+   }
+  } io(guest,mode);
+  const auto status=guest.frame.Tick(io,guest.barrier,guest.key,io.scene,
+      guest.world,guest.npc,guest.objects,guest.now);
+  assert(io.npcCalls==(mode<2?0u:1u)&&io.objectCalls==0);
+  assert(status==OriginalCanonicalApplyStatus::Waiting&&guest.objects.Pending()==1);
+  assert(guest.Tick()==OriginalCanonicalApplyStatus::Rejected);
+ }
+}
+
 void RejectNestedDispatch(){
  using Status=OriginalCanonicalApplyStatus;
  for(bool duringNpc:{true,false}){
@@ -370,7 +395,7 @@ static void TestCanonicalOrderedConvergence(){
  const OriginalUnitPropPartSample before{{0x200000u,0x210000u,0x220000u,9},
     0x230000u,3,0x3F800000u,1,2};
  auto after=before;after.healthBits=0;after.definition=UINT32_MAX;
- for(unsigned mode=0;mode<5;++mode){
+ for(unsigned mode=0;mode<7;++mode){
   OriginalGuestHostWorldInbox world;OriginalGuestHostNpcInbox npc;
   OriginalGuestCanonicalSourceBarrier gate;OriginalGuestCanonicalApplyFrame frame;
   OriginalGuestHostObjectInbox objects;
@@ -401,6 +426,7 @@ static void TestCanonicalOrderedConvergence(){
    int32_t* humans;int32_t* enemies;
    unsigned mode,partWrites=0,convergences=0;
    bool changed=false;
+   unsigned samples=0;
    IO(OriginalGuestHostWorldInbox& w,OriginalGuestHostNpcInbox& n,
       OriginalGuestCanonicalSourceBarrier& g,const OriginalGuestLaunchMatchKey& k,
       OriginalHostPropSourceScope s,OriginalUnitPropPartSample l,int32_t* h,int32_t* e,unsigned m)
@@ -408,6 +434,7 @@ static void TestCanonicalOrderedConvergence(){
    bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey&,
                                 const OriginalHostObjectEvent&){return true;}
    bool SampleOriginalPart(const OriginalUnitPropKey&,uint8_t,OriginalUnitPropPartSample& out){
+    if(++samples==2&&mode>=5)gate.Reset();
     out=live;return true;
    }
    bool DepleteOriginalPart(const OriginalUnitPropKey&,const OriginalUnitPropPartSample&){
@@ -437,12 +464,15 @@ static void TestCanonicalOrderedConvergence(){
     }
     return ApplyIO::VerifyOriginalHostState(actor,kind,value);
    }
-  } io(world,npc,gate,key,source,after,humans,enemies,mode);
+  } io(world,npc,gate,key,source,mode==6?before:after,humans,enemies,mode);
   assert(io.receipts.Record(key,source,source,authored,before,after,9,1000));
   auto tick=[&]{return frame.Tick(io,gate,key,source.world,world,npc,objects,1002);};
   assert(tick()==OriginalCanonicalApplyStatus::Waiting);
   assert(!objects.Poisoned()&&io.partWrites==0&&io.npcCalls==1);
-  if(mode==0){
+  if(mode>=5){
+   assert(io.samples==2&&io.convergences==0&&io.objectCalls==0&&objects.Pending()==5);
+   assert(tick()==OriginalCanonicalApplyStatus::Rejected);
+  }else if(mode==0){
    assert(io.convergences==1&&io.objectCalls==3&&objects.Pending()==1);
    assert(tick()==OriginalCanonicalApplyStatus::Applied);
    assert(io.convergences==1&&io.objectCalls==4&&objects.Pending()==0&&io.npcCalls==1);
@@ -471,6 +501,7 @@ static void TestCanonicalOrderedConvergence(){
 int main(){
  synthetic_mission::RejectNestedFrame();
  synthetic_mission::RejectNestedDispatch();
+ synthetic_mission::RejectRevokedResolution();
  TestCanonicalOrderedConvergence();
  // Model time spent in the production post-frame interaction before
  // objective source qualification. No JNI or engine writer runs here.

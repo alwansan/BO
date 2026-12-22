@@ -132,9 +132,9 @@ class OriginalGuestHostObjectInbox final {
  void PopHead()noexcept{
    queue_[head_]={};head_=(head_+1u)%kCapacity;--count_;
  }
- template<class IO> OriginalObjectApplyResult ApplyPart(IO& io,
+ template<class IO,class Current> OriginalObjectApplyResult ApplyPart(IO& io,
      const OriginalHostObjectEvent& event,const OriginalGuestLaunchMatchKey& matched,
-     uint64_t nativeScene){
+     uint64_t nativeScene,const Current& authorized){
    if constexpr(requires(OriginalUnitPropKey key,OriginalUnitPropPartSample sample) {
      io.SampleOriginalPart(key,event.partIndex,sample);
      io.CurrentOriginalPartEvent(matched,event);
@@ -155,9 +155,11 @@ class OriginalGuestHostObjectInbox final {
       if(!before.healthBits&&before.definition==UINT32_MAX){
        if(io.OriginalScene()!=nativeScene||!io.CurrentOriginalPartEvent(matched,event))
         return OriginalObjectApplyResult::Rejected;
-       if(io.SampleOriginalPart(key,event.partIndex,rechecked)&&rechecked==before&&
-          io.ConfirmNaturallyDepletedPart(matched,event,key,rechecked))
-        return OriginalObjectApplyResult::AlreadyConverged;
+       if(io.SampleOriginalPart(key,event.partIndex,rechecked)&&rechecked==before){
+        if(!authorized())return OriginalObjectApplyResult::Rejected;
+        if(io.ConfirmNaturallyDepletedPart(matched,event,key,rechecked))
+         return OriginalObjectApplyResult::AlreadyConverged;
+       }
       }
      }
      poisoned_=true;return OriginalObjectApplyResult::Quarantined;
@@ -167,6 +169,7 @@ class OriginalGuestHostObjectInbox final {
     if(!io.SampleOriginalPart(key,event.partIndex,rechecked)||rechecked!=before){
      poisoned_=true;return OriginalObjectApplyResult::Quarantined;
     }
+    if(!authorized())return OriginalObjectApplyResult::Rejected;
     // IO owns native scene and writer-specific checks. It must hold that
     // scope through the call and must not reenter the object inbox.
      if(!io.DepleteOriginalPart(key,before)||io.OriginalScene()!=nativeScene||
@@ -313,6 +316,10 @@ class OriginalGuestHostObjectInbox final {
  // must establish the generation before dereferencing a possibly stale handle.
  template<class IO>OriginalObjectApplyResult ApplyNext(IO& io,
      const OriginalGuestLaunchMatchKey& matched,uint64_t nativeScene){
+   return ApplyNext(io,matched,nativeScene,[]()noexcept{return true;});
+ }
+ template<class IO,class Current>OriginalObjectApplyResult ApplyNext(IO& io,
+     const OriginalGuestLaunchMatchKey& matched,uint64_t nativeScene,const Current& authorized){
   if(!owner()||!nativeScene)return OriginalObjectApplyResult::Rejected;
   if(poisoned_||!CheckLocalLaunch(matched))return OriginalObjectApplyResult::Quarantined;
    if(!count_)return OriginalObjectApplyResult::Empty;
@@ -320,7 +327,7 @@ class OriginalGuestHostObjectInbox final {
    uint32_t actor=0;uint64_t generation=0;
    try{
     if(event.kind==OriginalHostObjectEvent::PartDepleted){
-     const auto result=ApplyPart(io,event,matched,nativeScene);
+     const auto result=ApplyPart(io,event,matched,nativeScene,authorized);
      if(result==OriginalObjectApplyResult::Applied||
         result==OriginalObjectApplyResult::AlreadyConverged)PopHead();
      return result;
@@ -336,7 +343,7 @@ class OriginalGuestHostObjectInbox final {
     return OriginalObjectApplyResult::WaitingForIdentity;
    // Confirm the scene again after the lifetime probe and before the first
    // application callback. A pre-apply mismatch has made no object write.
-   if(io.OriginalScene()!=nativeScene)return OriginalObjectApplyResult::Rejected;
+   if(io.OriginalScene()!=nativeScene||!authorized())return OriginalObjectApplyResult::Rejected;
    // Once attempted, an uncertain mutation cannot be replayed blindly.
    if(!io.ApplyOriginalHostState(actor,event.kind,event.state)||
       io.OriginalScene()!=nativeScene||
