@@ -1,0 +1,21 @@
+{
+  "version":347,"build":51001224064,"run":51003265011,"job":157461255287,"artifact":17525603044,
+  "lab":"2674df2f1d8cc76447db9e834d85c1b25e9cf794","attempt":1,"workflow":"failure",
+  "both":{"installedMatch":true,"picker":true,"selected":true,"nativeImage":true,"fixture_game_log_confirmed":false,
+    "launcherWaitAttempted":false,"importWaitAttempted":false,"pickerLauncherWaitSent":null,"importWaitSent":null,
+    "renderPercent":67,"memory256MiB":[11,5],"sameFolder":true,"readyCommitOrdered":true},
+  "room_joined":true,"discovery":"single","retry":false,"roster":2,"hostStart":true,
+  "controlSamples":16,"bothPads":true,"postStartSamples":24,"forward":3,"turns":4,"rearTurn4Ms":8000,
+  "bothHeading90":true,"correctionInside":[3,4],"clipHistory":[106,122],
+  "viewerOrder":["host","guest"],"playingSamples":[31,29],"silentBink":[30,28],"streamNeither":[30,28],
+  "mixerSuccess":[30,28],"hostBaselines":[["alignment-boots","absent"],["absent","absent"],["alignment-boots","absent"]],
+  "sourceReceiptRepeatExpiryBaselines":3,"expiredAtSelectionObserved":true,
+  "hostBaselineSGWP":[[[4,8,0,2],[4,8,32,2]],[[4,8,32,2],[4,8,32,2]],[[4,8,0,2],[4,4,2,0]]],
+  "guestBaselineSGWP":[[[4,8,0,8],[16,0,0,0],[16,0,0,0]],[[4,4,2,0],[4,4,2,0]],[[4,16,0,0],[16,0,0,0]]],
+  "movementGestures":["host"],"hostEndpointPair":null,"movementWindows":null,"presentMissingOverTotal":null,
+  "replayPassZeroUnused":[[7,3,0,4],[9,4,0,5]],"layerComposed":[12,12],"shared_gameplay_verified":false,
+  "archiveReview":{"run":51008897797,"job":157479898500,"source":"f87defd559bba2901a09fb797e283649e2613153",
+    "verifiedDigest":true,"error":"ValueError","class":"framing","endpointPngXml":[[true,true],[false,false]]},
+  "limits":"All three deferred host samples exceeded 350ms inside the Present expression before movement. No isolated GPU cost, movement comparison or proof of why PNG framing failed.",
+  "postRunTests":213,"endpointTransportLiveVerified":false
+}

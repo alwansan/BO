@@ -321,7 +321,11 @@ class Device:
         name = f"{self.index:02d}-{stage}"
         image = self.private / (name + ".png")
         try:
-            data = self.adb("exec-out", "screencap", "-p")
+            # 347: guest PNG framing failed at the host gesture endpoint.
+            # Use non-PTY shell v2 for separate stderr and remote exit status.
+            # One read only; never replace an endpoint after validation fails.
+            transport = ("shell", "-T") if stage in ("after-host-move", "after-guest-move") else ("exec-out",)
+            data = self.adb(*transport, "screencap", "-p")
             check_screencap(data)
         except (RuntimeError, ValueError, subprocess.TimeoutExpired):
             # 306: first menu screenshot failed after successful bootstrap.
@@ -1031,6 +1035,14 @@ def motion_baseline(devices, before, role, trace, last_end):
         last_end = current
 
 
+def record_baseline_present(trace, role, last_end, start):
+    # Count the validated pre-input interval only, excluding the crossing bucket once.
+    if last_end is not None:
+        trace.setdefault("baseline_present", {})[role] = {
+            view: pair_present_interval(last_end[i], start[i])
+            for i, view in enumerate(("host", "guest"))}
+
+
 def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=None):
     if trace is None:
         trace = {}
@@ -1044,8 +1056,13 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
         commands, baseline, (host, guest) = pair
         devices[index].adb(*commands[index])
         attempts.append(role)
-        captures = capture_motion_pair(devices, "after-" + role + "-move")
-        end = [capture_scene_snapshot(d) for d in devices]
+        try:
+            captures = capture_motion_pair(devices, "after-" + role + "-move")
+            end = [capture_scene_snapshot(d) for d in devices]
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            trace["blocked"] = role + "-move-endpoint-unavailable"
+            record_baseline_present(trace, role, last_end, (host, guest))
+            raise
         clips = {}
         interval = action_interval(before, (host, guest), end, clip_window=clips)
         if interval is None:
@@ -1055,13 +1072,7 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
         trace.setdefault("movement_world_hints", {})[role] = world_hints(interval)
         trace.setdefault("movement_eye_gaps", {})[role] = eye_gaps((host, guest), end)
         record_gpu_interval(trace, role + "-move", (host, guest), end)
-        # Review all validated pre-input pairs together, after the gesture.
-        # Exclude the crossing bucket once. These calls cannot identify
-        # which frame was captured or replace either measured endpoint.
-        if last_end is not None:
-            trace.setdefault("baseline_present", {})[role] = {
-                view: pair_present_interval(last_end[i], start)
-                for i, (view, start) in enumerate((("host", host), ("guest", guest)))}
+        record_baseline_present(trace, role, last_end, (host, guest))
         # Once-per-episode events can be absent or delayed by the journal writer.
         # Never treat them as causal input confirmations.
         trace[role + "-move-pose-hints"] = {

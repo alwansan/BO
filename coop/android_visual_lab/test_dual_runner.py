@@ -658,6 +658,29 @@ class MotionTests(unittest.TestCase):
                 device.capture.assert_called_once_with("before-host-move")
                 device.adb.assert_not_called()
 
+    def test_failed_endpoint_keeps_only_pre_input_present(self):
+        from dual_runner import attempt_motion
+        from unittest.mock import Mock, call
+        for failed in (0, 1):
+            devices = (Mock(), Mock())
+            devices[failed].capture.side_effect = ValueError("Invalid screencap")
+            attempts, pixels, trace = [], {}, {}
+            pair = ([["h"], ["g"]], [], [3, 4])
+            with patch("dual_runner.motion_baseline", return_value=pair), \
+                 patch("dual_runner.pair_present_interval", side_effect=[11, 12]) as counts, \
+                 patch("dual_runner.capture_scene_snapshot") as snapshot, \
+                 self.assertRaisesRegex(ValueError, "Invalid screencap"):
+                attempt_motion(devices, [0, 0], attempts, pixels, trace, checkpoint=[1, 2])
+            self.assertEqual(counts.call_args_list, [call(1, 3), call(2, 4)])
+            self.assertEqual(trace, {"blocked": "host-move-endpoint-unavailable",
+                                     "baseline_present": {"host": {"host": 11, "guest": 12}}})
+            self.assertEqual((attempts, pixels), (["host"], {}))
+            snapshot.assert_not_called()
+            devices[0].adb.assert_called_once_with("h")
+            devices[1].adb.assert_not_called()
+            for device in devices:
+                device.capture.assert_called_once_with("after-host-move")
+
     def test_spacing_requires_fresh_unambiguous_clipping_and_both_headings(self):
         from dual_runner import space_after_turn
         from unittest.mock import Mock
@@ -1261,6 +1284,21 @@ class RoomPanelTests(unittest.TestCase):
                     device.capture("open-room")
                 ui.assert_called_once()
                 self.assertFalse((Path(folder)/"02-open-room.png").exists())
+        for stage in ("after-host-move", "after-guest-move"):
+            for data in (frame, frame[:-1], frame+b"extra", frame[:42]+bytes([frame[42]^1])+frame[43:]):
+                with tempfile.TemporaryDirectory() as folder, \
+                     patch("dual_runner.fresh_ui_xml", return_value=xml) as ui:
+                    device = Device("emulator-5554", "app", Path(folder))
+                    device.adb = Mock(return_value=data)
+                    if data == frame:
+                        self.assertEqual(device.capture(stage)[0].read_bytes(), frame)
+                        ui.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(ValueError, "Incomplete or corrupt screencap"):
+                            device.capture(stage)
+                        ui.assert_not_called()
+                        self.assertFalse(list(Path(folder).iterdir()))
+                    device.adb.assert_called_once_with("shell", "-T", "screencap", "-p")
 
     def test_no_capture_retry_during_motion_or_ui_failure(self):
         from dual_runner import Device

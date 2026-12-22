@@ -1,3 +1,6 @@
+## 2026-12-22 — حُلّل [زوج 347](https://github.com/alwansan/BO/actions/runs/51003265011) و[أرشيفه](https://github.com/alwansan/BO/actions/runs/51008897797). لا تكرر 304–347. أبقِ مراقبة 294.
+افحص CI لنقل لقطة النهاية مرة واحدة عبر shell -T. [النتائج](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-dual.json): فشل تأطير PNG عند الضيف بعد حركة المضيف. قبل الحركة تجاوز Present عتبة 350ms في 3/3 عينات W32. افحص انتظار الدفعة السابقة في مسار Android الفعلي قبل التجربة التالية. لا تغيّر 350ms ولا تفعّل P2 أو تطبيق أحداث الضيف. أعد قراءة OFFLINE_PREVIEW قبل أي زوج جديد.
+
 ## 2026-12-22 — فشل [زوج 347](https://github.com/alwansan/BO/actions/runs/51003265011) بعد حركة المضيف. لا تكرر 304–347. أبقِ مراقبة 294.
 افحص ENDPOINT347 من black-coop-347-endpoint-review.yml لتحديد سبب ValueError من الأرشيف وحده. لا تستبدل لقطة النهاية. ظهر P2 داخل Present في 3/3 عينات W32 قبل الحركة. مهلة 350ms ثابتة ولا تفعيل للاعب الثاني أو تطبيق الأحداث.
 
