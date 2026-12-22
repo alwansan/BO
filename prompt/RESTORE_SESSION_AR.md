@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [بناء 344](https://github.com/alwansan/BO/actions/runs/50967981670) مرة واحدة عند 6260074. لا تكرر البناء أو 304–343. أبقِ مراقبة 294.
+طابقت الملفات المحلية [بصمات 343 الـ25](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview343-preflight.json). تحقق من سجل المرشح وهوية APK ثم اقرأ OFFLINE_PREVIEW 304 من المهمة 156177589449 قبل حجز الزوج وتحديث المتابعة فورًا. افحص fixture_picker_launcher_wait_sent والمنتقي وفتح الصورة وroom_joined و`world_windows.py --present --eye` دون تمديد 350ms.
+
 ## 2026-12-22 — نجح [REPLAY343](https://github.com/alwansan/BO/actions/runs/50967374781) عند ae9c6e7 بإدخال وهمي. لا تكرر 304–343. أبقِ مراقبة 294.
 تحقق من [فحص المصدر](https://github.com/alwansan/BO/actions/runs/50967374566) وحجز 344 قبل الإطلاق. لم تتغير مدخلات APK منذ ddab160. طابق بصمات 343 الـ25 ثم اقرأ OFFLINE_PREVIEW 304 قبل الزوج. افحص fixture_picker_launcher_wait_sent والمنتقي وroom_joined و`world_windows.py --present --eye` دون تمديد 350ms.
 
