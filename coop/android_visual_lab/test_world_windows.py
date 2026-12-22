@@ -5,6 +5,24 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_deferred_host_does_not_imply_after_mod_or_completion(self):
+        from world_windows import compare_eye_gaps
+        samples = [{"eye_gaps": {"host": [[4, grid, 32]], "guest": [[4, 4, 2]]}}
+                   for grid in (8, 16, 12)]
+        report = {"body_settle": {"samples": samples}}
+        rows = compare_eye_gaps(report)
+        for index, parts in enumerate((["after-mod"], ["grid-distributed"],
+                                       ["mod-callback", "after-mod"]), 1):
+            self.assertEqual(rows[f"settle-{index}"], {
+                "host": [["between-updates", *parts, "body-deferred"]],
+                "guest": [["between-updates", "mod-callback", "body-wait"]]})
+        for invalid in ([4, 0, 32], [16, 8, 32], [4, 8, 34], [4, 8, 32.0]):
+            samples[1]["eye_gaps"]["host"] = [invalid]
+            changed = compare_eye_gaps(report)
+            self.assertIsNone(changed["settle-2"]["host"])
+            self.assertEqual(changed["settle-2"]["guest"], rows["settle-2"]["guest"])
+            self.assertEqual(changed["settle-3"], rows["settle-3"])
+
     def test_body_wait_requires_a_slow_mod_callback(self):
         from world_windows import compare_eye_gaps
         report = {"body_settle": {"samples": [{"eye_gaps": {

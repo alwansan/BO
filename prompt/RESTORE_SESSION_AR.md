@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [زوج 346](https://github.com/alwansan/BO/actions/runs/50994883633) عند f20bb5a بعد تحقق الحزمة و29 بصمة وقياس 304. لا تكرر 304–346. أبقِ مراقبة 294.
+افحص المهمة 157433884551 عند اكتمالها: المنتقي وfixture_picker_launcher_wait_sent وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن W32 وafter-mod وفجوات المصدر والاستلام والانتهاء لكل نافذة عبر `world_windows.py --present --eye` وغياب طلب الضيف مع 26/45 دون تمديد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview346-build.json).
+
 ## 2026-12-22 — حُجز [بناء 346](https://github.com/alwansan/BO/actions/runs/50992739397) مرة واحدة عند 61617db. لا تكرره أو 304–345. أبقِ مراقبة 294.
 نجحت الفحوص الستة وطابقت [البصمات الـ29](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview346-preflight.json) التجهيز المحلي. تحقق من هوية الحزمة وسجل المرشح عبر mergeOrder المتداخل ثم اقرأ OFFLINE_PREVIEW من 156177589449 قبل حجز الزوج وحدّث المتابعة فور إطلاقه. قارن W32 وafter-mod وغياب طلب الضيف 26/45 عبر `world_windows.py --present --eye` دون تمديد 350ms.
 
