@@ -1219,7 +1219,8 @@ class BootstrapTests(unittest.TestCase):
         summary = {}
         report = Mock()
         report.read_text.return_value = json.dumps(dict(error="private path", apk_installed=True,
-            chooser_tap_attempted=True, fixture_import_wait_attempted=True, fixture_import_wait_sent="private",
+            chooser_tap_attempted=True, chooser_action_deferred=True,
+            fixture_import_wait_attempted=True, fixture_import_wait_sent="private",
             fixture_launcher_wait_attempted=True, fixture_launcher_wait_sent=True,
             fixture_picker_launcher_wait_attempted=True, fixture_picker_launcher_wait_sent="private",
             first_after_chooser="system", last_before_picker="private",
@@ -1232,6 +1233,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(summary["bootstrap"]["host"]["provider_step"], "first-launch")
         self.assertEqual(summary["bootstrap"]["host"]["launch_result"], "unconfirmed")
         self.assertTrue(summary["bootstrap"]["host"]["apk_installed"])
+        self.assertTrue(summary["bootstrap"]["host"]["chooser_action_deferred"])
         self.assertEqual(summary["bootstrap"]["host"]["first_after_chooser"], "system")
         self.assertTrue(summary["bootstrap"]["host"]["fixture_launcher_wait_sent"])
         self.assertTrue(summary["bootstrap"]["host"]["fixture_picker_launcher_wait_attempted"])

@@ -7,5 +7,6 @@
   "guestBootstrap":false,"roomJoined":false,"hostStartPressed":false,"finalSnapshot":"no pre-Start anchors","collectionIncompleteMarkerPresent":false,
   "capture13":null,"filmL":null,"windows":{},"present":{},"eye":{},"movementRequests":{"host":null,"guest":null},"replay":{"host":null,"guest":null},"vulkan":{"host":null,"guest":null},
   "laterSource":"0a130a957b027d8a9767d180a191d30976af14fb","laterChecksPassed":[51254195184,51254195292,51254195175,51254195178],
+  "archiveReview":{"run":51255658553,"job":158325331753,"conclusion":"success","digestVerified":true,"launchAndImport":[["system",1],["launcherWait",1],["choose",2],["launcherWait",1],["choose",1],["launcherWait",11]],"startup":[["launcherWait",1]],"limits":"Snapshots do not establish the active window during instrumentation or the cause of launcher stalls."},
   "sharedGameplayVerified":false
 }

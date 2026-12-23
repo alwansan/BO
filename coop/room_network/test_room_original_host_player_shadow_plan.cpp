@@ -210,6 +210,35 @@ int main(){
   assert(stage.Ready()&&stage.ModelIsolated()&&stage.InputIsolated());
   assert(stage.MaterializeOwned(io)==OriginalHostPlayerStageStatus::Materialized);
   assert(stage.Materialized()&&!stage.Ready()&&io.ownedWrites==5);
+  assert(stage.MaterializedView(io).actor==t.actor);
+  {
+   struct RevokeDuringInspection:ShadowIO {
+    bool CopyGuest(uint32_t p,void* dst,uint32_t n){
+     owned.erase(0x504000);
+     return ShadowIO::CopyGuest(p,dst,n);
+    }
+   } changed;
+   static_cast<ShadowIO&>(changed)=io;
+   OriginalPlayerLinkExchangePlan pending;
+   assert(stage.MaterializedView(changed).actor==t.actor);
+   assert(!stage.PrepareReadOnlyOriginalLinks(changed,pending));
+   assert(!pending.Ready()&&!stage.MaterializedView(changed).actor);
+  }
+  for(uint32_t root:{0x2D45D4u,0x2D12B8u,0x2D45F4u,0x2D1980u}){
+   uint32_t value=0;
+   assert(io.Read32(root,value));
+   io.set(root,value+16u);
+   assert(!stage.MaterializedView(io).actor);
+   io.set(root,value);
+  }
+  for(uint32_t p:{t.actor,t.owner,t.input,t.weapons,t.parts}){
+   const auto size=io.owned.at(p);
+   io.owned.erase(p);
+   OriginalPlayerLinkExchangePlan invalid;
+   assert(!stage.MaterializedView(io).actor);
+   assert(!stage.PrepareReadOnlyOriginalLinks(io,invalid)&&!invalid.Ready());
+   io.owned[p]=size;
+  }
   OriginalPlayerLinkExchangePlan afterLink;
   const unsigned priorLinkWrites=io.ownedWrites;
   assert(stage.PrepareReadOnlyOriginalLinks(io,afterLink));

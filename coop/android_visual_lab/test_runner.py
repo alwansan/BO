@@ -130,13 +130,43 @@ class VisualRunnerTests(unittest.TestCase):
             self.assertTrue(handle(bad))
         self.assertFalse(handle(xml.replace(app, "com.android.documentsui")))
         self.assertEqual(adb.call_count, 2)
-        self.assertTrue(handle(xml))
+        with patch("ui_capture.fresh_ui_xml", return_value=xml):
+            self.assertTrue(handle(xml))
         self.assertEqual(adb.call_args.args[5:8], ("-e", "bo_action", "chooser"))
         self.assertTrue(report["chooser_action_accepted"])
         self.assertTrue(handle(xml))
         self.assertEqual(adb.call_count, 4)
         with self.assertRaises(ValueError):
             fixture_chooser(xml, app, "phone", Mock(return_value=b"1"), dict(iso_filename_selected=False))
+
+    def test_chooser_action_survives_interruption_without_extra_input(self):
+        from runner import fixture_chooser
+        from unittest.mock import Mock
+        app = "org.bocoop.black.roomnet"
+        xml = (f'<hierarchy><node package="{app}" resource-id="android:id/alertTitle"/>'
+               f'<node package="{app}" text="Choose ISO" resource-id="android:id/button1" '
+               'enabled="true" clickable="true" bounds="[10,20][30,40]"/></hierarchy>')
+        for changed in ('<hierarchy/>', '<node package="android"/>', xml.replace("30,40", "50,60"),
+                        xml.replace('enabled="true"', 'enabled="false"'),
+                        '<node package="com.android.documentsui"/>'):
+            report = dict(iso_filename_selected=False, chooser_tap_attempted=True)
+            adb = Mock(side_effect=[b"1", b"1", subprocess.CompletedProcess([], 1, b"")])
+            with patch("ui_capture.fresh_ui_xml", side_effect=[changed, xml]):
+                def handle():
+                    return fixture_chooser(xml, app, "emulator-5554", adb, report)
+                self.assertTrue(handle())
+                self.assertTrue(report["chooser_action_deferred"])
+                self.assertNotIn("chooser_action_attempted", report)
+                self.assertEqual(adb.call_count, 1)
+                self.assertTrue(handle())
+                self.assertTrue(handle())
+                if "documentsui" in changed:
+                    self.assertTrue(report["picker_observed"])
+                    self.assertEqual(adb.call_count, 1)
+                else:
+                    self.assertEqual(adb.call_count, 3)
+                    self.assertEqual(adb.call_args.args[1:3], ("am", "instrument"))
+                    self.assertFalse(report["chooser_action_accepted"])
 
     @patch("runner.time.sleep")
     def launch_fixture(self, sleep, code=1, pid=b"123\n", focus="game.test/.Main",

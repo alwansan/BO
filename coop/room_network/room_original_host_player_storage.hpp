@@ -46,7 +46,7 @@ class OriginalHostPlayerStorage {
  static bool range(uint32_t p,uint32_t n){return p>=0x10000&&n&&uint64_t(p)+n<=0x100000000ull;}
  static bool overlap(uint32_t a,uint32_t n,uint32_t b,uint32_t m){return uint64_t(a)<uint64_t(b)+m&&uint64_t(a)+n>b;}
  bool owner()const{return thread_==std::this_thread::get_id();}
- template<class IO>bool scene(IO& io,const OriginalPlayerStorageScene& b){
+ template<class IO>bool scene(IO& io,const OriginalPlayerStorageScene& b)const{
   uint32_t c=0,o=0,p=0,n=0;
   return b.scene&&b.IndependentRoots()&&io.Scene()==b.scene&&
    io.Span(b.core,0x5CC0)&&io.Span(b.owner,0x16C0)&&io.Span(b.physics,0x2974)&&io.Span(b.npcs,0x8540)&&
@@ -91,6 +91,9 @@ public:
  // No destructor engine call: cleanup must occur on its owning game thread.
  OriginalPlayerStorageView View()const{return owner()&&!busy_?OriginalPlayerStorageView{
   blocks_[0].address,blocks_[1].address,blocks_[2].address,blocks_[3].address,blocks_[4].address,0x630}:OriginalPlayerStorageView{};}
+ template<class IO>bool EngineSceneCurrent(IO& io)const{
+  return owner()&&!busy_&&state_==State::EngineTouched&&scene(io,scene_);
+ }
  template<class IO>OriginalStorageStatus Allocate(IO& io,const OriginalPlayerStorageScene& binding){
   if(!owner())return OriginalStorageStatus::WrongThread;
   if(busy_||state_!=State::Empty)return OriginalStorageStatus::AlreadyOwned;

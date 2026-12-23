@@ -1288,7 +1288,7 @@ def bootstrap_result(report, result, summary, role):
               "native_image_opened", "fixture_game_log_confirmed", "original_menu_ocr_observed_not_gameplay",
               "app_process_present", "picker_still_visible", "baseline_ready",
               "fixture_launcher_wait_attempted", "fixture_import_wait_attempted", "chooser_tap_attempted",
-              "chooser_action_attempted", "chooser_action_accepted",
+              "chooser_action_attempted", "chooser_action_accepted", "chooser_action_deferred",
               "picker_observed", "picker_observed_after_action", "launch_immersive_tap")
     error = data.get("error")
     hints[role] = {key: data.get(key) is True for key in fields}

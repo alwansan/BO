@@ -169,28 +169,40 @@ def chooser_action_accepted(result):
             == [b"INSTRUMENTATION_CODE: -1"])
 
 
-def fixture_chooser(xml, package, serial, adb, summary):
-    # After one normal tap, allow one node action on a freshly observed
-    # unchanged dialog. Never retry by coordinates or while a picker owns it.
-    if package != "org.bocoop.black.roomnet":
-        return False
+def _chooser_target(xml, package):
     nodes = list(ET.fromstring(xml).iter("node"))
-    if not any(n.get("package") == package and n.get("text") == "Choose ISO" for n in nodes):
-        return False
     buttons = [n for n in nodes if n.get("resource-id") == "android:id/button1"]
-    if (summary["iso_filename_selected"] or len(buttons) != 1 or any(n.get("package") != package for n in nodes)
-            or not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes)
+    if (len(buttons) != 1 or any(n.get("package") != package for n in nodes)
+            or sum(n.get("resource-id") == "android:id/alertTitle" for n in nodes) != 1
             or buttons[0].get("text") != "Choose ISO"
             or not all(buttons[0].get(k) == "true" for k in ("clickable", "enabled"))):
-        return True
-    target = select_target(ET.tostring(buttons[0]), {"Choose ISO"}, {package})
-    if not target or summary.get("chooser_action_attempted"):
+        return None
+    return select_target(ET.tostring(buttons[0]), {"Choose ISO"}, {package})
+
+
+def fixture_chooser(xml, package, serial, adb, summary):
+    if package != "org.bocoop.black.roomnet":
+        return False
+    if not any(n.get("package") == package and n.get("text") == "Choose ISO"
+               for n in ET.fromstring(xml).iter("node")):
+        return False
+    target = _chooser_target(xml, package)
+    if (not target or summary["iso_filename_selected"] or summary.get("picker_observed")
+            or summary.get("chooser_action_attempted")):
         return True
     require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
     if not summary.get("chooser_tap_attempted"):
         summary["chooser_tap_attempted"] = True
         adb("shell", "input", "touchscreen", "tap", *map(str, target))
     else:
+        # 357: the launcher ANR interrupted an unchanged Choose ISO dialog.
+        # Discard a stale window without spending the only node action.
+        from ui_capture import fresh_ui_xml
+        fresh = fresh_ui_xml(adb, "bo-chooser-check")
+        observe_picker(fresh, {"com.android.documentsui", "com.google.android.documentsui"}, summary)
+        if _chooser_target(fresh, package) != target:
+            summary["chooser_action_deferred"] = True
+            return True
         summary["chooser_action_attempted"] = True
         response = adb("shell", "am", "instrument", "-w", "-r", "-e", "bo_action", "chooser",
                        "org.bocoop.black.fixture.ui/org.bocoop.black.fixture.FixtureUiInstrumentation",

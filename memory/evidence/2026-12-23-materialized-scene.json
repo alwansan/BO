@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-23","base":"655cd33aec581df7a10a4cbf469cc29fe0d82396",
+  "regression":"MaterializedView returned an actor after a world root changed without a scene number change.",
+  "local":{"visual":233,"staging":19,"asanUbsan":["player_storage","player_shadow_plan","setup_camera"],"changedRoots":4,"lostAllocations":5,"lostInputDuringLinkInspection":true},
+  "mergeOrder":["2026-12-23-embedded-controller.json#mergeOrder","2026-12-23-materialized-scene.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage.hpp":"52472f976e73af9ea4ed633baedca4a831bb62bcd956931bf8d947b0ef32bf1a","src/coop/room_original_host_player_shadow_plan.hpp":"8d9e42e524f075657927e9a8ae03c40ad5d009c7c344225e3fcb3f002bc46796"},
+  "localManifest":"9f2caeadf067d249ad47e7540991b0ecc1bd18ba89f0d60fa262bde2ba512037",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Synthetic ownership callbacks. Root equality alone cannot detect same-address reuse. Fresh chooser revalidation does not resolve a persistent launcher ANR. No live activation.",
+  "sharedGameplayVerified":false
+}
