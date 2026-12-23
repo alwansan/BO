@@ -1,0 +1,99 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+// Compile only with empty SDK includes in a disposable test directory.
+#include <cassert>
+#include <cstdint>
+#include <cstring>
+#include <initializer_list>
+#include <map>
+struct X86Context {uint32_t eax{},ebx{},ecx{},edx{},esi{},edi{};};
+using X86Func=void();
+namespace {
+alignas(16) uint8_t memory[0x400000];
+std::map<uint32_t,uint32_t> sizes;
+std::map<uint32_t,uint64_t> generations;
+uint32_t nextAddress,retire;
+unsigned calls;
+uint64_t generation(uint32_t p,uint32_t n)noexcept{
+ return sizes.contains(p)&&sizes.at(p)==n?generations.at(p):0;
+}
+uint64_t scene()noexcept{return 7;}
+void stub(){}
+}
+namespace dispatch {X86Func* Find(uint32_t){return stub;}}
+namespace mem {
+bool IsCommitted(uint32_t p){return p<sizeof(memory);}
+uint32_t AllocSystem(uint32_t n,uint32_t){
+ const auto p=nextAddress;nextAddress+=0x2000;generations[p]=1;sizes[p]=n;return p;
+}
+uint32_t AllocationSize(uint32_t p){return sizes.at(p);}
+void FreeSystem(uint32_t){assert(false);}
+}
+namespace kernel {
+void* HostPtr(uint32_t p){assert(p<sizeof(memory));return memory+p;}
+template<class T>T& G(uint32_t p){return *static_cast<T*>(HostPtr(p));}
+uint32_t R32(uint32_t p){return G<uint32_t>(p);}
+uint32_t CallGuest(X86Context&,uint32_t fn,std::initializer_list<uint32_t>){
+ assert(fn==0x1E0E40u);++calls;
+ if(retire)++generations.at(retire);
+ return 0;
+}
+}
+#include "room_original_host_player_storage_kernel.hpp"
+using namespace blackcoop;
+struct Presentation {
+ uint32_t revoke=0,onRestore=0,onVerify=0;
+ bool CanEnterOriginal(const OriginalSetupScene&){return true;}
+ bool EnterOriginal(const OriginalSetupScene& s){
+  assert(kernel::R32(0x2D12B8)==s.ownedOwner);
+  if(revoke)++generations.at(revoke);
+  return true;
+ }
+ bool OriginalContextActive(const OriginalSetupScene&){return true;}
+ bool RestoreOriginal(const OriginalSetupScene&){
+  if(onRestore)++generations.at(onRestore);
+  return true;
+ }
+ bool OriginalP1Restored(const OriginalSetupScene&){
+  if(onVerify)++generations.at(onVerify);
+  return true;
+ }
+};
+int main(){
+ for(unsigned phase=0;phase<5;++phase)for(unsigned index=0;index<10;++index){
+  std::memset(memory,0,sizeof(memory));
+  sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
+  generations.clear();for(auto item:sizes)generations[item.first]=1;
+  nextAddress=0x300000;calls=retire=0;
+  X86Context ctx;
+  OriginalPlayerStorageKernelIO storage(ctx,scene,generation);
+  OriginalPlayerStorageScene b{7,0x100000,0x120000,0x140000,0x150000};
+  OriginalPlayerStorageView v{storage.Alloc(0x16C0),storage.Alloc(0x900),
+   storage.Alloc(0x40),storage.Alloc(0x40),storage.Alloc(0x630)};
+  kernel::G<uint32_t>(0x2D45D4)=b.core;kernel::G<uint32_t>(0x2D12B8)=b.owner;
+  kernel::G<uint32_t>(0x2D45F4)=b.physics;kernel::G<uint32_t>(0x2D1980)=b.npcs;
+  kernel::G<uint32_t>(v.actor+0x8E4)=1;kernel::G<uint32_t>(v.actor+0x320)=v.parts+0x430;
+  OriginalSetupScene s{7,17,b.core,b.core+0x30,b.owner,v.actor,v.owner,2};
+  Presentation presentation;
+  OriginalSetupKernelIO<Presentation> io(ctx,storage,b,v,generation,presentation);
+  const uint32_t blocks[]={0,v.actor,v.input,v.weapons,v.parts,v.owner,b.core,b.owner,b.physics,b.npcs};
+  const auto fault=blocks[index];
+  if(phase==0)presentation.revoke=fault;
+  const bool entered=io.EnterOwnedOriginalContext(s);
+  assert(entered==(!fault||phase!=0));
+  if(entered){
+   if(phase==1&&fault)++generations.at(fault);
+   if(phase==2)retire=fault;
+   uint32_t result=42;
+   assert(io.GuestSetup1E0E40(b.core,0,result)==(!fault||phase>=3));
+  }
+  assert(calls==unsigned(!fault||phase>=2));
+  if(phase==3)presentation.onRestore=fault;
+  if(phase==4)presentation.onVerify=fault;
+  const bool restored=io.RestoreOriginalP1(s);
+  if(!fault){
+   assert(restored&&io.FullP1Restored(s));
+   assert(kernel::R32(0x2D12B8)==b.owner&&kernel::R32(s.p1Actor+0x320)==0);
+  }else assert(restored==(phase==4)&&!io.FullP1Restored(s));
+  assert(!io.RestoreOriginalP1(s));
+ }
+}

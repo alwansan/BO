@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-23","base":"c37e2cc3e0cd7b90037c02f0edb8196dd4eb88fb",
+  "basePassed":[51248470217,51248470210,51248470149,51248470144],
+  "preview357":{"run":51251223175,"source":"c37e2cc3e0cd7b90037c02f0edb8196dd4eb88fb","certificateValidityAndKeyContinuity":true,"observerPassed":158310851754,"candidatePending":158311222642,"verifyAgainst":"2026-12-23-controller-readback.json#mergeOrder"},
+  "regression":"Base accepted context entry after resource generation changed during presentation entry.",
+  "local":{"staging":19,"asanUbsan":{"valid":5,"revoked":45,"resources":9,"phases":["entry","before setup","inside setup","restore","verify"]},"crlfStable":true},
+  "mergeOrder":["2026-12-23-controller-readback.json#mergeOrder","2026-12-23-camera-lifetime.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"3a317310ee0608328d6016ccc09d37c57d12c17c852c370220a617ff39642caa"},
+  "localManifest":"cdc2fa92403d831e3084377075fcb5eb06d45918aa58a01b078d32a0d358939c",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Post-357 source. Synthetic allocator, presentation and guest call. No game heap provenance, teardown or live activation.",
+  "sharedGameplayVerified":false
+}

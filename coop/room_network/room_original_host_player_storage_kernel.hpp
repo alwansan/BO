@@ -258,7 +258,47 @@ template<class Presentation>class OriginalSetupKernelIO final {
   uint64_t donorInputGeneration_=0;
   bool attempted_=false,entered_=false,presentationAttempted_=false,
       restored_=false,poisoned_=false;
- bool owner()const noexcept{return thread_==std::this_thread::get_id();}
+ struct Resource {uint32_t address,size;uint64_t generation=0;};
+ std::array<Resource,9> resources_{{
+  {binding_.core,0x5CC0u},{binding_.owner,0x16C0u},
+  {binding_.physics,0x2974u},{binding_.npcs,0x8540u},
+  {view_.owner,0x16C0u},{view_.actor,0x900u},{view_.input,0x40u},
+  {view_.weapons,0x40u},{view_.parts,0x630u}}};
+ bool pinned_=false;
+  bool owner()const noexcept{return thread_==std::this_thread::get_id();}
+ // ActorExchangeKernelIO requires the P1 camera root for writable mapping.
+ // During the swap use a separate read-only check, never relax that condition.
+ bool resourcesLive()const noexcept{
+  if(!owner()||!pinned_||storage_.Scene()!=binding_.scene)return false;
+  for(unsigned i=0;i<resources_.size();++i){
+   const auto& r=resources_[i];
+   if(!storage_.Span(r.address,r.size)||(i>=4&&!storage_.Owns(r.address,r.size))||
+      lifetime_(r.address,r.size)!=r.generation)return false;
+  }
+  return storage_.Scene()==binding_.scene;
+ }
+ bool activePlayer()const noexcept{
+  return owner()&&attempted_&&!poisoned_&&actor_.Entered()&&!actor_.Quarantined()&&
+   camera_.Active(cameraIo_)&&resourcesLive()&&camera_.Active(cameraIo_);
+ }
+ void pinResources()noexcept{
+  if(!lifetime_||!binding_.IndependentRoots()||view_.partsBytes!=0x630u||!actorIo_.Live())return;
+  for(unsigned i=0;i<resources_.size();++i){
+   auto& r=resources_[i];
+   if(i>=4){
+    if((r.address&15u)||!storage_.Owns(r.address,r.size))return;
+    for(unsigned j=0;j<i;++j){
+     const auto& other=resources_[j];
+     if(r.address<uint64_t(other.address)+other.size&&
+        other.address<uint64_t(r.address)+r.size)return;
+    }
+   }
+   r.generation=lifetime_(r.address,r.size);
+   if(!r.generation)return;
+  }
+  pinned_=true;
+  pinned_=resourcesLive()&&actorIo_.Live();
+ }
  bool match(const OriginalSetupScene& s)const noexcept{
   return owner()&&s.nativeScene==binding_.scene&&s.world==binding_.core&&
    s.p1Actor==binding_.core+0x30u&&s.p1Owner==binding_.owner&&
@@ -328,7 +368,7 @@ public:
   :storage_(storage),binding_(binding),view_(materialized),
    actorIo_(storage,binding,materialized.actor,lifetime),
    cameraIo_(storage,binding,materialized.owner,lifetime),
-   presentation_(presentation),lifetime_(lifetime),ctx_(ctx){}
+   presentation_(presentation),lifetime_(lifetime),ctx_(ctx){pinResources();}
  uint64_t OriginalScene()const noexcept{return owner()?storage_.Scene():0;}
  bool Read32(uint32_t p,uint32_t& v)const noexcept{return owner()&&storage_.Read32(p,v);}
  uint32_t CorePhase(uint32_t core)const noexcept{
@@ -342,10 +382,10 @@ public:
  }
 private:
  bool EnterContext(const OriginalSetupScene& s,bool human){
-  if(!match(s)||attempted_||poisoned_)return false;
+  if(!match(s)||attempted_||poisoned_||!resourcesLive()||!actorIo_.Live())return false;
   attempted_=true;restored_=false;
   uint32_t ctl=0,source=0,firstPad=0,extraPad=0;
-  if(!presentation_.CanEnterOriginal(s))return false;
+  if(!presentation_.CanEnterOriginal(s)||!resourcesLive()||!actorIo_.Live())return false;
   if(human){
    if(!Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,0xB0u)||
       !Read32(ctl+0xA8u,source)||!padBinding_.Bind(*this,view_.input,s.peer)||
@@ -355,21 +395,22 @@ private:
     donorInputGeneration_=source?InputGeneration(source):0;
     if(source&&(!donorInputGeneration_||source==view_.input))return false;
   }
-  if(!actor_.Prepare(actorIo_,binding_,view_.actor))return false;
+  if(!resourcesLive()||!actor_.Prepare(actorIo_,binding_,view_.actor)||!resourcesLive())return false;
   if(source){
    if(!actor_.EnterActorOnly(actorIo_,source,view_.input,firstPad,extraPad))return false;
   }else if(!actor_.EnterActorOnly(actorIo_))return false;
-  if(!camera_.Enter(cameraIo_,binding_.scene,binding_.owner,view_.owner))return false;
+  if(!resourcesLive()||!camera_.Enter(cameraIo_,binding_.scene,binding_.owner,view_.owner)||
+     !activePlayer())return false;
   presentationAttempted_=true;
-   if(!presentation_.EnterOriginal(s)||!presentation_.OriginalContextActive(s)||
-      !camera_.Active(cameraIo_))return false;
+   if(!presentation_.EnterOriginal(s)||!activePlayer()||
+      !presentation_.OriginalContextActive(s)||!activePlayer())return false;
   entered_=true;return true;
  }
 public:
  bool EnterOwnedOriginalContext(const OriginalSetupScene& s){return EnterContext(s,false);}
  bool EnterOwnedOriginalHumanContext(const OriginalSetupScene& s){return EnterContext(s,true);}
   bool GuestSetup1E0E40(uint32_t world,uint32_t eax,uint32_t& result){
-   if(!owner()||poisoned_||!entered_||!actor_.Entered()||!camera_.Active(cameraIo_)||
+   if(!owner()||!entered_||!activePlayer()||
       world!=binding_.core||eax||!dispatch::Find(0x1E0E40u))return false;
    X86Context call=ctx_;
    call.eax=0;call.edx=world;call.ecx=call.ebx=call.esi=call.edi=0;
@@ -389,15 +430,15 @@ public:
       !storage_.Owns(view_.parts,0x630u)||!lifetime_||!lifetime_(binding_.npcs,0x8540u)||
       !storage_.CopyGuest(primaryModel,before.data(),before.size()))return false;
    OriginalSetupModelRoute route(finalPhase?actor:0u,primaryModel,ownedModel);
-   if(!route.Armed())return false;
+   if(!route.Armed()||!activePlayer())return false;
    result=kernel::CallGuest(call,0x1E0E40u,{});
     const auto completion=result&255u;
     const bool completed=completion==1u;
-    return completion<=1u&&camera_.Active(cameraIo_)&&
+    return completion<=1u&&activePlayer()&&
      (!completed||(finalPhase&&Read32(actor+0x8E4u,phase)&&phase==0x37u))&&
      route.UseCount()==unsigned(completed)&&
     Read32(actor+0x320u,model)&&model==ownedModel&&
-    storage_.CopyGuest(primaryModel,after.data(),after.size())&&before==after;
+    storage_.CopyGuest(primaryModel,after.data(),after.size())&&before==after&&activePlayer();
  }
  // Original human-only update ABI from pinned PC black_p2_update.
  // No world/AI step. A real provider must prove input and interaction
@@ -409,8 +450,8 @@ public:
   bool CallOriginalHumanUpdate(const OriginalSetupScene& s,uint32_t frame){
    uint32_t ctl=0,source=0,dt=0,cv=0,av=0,cf=0,af=0,post=0;
    if(!match(s)||!frame||poisoned_||OriginalHumanUpdateDispatch::activeActor_||
-      !entered_||!actor_.Entered()||
-     !presentation_.OriginalContextActive(s)||!camera_.Active(cameraIo_)||
+      !entered_||!activePlayer()||
+     !presentation_.OriginalContextActive(s)||!activePlayer()||
      !Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,0xB0u)||
      !Read32(binding_.core+0x1Cu,dt)||!Read32(ctl,cv)||
      !Read32(s.p1Actor,av)||av!=0x28CFE0u||
@@ -423,12 +464,12 @@ public:
       !EnterControllerSource(s,ctl)||
      !Read32(ctl+0xA8u,source)||
      !presentation_.OriginalHumanInputActive(s,frame,ctl,source)||
-     !camera_.Active(cameraIo_))return false;
+     !activePlayer())return false;
     // Controller callbacks can retire a binding before the next virtual call.
     // Embedded sources are restored with the actor, outside controllerSource_.
     const auto current=[&]{
      uint32_t actual=0,table=0,method=0,tail=0;
-     if(!presentation_.OriginalContextActive(s)||!camera_.Active(cameraIo_)||
+     if(!activePlayer()||!presentation_.OriginalContextActive(s)||!activePlayer()||
         !padBinding_.Active(*this,view_.input,s.peer)||
         ControllerGeneration(ctl)!=controllerGeneration||
         !Read32(s.p1Actor,table)||table!=av||!Read32(av,method)||method!=af||
@@ -439,7 +480,7 @@ public:
      }else if(source!=view_.input||!Read32(ctl+0xA8u,actual)||actual!=source||
               !donorInputGeneration_||InputGeneration(donorInput_)!=donorInputGeneration_||
               !actor_.ExchangedWord(ctl+0xA8u))return false;
-     return ControllerGeneration(ctl)==controllerGeneration;
+     return ControllerGeneration(ctl)==controllerGeneration&&activePlayer();
     };
     if(!current())return false;
     // Exact thiscall ABI: controller receives ESI=actor; actor methods
@@ -460,7 +501,9 @@ public:
  }
  bool RestoreOriginalP1(const OriginalSetupScene& s){
   if(!match(s)||!attempted_||poisoned_)return false;
-  bool ok=true;
+  // Loss of any allocation forbids success. Still run each independently
+  // guarded recovery once so an intact P1 camera can be restored.
+  bool ok=resourcesLive();
   // Try each applicable restoration exactly once, even after a failed or
   // throwing presentation restore. Never attempt the setup call again.
   if(controllerSource_.Entered()){
@@ -474,13 +517,13 @@ public:
   if(actor_.Entered()&&!actor_.RestoreActorOnly(actorIo_))ok=false;
   attempted_=entered_=presentationAttempted_=false;
    restored_=ok&&!actor_.Quarantined()&&!camera_.Quarantined()&&
-    actorIo_.Live()&&!actor_.Entered()&&!camera_.Entered();
+    resourcesLive()&&actorIo_.Live()&&!actor_.Entered()&&!camera_.Entered();
   poisoned_=!restored_;return restored_;
  }
  bool FullP1Restored(const OriginalSetupScene& s){
   return match(s)&&restored_&&!poisoned_&&!controllerSource_.Entered()&&
-    !controllerSource_.Quarantined()&&actorIo_.Live()&&
-    presentation_.OriginalP1Restored(s)&&actorIo_.Live();
+    !controllerSource_.Quarantined()&&resourcesLive()&&actorIo_.Live()&&
+    presentation_.OriginalP1Restored(s)&&resourcesLive()&&actorIo_.Live();
  }
 };
 }
