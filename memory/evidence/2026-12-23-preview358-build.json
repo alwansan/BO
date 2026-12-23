@@ -1,0 +1,17 @@
+{
+  "date":"2026-12-23","version":358,"build":51258910092,"attempt":1,"conclusion":"success",
+  "source":"26d099f8e25a9ef621690cc539db7684deec06ce","observer":158336031332,"candidate":158336428496,
+  "tests":[19,10,15,35],"metadata":17632995911,"metadataDigestVerified":true,
+  "metadataDigest":"sha256:7e8b6d21ab082a575a7c62db69f2c624133ba050e5404ed23a6e775f1b2670df",
+  "encryptedArtifact":17631518670,"encryptedDigestReported":"sha256:289be26efc8b009c3745f3d8a07e559bc2bf889d9d6c79861646d8a79fe8efb3",
+  "apkSha256":"5ff45ac3819205b706d0714abbbeebaef5a78291e2b5557aa9770dcc9975b885","apkBytes":22373047,
+  "package":"org.bocoop.black.roomnet","wire":14,"profile":14,"debugSignatureVerified":true,
+  "packageAndActivityVerified":true,"jniExportVerified":true,"originalAssetsAbsent":true,"isoModified":false,
+  "candidateAndPreviousPinsVerified":true,"matchesExistingCompileImage":false,"runtimeCompatible":null,
+  "chain":"2026-12-23-materialized-scene.json#mergeOrder","packagingMatches":37,"sdkMatches":2,"allLogMatches":138,
+  "restagedFromBuildCommit":true,"localManifest":"9f2caeadf067d249ad47e7540991b0ecc1bd18ba89f0d60fa262bde2ba512037",
+  "offline304":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "pair":{"run":51261520308,"job":158344525591,"workflowNumber":163,"attempt":1,"lab":"92c15aa78a5aa69f8189f1bf6801f15bdde46f88","statusAtCheck":"in_progress"},
+  "labChecksPassed":[51259544608,51259544776,51259544630,51259544615],"sdkAllocatorJob":158338083668,
+  "sharedGameplayVerified":false
+}

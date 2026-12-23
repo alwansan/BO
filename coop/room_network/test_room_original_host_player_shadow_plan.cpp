@@ -198,7 +198,14 @@ int main(){
   std::thread foreign([&]{result=stage.Prepare(io,b);});foreign.join();
   assert(result==OriginalHostPlayerStageStatus::WrongThread&&io.cameraCalls==0);
  }
- {ShadowIO io;io.set(b.core+0x30+0x320,0x210000);
+ {struct RevokeDuringInspection:ShadowIO {
+   bool revokeInput=false;
+   bool CopyGuest(uint32_t p,void* dst,uint32_t n){
+    if(revokeInput)owned.erase(0x504000);
+    return ShadowIO::CopyGuest(p,dst,n);
+   }
+  } io;
+  io.set(b.core+0x30+0x320,0x210000);
   io.set(0x210000,0xDEADBEEFu);io.set(b.core+0x354u,0x220000);
   io.set(0x220000+0xA8u,0x230000);io.set(0x230000+0x0Cu,0x0BADF00Du);
   io.set(b.core+0x30+0x274u,0x230000);io.set(b.core+0x5AE0u,0x1Cu);
@@ -208,21 +215,22 @@ int main(){
   assert(!stage.PrepareReadOnlyOriginalLinks(io,beforeLink));
   const auto prior=io.memory;
   assert(stage.Ready()&&stage.ModelIsolated()&&stage.InputIsolated());
+  auto replacement=io;
+  assert(stage.MaterializeOwned(replacement)==OriginalHostPlayerStageStatus::StorageRejected);
+  assert(!replacement.ownedAttempts&&stage.Ready());
   assert(stage.MaterializeOwned(io)==OriginalHostPlayerStageStatus::Materialized);
   assert(stage.Materialized()&&!stage.Ready()&&io.ownedWrites==5);
   assert(stage.MaterializedView(io).actor==t.actor);
   {
-   struct RevokeDuringInspection:ShadowIO {
-    bool CopyGuest(uint32_t p,void* dst,uint32_t n){
-     owned.erase(0x504000);
-     return ShadowIO::CopyGuest(p,dst,n);
-    }
-   } changed;
-   static_cast<ShadowIO&>(changed)=io;
+   replacement=io;
    OriginalPlayerLinkExchangePlan pending;
-   assert(stage.MaterializedView(changed).actor==t.actor);
-   assert(!stage.PrepareReadOnlyOriginalLinks(changed,pending));
-   assert(!pending.Ready()&&!stage.MaterializedView(changed).actor);
+   assert(!stage.MaterializedView(replacement).actor);
+   assert(!stage.PrepareReadOnlyOriginalLinks(replacement,pending));
+   io.revokeInput=true;
+   assert(!stage.PrepareReadOnlyOriginalLinks(io,pending));
+   assert(!pending.Ready()&&!stage.MaterializedView(io).actor);
+   io.revokeInput=false;
+   io.owned[t.input]=0x40;
   }
   for(uint32_t root:{0x2D45D4u,0x2D12B8u,0x2D45F4u,0x2D1980u}){
    uint32_t value=0;

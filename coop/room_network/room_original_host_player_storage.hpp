@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <thread>
 namespace blackcoop {
 struct OriginalPlayerStorageScene {
@@ -34,6 +35,9 @@ class OriginalHostPlayerStorage {
  std::array<Block,5> blocks_{};
  const std::thread::id thread_=std::this_thread::get_id();
  OriginalPlayerStorageScene scene_{};
+ // The allocator ledger must outlive its blocks. Equal guest addresses
+ // in another ledger do not transfer ownership or generation evidence.
+ const void* ledger_=nullptr;
  bool constructorReady_=false;
  // Guest calls and allocator callbacks can re-enter on the owning thread.
  bool busy_=false;
@@ -82,6 +86,7 @@ class OriginalHostPlayerStorage {
    try{if(io.Owns(blocks_[i].address,blocks_[i].size)&&io.Free(blocks_[i].address))blocks_[i]={};else ok=false;}
    catch(...){ok=false;}
   }
+  if(ok)ledger_=nullptr;
   state_=ok?State::Empty:State::ConstructorOnly;return ok;
  }
 public:
@@ -91,8 +96,11 @@ public:
  // No destructor engine call: cleanup must occur on its owning game thread.
  OriginalPlayerStorageView View()const{return owner()&&!busy_?OriginalPlayerStorageView{
   blocks_[0].address,blocks_[1].address,blocks_[2].address,blocks_[3].address,blocks_[4].address,0x630}:OriginalPlayerStorageView{};}
+ template<class IO>bool BoundTo(IO& io)const noexcept{
+  return owner()&&!busy_&&ledger_==std::addressof(io);
+ }
  template<class IO>bool EngineSceneCurrent(IO& io)const{
-  return owner()&&!busy_&&state_==State::EngineTouched&&scene(io,scene_);
+  return BoundTo(io)&&state_==State::EngineTouched&&scene(io,scene_);
  }
  template<class IO>OriginalStorageStatus Allocate(IO& io,const OriginalPlayerStorageScene& binding){
   if(!owner())return OriginalStorageStatus::WrongThread;
@@ -100,6 +108,7 @@ public:
   Operation operation(busy_);
   if(!scene(io,binding))return OriginalStorageStatus::SceneMismatch;
   scene_=binding;constexpr uint32_t sizes[]={0x16C0,0x900,0x40,0x40,0x630};
+  ledger_=std::addressof(io);
   state_=State::ConstructorOnly;
   bool cameraAttempted=false;
   try{
@@ -137,7 +146,7 @@ public:
  // MUST be called BEFORE the first original setup call or any borrowed-field
  // copying. Even failed/partial setup can acquire resources: no shallow free.
  template<class IO>bool BeginOriginalSetup(IO& io){
-  if(!owner()||busy_||!constructorReady_||state_!=State::ConstructorOnly)return false;
+  if(!BoundTo(io)||!constructorReady_||state_!=State::ConstructorOnly)return false;
   Operation operation(busy_);
   // Zero words are safe for constructor-only release but do not prove setup readiness.
   uint32_t first=0,last=0;
@@ -152,6 +161,7 @@ public:
   if(busy_)return OriginalStorageStatus::AlreadyOwned;
   Operation operation(busy_);
   if(state_==State::EngineTouched)return OriginalStorageStatus::EngineCleanupRequired;
+  if(ledger_&&ledger_!=std::addressof(io))return OriginalStorageStatus::CleanupFailed;
   if(!pristine(io)){state_=State::EngineTouched;return OriginalStorageStatus::EngineCleanupRequired;}
   return rollback(io)?OriginalStorageStatus::Released:OriginalStorageStatus::CleanupFailed;
  }

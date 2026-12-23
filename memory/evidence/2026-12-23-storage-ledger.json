@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-23","base":"92c15aa78a5aa69f8189f1bf6801f15bdde46f88",
+  "regression":"A second fixture with an identical allocation map passed BeginOriginalSetup and MaterializeOwned on the base.",
+  "local":{"staging":19,"asanUbsan":["player_storage","player_shadow_plan","setup_camera"],"replacementRejected":["setup","release","materialize","view","links"],"rebindAfterRelease":true},
+  "mergeOrder":["2026-12-23-materialized-scene.json#mergeOrder","2026-12-23-storage-ledger.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage.hpp":"d379517be6ea8498fac568f25cd9778692b8ee1f4728a89908f75befd4ecb0ec","src/coop/room_original_host_player_shadow_plan.hpp":"47a678ac7d63760897f720344f436710dff18b6b70e61abaaba3b7e93c5ddf50"},
+  "localManifest":"b6eaf3fe836df45877f31797b0e263583398407478c52bf2c3dd1213f497a939","paths":138,
+  "expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Caller must retain the same IO object for the entire allocation lifetime. Object address cannot establish lifetime after destruction and reconstruction. No production activation or embedded controller generation proof.",
+  "sharedGameplayVerified":false
+}

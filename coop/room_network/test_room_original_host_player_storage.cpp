@@ -31,6 +31,15 @@ struct StorageIO {
 };
 int main(){using namespace blackcoop;
  OriginalPlayerStorageScene binding{3,0x10000,0x20000,0x30000,0x50000};
+ {StorageIO io;OriginalHostPlayerStorage storage;
+  assert(storage.Allocate(io,binding)==OriginalStorageStatus::ConstructorReady);
+  StorageIO replacement=io;
+  assert(!storage.BeginOriginalSetup(replacement));
+  assert(storage.ReleaseConstructorOnly(replacement)==OriginalStorageStatus::CleanupFailed);
+  assert(replacement.freed.empty()&&io.freed.empty());
+  assert(storage.ReleaseConstructorOnly(io)==OriginalStorageStatus::Released);
+  assert(storage.Allocate(replacement,binding)==OriginalStorageStatus::ConstructorReady);
+  assert(storage.ReleaseConstructorOnly(replacement)==OriginalStorageStatus::Released);}
  {StorageIO io;OriginalHostPlayerStorage storage;io.nested=&storage;
   assert(storage.Allocate(io,binding)==OriginalStorageStatus::ConstructorReady);
   assert(storage.ReleaseConstructorOnly(io)==OriginalStorageStatus::Released);}
