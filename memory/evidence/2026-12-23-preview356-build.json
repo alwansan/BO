@@ -10,5 +10,6 @@
   "localManifestMatched":"2026-12-23-preview356-dispatch.json#localManifest",
   "offline304":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
   "pair":{"run":51219957815,"job":158207267940,"workflowNumber":161,"lab":"90d6e1b2d93e2f0258ab09a95dda33bc77000411","statusAtCheck":"in_progress"},
+  "identityTool":"24c6f5c32849bcd955efb4ec01f9bbe6b6142ce0","ciPassed":[51220350871,51220350890],
   "sharedGameplayVerified":false
 }
