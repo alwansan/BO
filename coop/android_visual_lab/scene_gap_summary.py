@@ -585,6 +585,13 @@ def summarize_film_interval(before, after, *, include_last=False):
                     current = int(pulse[11])
                     if bindings is not None and bindings != current:
                         return {"status": "invalid_film_trace"}
+                    # HAS is constant for the process. An incomplete binding
+                    # also invalidates earlier legacy samples in this interval.
+                    if bindings is None and current != 3:
+                        bink_counts.clear()
+                        bink_tail.clear()
+                        scope_counts.clear()
+                        scope_tail.clear()
                     bindings = current
                 if pulse[5] not in (None, b"0") and pulse[1] in (b"1", b"2", b"5"):
                     return {"status": "invalid_film_trace"}
@@ -607,7 +614,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                     playing = pulse[6] is not None and unpaused
                     # Missing SDK symbols use placeholder addresses. Zero masks
                     # cannot measure decoder silence without both bindings.
-                    covered = playing and pulse[11] in (None, b"3")
+                    covered = playing and bindings in (None, 3)
                     adjacent_bink = covered and previous_bink_playing
                     if adjacent_bink:
                         bink_tail.append(int(pulse[6]))

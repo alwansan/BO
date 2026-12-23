@@ -3,6 +3,8 @@
   "reproduced":"Failed allocation redirected to an occupied slot with matching backlink; old adapter called release and cleared the occupied flag.",
   "checks":["reject unexpected result slot without rollback","reject local slot marked free","quarantine ledger when a retained slot appears free","recheck actor ownership after local proxy read"],
   "asanUbsan":true,"stagingTests":19,
+  "verifiedUTC":"2026-12-23","testedSource":"f6e3d8bb042a18f34cb963068a5bfa0dc6cca067",
+  "ciPassed":[51201634210,51201634442,51201634481,51201634521],
   "mergeOrder":["2026-12-22-grace-film-bindings.json#mergeOrder","2026-12-22-proxy-rollback.json#replaceOrAdd"],
   "replaceOrAdd":{"src/coop/room_original_host_proxy_engine.hpp":"b64ffc3b677016b00185d17380f77df6473f48401094409d3ade3d2661a44c6e"},
   "limits":"After 355. Synthetic serial IO only. No Android activation or proof of solver body lifetime, exclusive pool access or teardown.",

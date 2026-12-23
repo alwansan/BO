@@ -385,6 +385,15 @@ class SceneGapTests(unittest.TestCase):
                 self.assertEqual(result["playing_mixer_intervals"]["put-ok"], 1)
             for gap in (start, old, pulse.replace(b"F0", b"F1")):
                 self.assertNotIn("playing_source_intervals", trace(pulse, gap, pulse))
+            for items in ((old, old, pulse), (pulse, old, old), (pulse, start, old, old),
+                          (old, old, pulse, old, old)):
+                mixed = trace(*items)
+                self.assertEqual(bool(mixed["playing_bink_intervals"]), h == 3)
+                self.assertEqual(bool(mixed["playing_bink_mask_tail"]), h == 3)
+                self.assertEqual("playing_bink_scope_intervals" in mixed, h == 3)
+                self.assertEqual("playing_bink_scope_tail" in mixed, h == 3)
+                self.assertTrue(mixed["playing_callback_intervals"]["unchanged"])
+                self.assertTrue(mixed["playing_mixer_intervals"]["put-ok"])
         for bad in (b"_H0", b"_H4_J0", b"_H0_J4", b"_J1", b"_H0_J0"):
             self.assertEqual(trace(pulse, old+bad), {"status":"invalid_film_trace"})
 
