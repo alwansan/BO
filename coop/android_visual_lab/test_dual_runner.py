@@ -1324,6 +1324,19 @@ class RoomPanelTests(unittest.TestCase):
         pixels = zlib.compress(bytes(540*(1+960*3)))
         end = chunk(b"IEND", b"")
         frame = header + chunk(b"IDAT", pixels[:10]) + chunk(b"IDAT", pixels[10:]) + end
+        from dual_runner import ScreencapFailure
+        for data, label in ((frame, "complete-png"), (frame[:-1], "invalid-png"),
+                            (b"", "empty"), (b"private", "other")):
+            result = Mock(returncode=137, stdout=data, stderr=b"private")
+            with tempfile.TemporaryDirectory() as folder, patch("dual_runner.subprocess.run",
+                    return_value=result) as run:
+                device = Device("emulator-5554", "app", Path(folder))
+                with self.assertRaises(ScreencapFailure) as failure:
+                    device.capture("scene-grace", pixels_only=True)
+                self.assertEqual(failure.exception.diagnostic, {
+                    "stdout": label, "stderr_present": True, "adb_exit": 137})
+                run.assert_called_once()
+                self.assertFalse(list(Path(folder).glob("*.png")))
         xml = '<hierarchy><node package="app" text="حالة الاتصال"/><node package="app" text="بدء الاستضافة"/></hierarchy>'.encode()
         for failure in (RuntimeError("private"), b"invalid", header, header+end, frame[:-1],
                         frame+b"extra", frame[:42]+bytes([frame[42]^1])+frame[43:]):
@@ -1660,6 +1673,8 @@ class SceneGraceTests(unittest.TestCase):
                 observe_late_scene(devices, (100, 101), pending, report)
             grace = report["scene_grace"]
             self.assertEqual(grace["samples"], 12)
+            for role in ("host", "guest"):
+                self.assertEqual(grace[role]["pause_glyph"], 12)
             self.assertEqual(grace["capture_failure"], dict(role=("host", "guest")[failed],
                                                               sample=13, type="ValueError"))
             self.assertEqual(film.call_args_list, [call(100, 22, include_last=True),

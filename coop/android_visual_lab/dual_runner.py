@@ -302,6 +302,23 @@ def check_screencap(data):
     raise ValueError("Incomplete or corrupt screencap")
 
 
+class ScreencapFailure(RuntimeError):
+    """Classify a rejected shell read without retaining pixels in the exception."""
+    def __init__(self, result):
+        super().__init__("ADB command failed; private evidence retained")
+        data = result.stdout
+        framing = "empty" if not data else "other"
+        if data.startswith(b"\x89PNG\r\n\x1a\n"):
+            try:
+                check_screencap(data)
+                framing = "complete-png"
+            except ValueError:
+                framing = "invalid-png"
+        self.diagnostic = {
+            "stdout": framing, "stderr_present": bool(result.stderr),
+            "adb_exit": result.returncode if -127 <= result.returncode <= 255 else None}
+
+
 class Device:
     def __init__(self, serial, package, private):
         self.serial, self.package, self.private = serial, package, private
@@ -313,6 +330,8 @@ class Device:
                                 capture_output=True, timeout=60)
         if check and result.returncode:
             (self.private / "adb-error.txt").write_bytes(result.stdout + result.stderr)
+            if args == ("shell", "-T", "screencap", "-p"):
+                raise ScreencapFailure(result)
             raise RuntimeError("ADB command failed; private evidence retained")
         return result.stdout
 
@@ -524,12 +543,15 @@ def observe_late_scene(devices, before, progress, summary):
         if time.monotonic() + 15 > deadline:
             break
         time.sleep(15)
+        pair = {}
         for role, device in zip(("host", "guest"), devices):
             try:
                 image, _ = device.capture("scene-grace", pixels_only=True)
             except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
                 report["capture_failure"] = {"role": role, "sample": report["samples"] + 1,
                                              "type": type(exc).__name__}
+                if isinstance(exc, ScreencapFailure):
+                    report["capture_failure"].update(exc.diagnostic)
                 # 354: the final host snapshot was unavailable. Preserve only
                 # prior diagnostic counts, never substitute them for current gates.
                 if last_pair is not None:
@@ -543,7 +565,10 @@ def observe_late_scene(devices, before, progress, summary):
                             "playing_vblank_intervals") if key in film}
                 raise
             data = image.read_bytes()
-            view = report.setdefault(role, {"changed_frames": 0, "pause_glyph": 0, "decode_errors": 0})
+            # Commit both counters together. A failed guest read must not
+            # count the host's unpaired frame against the previous pair.
+            view = pair[role] = report.get(role, {"changed_frames": 0, "pause_glyph": 0,
+                                                   "decode_errors": 0}).copy()
             if role in previous and data != previous[role]:
                 view["changed_frames"] += 1
             previous[role] = data
@@ -551,6 +576,7 @@ def observe_late_scene(devices, before, progress, summary):
                 view["pause_glyph"] += int(cinematic_overlay(image))
             except (OSError, subprocess.SubprocessError):
                 view["decode_errors"] += 1
+        report.update(pair)
         report["samples"] += 1
         host, guest = map(capture_scene_snapshot, devices)
         last_pair = host, guest
