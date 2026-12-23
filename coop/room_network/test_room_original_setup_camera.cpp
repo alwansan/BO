@@ -73,7 +73,7 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,18};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,21};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
@@ -94,7 +94,7 @@ int main(){
   const auto fault=index<10?blocks[index]:0;
   if(phase==14){
    constexpr uint32_t ai=0x180000,rows=0x210000,flags=0x220000,resource=0x230000;
-   const uint32_t bases[]={ai,rows,flags,resource},lengths[]={0x22D10,8,2,0x70};
+   const uint32_t bases[]={ai,rows,flags,resource},lengths[]={0x22D10,16,16,0x70};
    for(unsigned i=0;i<4;++i){sizes[bases[i]]=lengths[i];generations[bases[i]]=1;}
    const auto set=[](uint32_t p,uint32_t x){kernel::G<uint32_t>(p)=x;};
    set(v.actor+0x8E4,0x1C);set(0x2D1988,ai);
@@ -105,11 +105,14 @@ int main(){
    if(index==9)set(rows,resource); // occupied row already uses the free row's object
    if(index==10)memory[flags]=0; // first free row is null; never skip it
    const uint32_t changed[]={0x2D1988,ai+0x22CD0,ai+0x22CD4,ai+0x22CD8,rows+4,flags,resource};
-   if(index>=11)changeWord=changed[index-11];
+   if(index>=11&&index<18)changeWord=changed[index-11];
+   if(index==18)sizes[rows]=8;
+   if(index==19)sizes[flags]=2;
+   if(index==20)set(ai+0x22CD4,rows);
    assert(io.EnterOwnedOriginalContext(s));
    uint32_t result=42;
    assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0));
-   assert(calls==unsigned(index<5||index>=11));
+   assert(calls==unsigned(index<5||(index>=11&&index<18)));
    assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
    continue;
   }

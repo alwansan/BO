@@ -17,12 +17,17 @@ REPLAY_PARTS = ("before-prior-replay", "prior-replay", "prior-inner-present",
                 "after-prior-present", "replay-distributed")
 VULKAN_PARTS = ("before-acquire", "acquire-image", "prepare-frame", "vulkan-submit",
                 "submit-to-reset", "reset-frame", "after-reset", "vulkan-distributed",
-                "reset-wait-value", "reset-queries", "reset-cleanup", "reset-distributed")
+                "reset-wait-value", "reset-queries", "reset-cleanup", "reset-distributed",
+                "before-wait-api", "wait-fence", "wait-timeline", "after-wait-api",
+                "wait-api-distributed", "no-wait-api")
 
 
 def valid_vulkan_mask(mask):
     phases = mask & 255
-    return 0 <= mask <= 128 or (1 <= mask >> 8 <= 8 and phases < 128 and bool(phases & 32))
+    reset, api = (mask >> 8) & 15, mask >> 12
+    if api and not (reset & 1 and (api in (16, 32) or (0 < api < 16 and api & 6 != 6))):
+        return False
+    return 0 <= mask <= 128 or (1 <= reset <= 8 and phases < 128 and bool(phases & 32))
 
 
 def markers(window):

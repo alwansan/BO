@@ -1157,6 +1157,12 @@ int main() {
                    'FinishPreview(sample)','ResetMark(1, SDL_GetTicks())','for (Image& im : f.images)', 'vkResetDescriptorPool(']
             self.assertEqual(sorted(order,key=reset.index),order)
             self.assertEqual(reset.count('WaitValue('),1)
+            wait=(root/'native/vulkan.cpp').read_text().split('void VulkanBackend::WaitValue(',1)[1].split('\n}',1)[0]
+            order=['Completed()', 'WaitMark(1, false', 'vkWaitForFences(', 'WaitMark(1, true',
+                   'PollFences()', 'WaitMark(2, false', 'wait_semaphores_(', 'WaitMark(2, true']
+            self.assertEqual(sorted(order,key=wait.index),order)
+            for token in order:
+                self.assertEqual(wait.count(token),1)
             self.assertIn('void blackcoop::DrawOriginalModHumans(',sdkdraw)
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)
             self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock,',sdkdraw)

@@ -11,6 +11,21 @@ static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool 
     return c.ObserveCompletedFrame(p,p,fresh);
 }
 int main(){
+    for(unsigned kind:{1u,2u})for(unsigned mask=0;mask<8;++mask){
+        OriginalPresentReplay r{9,100,120,120};
+        for(unsigned i=0;i<5;++i)r.vk.Mark(i,120);
+        for(unsigned i=0;i<3;++i){
+            r.returned+=350u+((mask>>i)&1u);
+            if(i<2)r.vk.WaitMark(kind,i==1,r.returned);
+        }
+        r.vk.ResetMark(0,r.returned);r.vk.ResetMark(1,r.returned);r.vk.Mark(5,r.returned);
+        const unsigned api=mask?(mask&1u)|((mask&2u)?1u<<kind:0u)|((mask&4u)<<1):16u;
+        assert(r.VulkanOverlap(9,120,r.returned)==(288u|(api<<12)));
+        const unsigned clipped=api&~1u;
+        assert(r.VulkanOverlap(9,r.vk.waitBegin,r.returned)==(288u|((clipped?clipped:16u)<<12)));
+        auto bad=r;bad.vk.waitMarks=1;assert(bad.VulkanOverlap(9,120,r.returned)==288u);
+        bad=r;bad.vk.waitEnd=119;assert(bad.VulkanOverlap(9,120,r.returned)==288u);
+    }
     for(unsigned mask=0;mask<8;++mask){
         OriginalPresentReplay r{9,100,120,120};
         for(unsigned i=0;i<5;++i)r.vk.Mark(i,120);
@@ -19,7 +34,7 @@ int main(){
             if(i<2)r.vk.ResetMark(i,r.returned);
         }
         r.vk.Mark(5,r.returned);
-        assert(r.VulkanOverlap(9,120,r.returned)==(32u|((mask?mask:8u)<<8)));
+        assert(r.VulkanOverlap(9,120,r.returned)==(32u|((mask?mask:8u)<<8)|((mask&1u)?32u<<12:0u)));
         assert(r.VulkanOverlap(9,r.vk.waitReturned,r.returned)==(32u|((mask&6u?mask&6u:8u)<<8)));
         auto bad=r;bad.vk.resetCount=1;assert(bad.VulkanOverlap(9,120,r.returned)==32u);
         bad=r;bad.vk.queriesDone=119;assert(bad.VulkanOverlap(9,120,r.returned)==32u);
@@ -53,6 +68,19 @@ int main(){
         assert(r.Overlap(7,b,c+350)==(mask&4u?4u:16u));
         r.present=c+1;assert(!r.Overlap(7,100,end));
         r.present=a-1;assert(!r.Overlap(7,100,end));
+    }
+    for(unsigned api=0;api<=64;++api)for(unsigned reset=0;reset<10;++reset){
+        const unsigned v=(api<<12)|(reset<<8)|32u;
+        const bool valid=(!api&&reset<=8)||
+            ((reset==1||reset==3||reset==5||reset==7)&&
+             ((api<16&&api!=6&&api!=7&&api!=14&&api!=15)||api==16||api==32));
+        OriginalFrameGapTrace t;
+        const auto scene=P(1).scene;
+        t.Eye(scene,100);t.Returned(110);t.Post(scene);t.Finished(120);
+        t.GridBegin(130);t.GridReturned(140);t.BodyDeferred();t.ModFinished(150);
+        t.PresentBegin(160);t.PresentQueue(170,180,190,541,true,4,v);
+        t.PresentReturned(551);t.Enter(561);
+        assert(t.Eye(scene,571).vulkanSegments==(valid?v:0u));
     }
     for(unsigned mask=0;mask<32;++mask)for(unsigned fault=0;fault<9;++fault){
         OriginalFrameGapTrace t;

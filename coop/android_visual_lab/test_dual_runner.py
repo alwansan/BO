@@ -891,6 +891,15 @@ class MotionTests(unittest.TestCase):
             [b"4_G8_W32_P2_Q8_R4_V%d" % (32 + 256*n) for n in range(1, 9)],
             [prefix + [p for i,p in enumerate(parts) if n & (1 << i)] for n in range(1, 9)])
 
+    def test_wait_api_windows(self):
+        prefix = ["between-updates", "after-mod", "body-deferred", "backend-present",
+                  "prior-frame-wait", "prior-inner-present", "reset-frame", "reset-wait-value"]
+        labels = ["before-wait-api", "wait-fence", "wait-timeline", "after-wait-api",
+                  "wait-api-distributed", "no-wait-api"]
+        self.check_native_eye_windows(
+            [b"4_G8_W32_P2_Q8_R4_V%d" % (288 + (4096 << i)) for i in range(6)],
+            [prefix + [label] for label in labels])
+
     def test_prior_replay_windows(self):
         prefix = ["between-updates", "after-mod", "body-deferred", "backend-present", "prior-frame-wait"]
         self.check_native_eye_windows(

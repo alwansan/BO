@@ -360,12 +360,15 @@ template<class Presentation>class OriginalSetupKernelIO final {
     actor_.ExchangedWord(ctl+0xA8u);
   }
    struct Registration {
+    // The independent SDK arrays use AllocSystem's 16-byte size rounding.
+    // Keep the logical count separate for indexing and topology checks.
+    static uint32_t ArrayBytes(uint32_t n)noexcept{return (n+15u)&~15u;}
     uint32_t ai=0,rows=0,flags=0,count=0,slot=0,resource=0;
     std::array<uint64_t,4> generations{};
     bool operator==(const Registration&)const noexcept=default;
     bool Live(const OriginalSetupKernelIO& io)const noexcept{
      return generations==std::array<uint64_t,4>{io.lifetime_(ai,0x22D10u),
-      io.lifetime_(rows,count*4u),io.lifetime_(flags,count),io.lifetime_(resource,0x70u)};
+       io.lifetime_(rows,ArrayBytes(count*4u)),io.lifetime_(flags,ArrayBytes(count)),io.lifetime_(resource,0x70u)};
     }
    };
    bool RegistrationLive(const Registration& r,bool requireFree)const noexcept{
@@ -394,11 +397,13 @@ template<class Presentation>class OriginalSetupKernelIO final {
     const auto aiGeneration=lifetime_(ai,0x22D10u);
     if(!aiGeneration||!Read32(ai+0xFA8u,targets)||targets==UINT32_MAX||
       !Read32(ai+0x22CD0u,resources)||!Read32(ai+0x22CD4u,occupancy)||
-      !Read32(ai+0x22CD8u,count)||!count||count>32u||
-      !storage_.Span(resources,count*4u)||!storage_.Span(occupancy,count))return false;
-    if(resources&3u)return false;
-    const auto rowGeneration=lifetime_(resources,count*4u);
-    const auto flagGeneration=lifetime_(occupancy,count);
+       !Read32(ai+0x22CD8u,count)||!count||count>32u)return false;
+     const auto rowBytes=Registration::ArrayBytes(count*4u),flagBytes=Registration::ArrayBytes(count);
+     if(((resources|occupancy)&15u)||!storage_.Span(resources,rowBytes)||
+        !storage_.Span(occupancy,flagBytes)||
+        (resources<uint64_t(occupancy)+flagBytes&&occupancy<uint64_t(resources)+rowBytes))return false;
+     const auto rowGeneration=lifetime_(resources,rowBytes);
+     const auto flagGeneration=lifetime_(occupancy,flagBytes);
     if(!rowGeneration||!flagGeneration)return false;
    for(uint32_t slot=0;slot<count;++slot){
      uint32_t resource=0;uint8_t taken=1;

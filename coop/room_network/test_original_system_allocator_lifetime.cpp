@@ -7,6 +7,16 @@
 namespace logx { void Write(Level,const char*,...) {} }
 int main(){
  assert(mem::Init());
+ // AllocSystem tracks the rounded allocation, not the logical row count.
+ for(uint32_t count=1;count<=32;++count)for(auto requested:{count,count*4u}){
+  const auto block=mem::AllocSystem(requested);
+  const auto bytes=(requested+15u)&~15u;
+  assert(block&&mem::AllocationSize(block)==bytes);
+  assert(mem::CoopSystemAllocationGeneration(block,bytes));
+  if(requested!=bytes)assert(!mem::CoopSystemAllocationGeneration(block,requested));
+  mem::FreeSystem(block);
+  assert(!mem::CoopSystemAllocationGeneration(block,bytes));
+ }
  const uint32_t bytes=0x900;
  auto a=mem::AllocSystem(bytes);
  assert(a);

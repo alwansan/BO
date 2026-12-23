@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-23","base":"0176537bd7701cbbdf0673e0e45dbe5dfc49e54c",
+  "basePassed":[51303701069,51303700945,51303701102,51303701068],
+  "local":{"visual":238,"apiParserCases":640,"nativeForwardingCases":650,"historicalOutputsUnchanged":18,"staging":19,"asanUbsanSetupCases":268,"asanUbsanFrame":true,"sdkArraySizesChecked":64},
+  "mergeOrder":["2026-12-23-registration-lifetime.json#mergeOrder","2026-12-23-wait-api.json#replaceOrAdd"],
+  "replaceOrAdd":{"native/vulkan.cpp":"c836c4b11f9618190201b11ca49a2f2db77c86f6792aca57c38f67038b476504","src/coop/room_original_frame_continuity_contract.hpp":"8b6ae16038978af6d4832f703cdc52c0d6ab48ecb3e26a54a14faffde191eb34","src/coop/room_original_host_player_storage_kernel.hpp":"1bf613659da22f53b931b483f11b2d216a3b9da2006b52aa45328d37cbeeab14"},
+  "localManifest":"20bf81204d99184d79bdd1f77ed43215bef1227c885fd0deed29bcfbe1ed7c1b","paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "mask":"Only with reset-wait-value: V >> 12 = 1 before API, 2 fence, 4 timeline, 8 after API, 16 distributed, 32 neither blocking API reached. Fence and timeline mutually exclusive. Incomplete marks keep lower bits only.",
+  "registration":"Pinned SDK runtime/kernel/memory.cpp:369-378 rounds allocations to 16 bytes. Two logical rows and flags need independent 16-byte generations. Logical 8 and 2 failed against rounded fixture; no fallback for unknown allocation provenance.",
+  "limits":"New marks are unmeasured on BLACK. Wall time includes scheduling. Allocation checks do not prove original registration construction, ownership or teardown. No change to Preview359 or live activation.",
+  "sharedGameplayVerified":false
+}

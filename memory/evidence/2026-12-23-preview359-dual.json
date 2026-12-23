@@ -1,0 +1,22 @@
+{
+  "date":"2026-12-23","version":359,"build":51300520379,"source":"6ddb3033bee11a49b082ce978279eab5b349af98",
+  "run":51302747782,"job":158481673818,"workflowNumber":164,"attempt":1,"conclusion":"success",
+  "lab":"c6e330db149b2dd887ca4a98f987931d5814cc23","artifact":17651432285,
+  "reportedDigest":"sha256:29cf144c02892611874a3ab57088a12af17567b07a192fa28f841f83eee88a9b",
+  "installedPairMatchesInput":true,"launcherSettleBoth":"observed_twice","chooserBoth":"picker after tap, no launcher Wait, fallback or deferral",
+  "bothImagesOpened":true,"renderPercent":67,"discovery":"single","retried":false,"host":"HOSTING 2/4","guest":"JOINED 2/4","hostStartOnly":true,
+  "postStartSamples":24,"cinematicSkips":0,"sceneGrace":null,"grace13":null,"collectionIncompleteMarkerPresent":false,
+  "bothFinalSnapshots":"observed, same process, journal and native","bothResources":"both-types-same-folder",
+  "filmBoth":{"status":"observed","samples":18,"continuous":17,"masks":"H0 D0 J0 K1 L7; draw requests do not establish image changes"},
+  "bothOrderedCommit":true,"bothPadsSample":12,"bothHeading150AndFacingHints":true,
+  "positioning":["forward","forward2","forward3","turn1","turn2","turn3","turn4"],
+  "movementOrder":["host","guest"],"reciprocalBaselines":[0,0],"baselineAttempts":[3,3],"movementClipsInside":12,
+  "endpointsByViewerHostGuest":{"hostMove":[["alignment-boots","absent"],["alignment-legs-boots","alignment-boots"]],"guestMove":[["silhouette","absent"],["silhouette","absent"]]},
+  "passiveBackgroundUnknown":["missing-pose","one-row"],"passiveShift":[false,true],"settle":[["silhouette","absent"],["silhouette","absent"],["absent","absent"]],
+  "fireSent":false,"sourceReceiptRepeatWindows":11,"windows":11,
+  "movementPresent":{"host":{"noRequest":0,"total":9},"guest":{"noRequest":27,"total":43},"notComposed":0,"noSwapImage":0},
+  "slow":{"host":{"samples":21,"Q8":20,"R4Only":20,"V288":20,"deferredV288":19},"guest":{"samples":15,"Q8":3,"R16":3,"R4":0}},
+  "gpu":{"host":{"replay":9,"passed":5,"zero":0,"unused":4},"guest":{"replay":11,"passed":3,"zero":1,"unused":7}},
+  "limits":"V288 localizes wall time through WaitValue return, including Completed and scheduling. No API-specific or screenshot-specific cause. No reciprocal endpoints or confirmed movement against a stable background.",
+  "sharedGameplayVerified":false
+}

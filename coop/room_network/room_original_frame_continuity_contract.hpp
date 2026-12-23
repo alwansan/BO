@@ -83,6 +83,31 @@ struct OriginalVulkanMarks {
     unsigned count=0;
     uint64_t waitReturned=0,queriesDone=0;
     unsigned resetCount=0;
+    uint64_t waitBegin=0,waitEnd=0;
+    unsigned waitKind=0,waitMarks=0;
+    void WaitMark(unsigned kind,bool returned,uint64_t time) noexcept {
+        if(count!=5 || resetCount)return; // Other WaitValue callers.
+        if(waitMarks!=unsigned(returned)||kind<1||kind>2||(returned&&kind!=waitKind)){
+            waitMarks=3;return;
+        }
+        waitKind=kind;
+        (returned?waitEnd:waitBegin)=time;
+        ++waitMarks;
+    }
+    unsigned WaitOverlap(uint64_t start)const noexcept {
+        // No blocking API reached: includes the Completed() fast path.
+        if(!waitMarks)return 32u;
+        if(waitMarks!=2||waitBegin<at[4]||waitEnd<waitBegin||waitEnd>waitReturned)return 0;
+        auto from=at[4]<start?start:at[4];
+        unsigned bits=0;
+        const uint64_t ends[]={waitBegin,waitEnd,waitReturned};
+        const unsigned labels[]={1u,1u<<waitKind,8u};
+        for(unsigned i=0;i<3;++i){
+            if(ends[i]>from && ends[i]-from>350u)bits|=labels[i];
+            if(ends[i]>from)from=ends[i];
+        }
+        return bits?bits:16u;
+    }
     void ResetMark(unsigned index,uint64_t time) noexcept {
         if(count!=5 || index!=resetCount || index>=2){resetCount=3;return;}
         (index?queriesDone:waitReturned)=time;
@@ -136,6 +161,7 @@ struct OriginalPresentReplay {
                 if(ends[i]>from)from=ends[i];
             }
             bits|=(detail?detail:8u)<<8;
+            if(detail&1u)bits|=vk.WaitOverlap(start)<<12;
         }
         return bits?bits:128u;
     }
@@ -215,7 +241,10 @@ public:
                       bool priorBatch,unsigned replay=0,unsigned vulkan=0) noexcept {
         replay_=replay<=16u?replay:0u;
         const unsigned phases=vulkan&255u;
-        vulkan_=(vulkan<=128u || ((vulkan>>8)<=8u && phases<128u && (phases&32u)))?vulkan:0u;
+        const unsigned reset=(vulkan>>8)&15u,api=vulkan>>12;
+        const bool validApi=!api||((reset&1u)&&
+            (api==32u||api==16u||(api<16u&&(api&6u)!=6u)));
+        vulkan_=(vulkan<=128u || (validApi&&reset&&reset<=8u&&phases<128u&&(phases&32u)))?vulkan:0u;
         queueValid_=!queueSeen_ && priorBatch && presentStep_==1 && !entered_ &&
             presentStart_<=start && start<=submitted && submitted<=wait && wait<=waited;
         queueSeen_=true;

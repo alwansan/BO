@@ -1128,6 +1128,11 @@ namespace audio {''',audio_file)
     for i,call in enumerate(('    WaitValue(f.value);','    for (Image& im : f.images) Destroy(im);')):
         mark=f'    blackcoop::LocalVulkanMarks().ResetMark({i}, SDL_GetTicks());'
         vk=once(vk,call,call+'\n'+mark if i==0 else mark+'\n'+call,vk_file)
+    for kind,call in enumerate(('                vkWaitForFences(dev_, 1, &p.fence, VK_TRUE, UINT64_MAX);',
+                                '    wait_semaphores_(dev_, &wi, UINT64_MAX);'),1):
+        indent=call[:len(call)-len(call.lstrip())]
+        mark=indent+f'blackcoop::LocalVulkanMarks().WaitMark({kind}, '
+        vk=once(vk,call,mark+'false, SDL_GetTicks());\n'+call+'\n'+mark+'true, SDL_GetTicks());',vk_file)
     pending[vk_file]=vk
     touch_file='native/touch.cpp'
     touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')
