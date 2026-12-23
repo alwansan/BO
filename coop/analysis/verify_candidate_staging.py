@@ -34,7 +34,13 @@ def expected_hashes(reference, directory=Path(__file__).resolve().parents[2] / "
     return expected
 
 
-def verify(archive, digest, log, expected):
+def manifest_sha256(staged):
+    """Commit to the complete path-to-digest map, independent of JSON order."""
+    canonical = json.dumps(staged, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def verify(archive, digest, log, expected, *, local_manifest=None):
     """Return aggregate counts only. Never extract or print the private report."""
     if "sha256:" + hashlib.sha256(archive).hexdigest() != digest:
         raise ValueError("metadata archive digest mismatch")
@@ -57,6 +63,8 @@ def verify(archive, digest, log, expected):
     staged = packaging | sdk
     if any(staged.get(k) != h for k, h in expected.items()):
         raise ValueError("staging mismatch")
+    if local_manifest is not None and manifest_sha256(staged) != local_manifest:
+        raise ValueError("local manifest mismatch")
     # The candidate prints the complete report with indent=2. Match whole
     # key/value rows, never an arbitrary path and digest on a long log line.
     rows = {}

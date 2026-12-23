@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 import zipfile
 
-from verify_candidate_staging import expected_hashes, verify
+from verify_candidate_staging import expected_hashes, manifest_sha256, verify
 
 
 class CandidateStagingTest(unittest.TestCase):
@@ -29,15 +29,24 @@ class CandidateStagingTest(unittest.TestCase):
         text = json.dumps({"changed_packaging": pack, "sdk_resource_witness": sdk}, indent=2)
         lines = "\n".join("2026-12-22T00:00:00Z " + line for line in text.splitlines())
 
-        def check(metadata=text, log=lines, digest=None):
+        def check(metadata=text, log=lines, digest=None, local_manifest=None):
             buf = io.BytesIO()
             with zipfile.ZipFile(buf, "w") as z:
                 z.writestr("candidate-identity.json", metadata)
             data = buf.getvalue()
             return verify(data, digest or "sha256:"+hashlib.sha256(data).hexdigest(),
-                          log.encode(), expected)
+                          log.encode(), expected, local_manifest=local_manifest)
 
         self.assertEqual(check(), {"packagingMatches": 1, "sdkMatches": 1, "allLogMatches": 3})
+        local = manifest_sha256(sdk | pack)
+        self.assertEqual(check(local_manifest=local), check())
+        # Even agreement between the archive and log cannot attest a path
+        # outside the reviewed subset if both drift from local staging.
+        for drift in (text.replace("b"*64, "d"*64), text.replace("extra.cpp", "other.cpp"),
+                      json.dumps(dict(changed_packaging={"src/game.cpp": "a"*64},
+                                      sdk_resource_witness=sdk), indent=2)):
+            with self.assertRaisesRegex(ValueError, "local manifest mismatch"):
+                check(drift, drift, local_manifest=local)
         for alias in ("src/./game.cpp", "src//game.cpp", "temp/../src/game.cpp", "/src/game.cpp"):
             with self.assertRaisesRegex(ValueError, "noncanonical"):
                 check(text.replace("src/extra.cpp", alias), lines.replace("src/extra.cpp", alias))
