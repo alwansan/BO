@@ -4,6 +4,8 @@
   "preflightPassed":[51216673505,51216673354,51216673186,51216673394,51216673348],
   "certificateValidityAndContinuityVerified":true,
   "observer":158199065640,"observerConclusion":"success",
+  "verifierSource":"ebce28ec50b506055ac0b5336c7e0eef88f91d69","verifierPassed":[51218176815,51218176753],
+  "localCppAndTomlCRLFManifestMatched":true,
   "candidate":158199313213,"candidateStatusAtCheck":"in_progress",
   "chain":"2026-12-23-vblank.json#mergeOrder","localPackagingChecks":34,"localSdkChecks":2,
   "localPaths":137,"localManifest":"96782e0f262f931640becce6baba97f0eda886de00b8bef79bd8d69c0d89178e",
