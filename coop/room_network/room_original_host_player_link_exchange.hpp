@@ -21,6 +21,8 @@ class OriginalPlayerLinkExchangePlan final {
  uint32_t source_=0,target_=0;
  bool ready_=false,entered_=false,poisoned_=false;
  uint64_t sourceGeneration_=0,targetGeneration_=0;
+ const uint8_t *sourceMap_=nullptr,*targetMap_=nullptr;
+ bool restoring_=false;
  unsigned dynamic_=0;
  bool sameThread()const noexcept{return thread_==std::this_thread::get_id();}
  template<class IO>bool neighborLinksCurrent(IO& io)const noexcept{
@@ -59,11 +61,12 @@ public:
  OriginalPlayerLinkExchangePlan(const OriginalPlayerLinkExchangePlan&)=delete;
  OriginalPlayerLinkExchangePlan& operator=(const OriginalPlayerLinkExchangePlan&)=delete;
  void Reset()noexcept{
-  if(!sameThread()||entered_||poisoned_)return;
+  if(!sameThread()||entered_||poisoned_||restoring_)return;
   first_.fill(0);second_.fill(0);protected_.fill(0);
   witnesses_.fill({});witnessCount_=0;
   scene_={};source_=target_=0;dynamic_=0;ready_=false;
   sourceGeneration_=targetGeneration_=0;
+  sourceMap_=targetMap_=nullptr;
  }
  ~OriginalPlayerLinkExchangePlan(){Reset();}
  bool Ready()const noexcept{return sameThread()&&ready_&&!entered_&&!poisoned_;}
@@ -80,7 +83,7 @@ public:
  }
  template<class IO>bool Prepare(IO& io,const OriginalPlayerStorageScene& b,
                                  uint32_t independentlyOwnedP2Actor)noexcept{
-  if(!sameThread()||entered_||poisoned_)return false;
+  if(!sameThread()||entered_||poisoned_||restoring_)return false;
   Reset();
   if(!roots(io,b)||b.core>0xfffffff0u-0x30u)return false;
   const uint32_t original=b.core+0x30u,p2=independentlyOwnedP2Actor;
@@ -166,6 +169,7 @@ public:
    if(v==firstInput||v==firstPad)return false;
   }
   sourceGeneration_=sg;targetGeneration_=tg;
+  sourceMap_=a;targetMap_=b;
   swapUnprotected(a,b);
   // Only active extra actor words are changed; inactive P1 is untouched.
   if(rebind)for(unsigned i=0;i<kWords;i++)if(!protected_[i]){
@@ -181,26 +185,29 @@ public:
  // never touched. A changed witness, generation or corrupted inactive P1
  // makes restoration unsafe; quarantine rather than guess or free.
  template<class IO>bool RestoreActorOnly(IO& io)noexcept{
-  if(!sameThread()||!entered_||poisoned_)return false;
-  if(!roots(io,scene_)||!io.OwnsActor(target_,kBytes)||
-     !neighborLinksCurrent(io)||
-     io.ActorGeneration(source_,kBytes)!=sourceGeneration_||
-     io.ActorGeneration(target_,kBytes)!=targetGeneration_){
-   poisoned_=true;return false;
-  }
+  if(!sameThread()||!entered_||poisoned_||restoring_)return false;
+  restoring_=true;
+  const auto reject=[&]{restoring_=false;poisoned_=true;return false;};
+  const auto current=[&]{
+   return roots(io,scene_)&&io.OwnsActor(target_,kBytes)&&neighborLinksCurrent(io)&&
+    io.ActorGeneration(source_,kBytes)==sourceGeneration_&&
+    io.ActorGeneration(target_,kBytes)==targetGeneration_&&io.Scene()==scene_.scene;
+  };
+  if(!current())return reject();
   auto* a=io.MapOriginalActor(source_,kBytes);
   auto* b=io.MapOriginalActor(target_,kBytes);
-  if(!a||!b||!disjointMappings(a,b)||
-     io.ActorGeneration(source_,kBytes)!=sourceGeneration_||
-     io.ActorGeneration(target_,kBytes)!=targetGeneration_){
-   poisoned_=true;return false;
-  }
+  if(a!=sourceMap_||b!=targetMap_||!current())return reject();
   for(unsigned i=0;i<kWords;i++)if(!protected_[i]&&
-      std::memcmp(b+4u*i,first_.data()+4u*i,4u)!=0){
-   poisoned_=true;return false;
-  }
+      std::memcmp(b+4u*i,first_.data()+4u*i,4u)!=0)return reject();
   swapUnprotected(a,b);
   entered_=false;ready_=false;
+  // Verify through the original guest address, not the mapping we wrote.
+  // An uncertain readback must never trigger a second swap.
+  std::array<uint8_t,kBytes> restored{};
+  if(!io.CopyGuest(source_,restored.data(),kBytes)||!current())return reject();
+  for(unsigned i=0;i<kWords;i++)if(!protected_[i]&&
+      std::memcmp(restored.data()+4u*i,first_.data()+4u*i,4u)!=0)return reject();
+  restoring_=false;
   return true;
  }
 private:
@@ -249,6 +256,7 @@ class OriginalCameraOwnerScope final {
  const std::thread::id thread_=std::this_thread::get_id();
  uint64_t scene_=0,p1Gen_=0,extraGen_=0;
  uint32_t first_=0,extra_=0;
+ const uint8_t* rootMap_=nullptr;
  bool entered_=false,poisoned_=false;
  bool owner()const noexcept{return thread_==std::this_thread::get_id();}
  template<class IO>bool live(IO& io)const noexcept{
@@ -260,7 +268,7 @@ class OriginalCameraOwnerScope final {
   if(!owner()||!entered_||poisoned_||!live(io)||!io.OwnsExtraCamera(extra_,0x16C0u))
    return nullptr;
   auto* root=io.MapCameraOwnerRoot();
-  if(!root||!live(io))return nullptr;
+   if(!root||root!=rootMap_||!live(io)||!io.OwnsExtraCamera(extra_,0x16C0u))return nullptr;
   uint32_t current=0;
   std::memcpy(&current,root,4u);
   return current==extra_?root:nullptr;
@@ -283,9 +291,10 @@ public:
   if(!live(io)||!io.OwnsExtraCamera(extra,0x16C0u))return false;
   auto* root=io.MapCameraOwnerRoot();
   uint32_t current=0;
-  if(!root||!live(io))return false;
+  if(!root||!live(io)||!io.OwnsExtraCamera(extra_,0x16C0u))return false;
   std::memcpy(&current,root,4u);
   if(current!=first_)return false;
+  rootMap_=root;
   std::memcpy(root,&extra_,4u);entered_=true;return true;
  }
  template<class IO>bool Restore(IO& io)noexcept{
@@ -293,7 +302,14 @@ public:
   auto* root=activeRoot(io);
   if(!root){poisoned_=true;return false;}
   std::memcpy(root,&first_,4u);
-  entered_=false;return true;
+  entered_=false;
+  poisoned_=true;
+  uint32_t current=0;
+  if(io.MapCameraOwnerRoot()!=rootMap_||!live(io)||!io.OwnsExtraCamera(extra_,0x16C0u))return false;
+  std::memcpy(&current,root,4u);
+  if(current!=first_)return false;
+  poisoned_=false;
+  return true;
  }
 };
 } // namespace blackcoop

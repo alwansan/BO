@@ -455,13 +455,14 @@ public:
   if(camera_.Entered()&&!camera_.Restore(cameraIo_))ok=false;
   if(actor_.Entered()&&!actor_.RestoreActorOnly(actorIo_))ok=false;
   attempted_=entered_=presentationAttempted_=false;
-  restored_=ok&&actorIo_.Live()&&!actor_.Entered()&&!camera_.Entered();
+   restored_=ok&&!actor_.Quarantined()&&!camera_.Quarantined()&&
+    actorIo_.Live()&&!actor_.Entered()&&!camera_.Entered();
   poisoned_=!restored_;return restored_;
  }
  bool FullP1Restored(const OriginalSetupScene& s){
   return match(s)&&restored_&&!poisoned_&&!controllerSource_.Entered()&&
     !controllerSource_.Quarantined()&&actorIo_.Live()&&
-    presentation_.OriginalP1Restored(s);
+    presentation_.OriginalP1Restored(s)&&actorIo_.Live();
  }
 };
 }

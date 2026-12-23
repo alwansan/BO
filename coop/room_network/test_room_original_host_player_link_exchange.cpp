@@ -47,6 +47,87 @@ struct LinkIO {
 int main(){
  const OriginalPlayerStorageScene b{7,0x100000,0x120000,0x140000,0x150000};
  const uint32_t actor=b.core+0x30u,p2=0x300000u;
+ for(int mode=0;mode<3;++mode){
+  struct Readback:LinkIO {
+   int fault=-1;
+   bool CopyGuest(uint32_t p,void* dst,uint32_t n){
+    if(!LinkIO::CopyGuest(p,dst,n)||fault==0)return false;
+    if(fault==1)static_cast<uint8_t*>(dst)[0x600]^=1u;
+    if(fault==2)++sourceGeneration;
+    return true;
+   }
+  } io;
+  OriginalPlayerLinkExchangePlan plan;
+  io.set(actor+0x600u,11u);io.set(p2+0x600u,22u);
+  assert(plan.Prepare(io,b,p2)&&plan.EnterActorOnly(io));
+  io.fault=mode;
+  assert(!plan.RestoreActorOnly(io)&&plan.Quarantined()&&!plan.Entered());
+  assert(!plan.RestoreActorOnly(io)&&!plan.Prepare(io,b,p2));
+  uint32_t v=0;
+  assert(io.Read32(actor+0x600u,v)&&v==11u);
+  assert(io.Read32(p2+0x600u,v)&&v==22u);
+ }
+ {
+  struct CameraReadback:LinkIO {
+   unsigned maps=0;
+   uint8_t* MapCameraOwnerRoot()noexcept{
+    if(++maps==3)++cameraGen;
+    return LinkIO::MapCameraOwnerRoot();
+   }
+  } io;
+  OriginalCameraOwnerScope camera;
+  assert(camera.Enter(io,b.scene,b.owner,0x310000u));
+  assert(!camera.Restore(io)&&camera.Quarantined()&&!camera.Entered());
+  assert(!camera.Restore(io)&&io.maps==3);
+ }
+ for(int mode=0;mode<5;++mode){
+  struct Drift:LinkIO {
+   int fault=-1;
+   bool owned=true;
+   bool OwnsActor(uint32_t p,uint32_t n)const{return owned&&LinkIO::OwnsActor(p,n);}
+   uint8_t* MapOriginalActor(uint32_t p,uint32_t n)noexcept{
+    if(p==0x100030u&&fault==0)return bytes.data()+0x400000u;
+    if(p==0x300000u){
+     if(fault==1)++scene;
+     if(fault==2)owned=false;
+     if(fault==3)set(0x350000u,0);
+     if(fault==4)return bytes.data()+0x400000u;
+    }
+    return LinkIO::MapOriginalActor(p,n);
+   }
+  } io;
+  io.set(actor+0x280u,0x350000u);io.set(0x350000u,actor+0x280u);
+  io.set(p2+0x600u,22u);
+  OriginalPlayerLinkExchangePlan plan;
+  assert(plan.Prepare(io,b,p2)&&plan.EnterActorOnly(io));
+  io.fault=mode;
+  assert(!plan.RestoreActorOnly(io)&&plan.Quarantined()&&plan.Entered());
+  uint32_t v=0;
+  assert(io.Read32(actor+0x600u,v)&&v==22u);
+  assert(!plan.RestoreActorOnly(io));
+ }
+ for(int mode=0;mode<3;++mode){
+  struct Drift:LinkIO {
+   bool owned=true,redirect=false,revoke=false;
+   bool OwnsExtraCamera(uint32_t p,uint32_t n)const noexcept{
+    return owned&&LinkIO::OwnsExtraCamera(p,n);
+   }
+   uint8_t* MapCameraOwnerRoot()noexcept{
+    if(revoke)owned=false;
+    return redirect?bytes.data()+0x400000u:LinkIO::MapCameraOwnerRoot();
+   }
+  } io;
+  OriginalCameraOwnerScope camera;
+  io.revoke=mode==0;
+  assert(camera.Enter(io,b.scene,b.owner,0x310000u)==(mode!=0));
+  if(mode==0){assert(!camera.Entered());continue;}
+  io.set(0x400000u,0x310000u);
+  io.redirect=mode==1;io.revoke=mode==2;
+  assert(!camera.Restore(io)&&camera.Quarantined());
+  uint32_t v=0;
+  assert(io.Read32(0x2D12B8u,v)&&v==0x310000u);
+  assert(io.Read32(0x400000u,v)&&v==0x310000u);
+ }
  {
   LinkIO io;io.set(actor+0x34u,actor+0x34u);
   io.set(p2+0x34u,p2+0x34u);

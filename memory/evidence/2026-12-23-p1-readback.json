@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-23","base":"076b57e7ae1a8f3b158c4c963c7a14ad0c7e8211",
+  "basePassed":[51233943920,51233944038,51233943913,51233943896],
+  "baseVerified":{"paths":138,"changed_packaging":35,"sdk_resource_witness":2},
+  "regression":"Redirecting the source mapping at restore on the base incorrectly passed the exchange. The new fixture requires rejection before swapping.",
+  "local":{"staging":19,"asanUbsan":["player_link_exchange","setup_tick"],"actorMappingFaults":5,"actorReadbackFaults":3,"cameraFaults":4},
+  "mergeOrder":["2026-12-23-setup-reentry.json#mergeOrder","2026-12-23-p1-readback.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"b55dbf2f46d6ad0e6bda96eaa4f0fd1ee7f5bf64c7ee2c371f5bdc95ad0c18b0","src/coop/room_original_host_player_link_exchange.hpp":"d14f3768159464983c98754d8389e4eabc5e896b741bdd8d2787d24e247cbd5a"},
+  "localManifest":"fca0f3cdda42b8ea351aa4f1f6c0b5930f53098978322e842606fa1cc5f7c8c4",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Synthetic IO, exclusive serial access. Readback covers exchanged P1 words only; world-owned links remain protected. No proof of game allocator lifetimes, presentation ownership or Android gameplay.",
+  "sharedGameplayVerified":false
+}
