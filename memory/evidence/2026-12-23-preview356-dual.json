@@ -1,0 +1,22 @@
+{
+  "date":"2026-12-23","version":356,"build":51217510048,"source":"78cff37f00b56afe53c361aa78e666b67f0821ad",
+  "lab":"90d6e1b2d93e2f0258ab09a95dda33bc77000411","run":51219957815,"job":158207267940,
+  "attempt":1,"workflowNumber":161,"conclusion":"failure","encryptedArtifact":17617286348,
+  "failedStep":"Real Android pixels, import and encrypted diagnostics","pairStep":"post-start",
+  "roleOrder":["host","guest"],"matchingInstalls":true,"providerCopiesVerified":true,"bothNativeImagesOpened":true,
+  "renderPercent":[67,67],"navigationCaptures":[5,8],"menuAttempts":[2,2],"rowAttempts":[1,2],
+  "guestContrast":1,"guestRecheck":1,"discovery":"single","retried":false,"phases":["HOSTING","JOINED"],
+  "counts":[2,2],"hostStartPresses":1,"skipAttempts":[0,0],"postStartSamples":24,
+  "gracePairs":12,"changedFrames":[3,3],"pauseGlyph":[12,12],"decodeErrors":[0,0],
+  "captureFailure":{"role":"host","sample":13,"type":"RuntimeError"},
+  "lastCompleteFilm":{"samples":[45,45],"launches":[1,1],"bindingH":[0,0],"J0":[44,44],"D0":[44,44],
+    "K1":[44,44],"nonunit":[0,0],"callbackEntry":[0,0],"callbackReturn":[0,0]},
+  "hostFinal":{"snapshot":"unavailable","journal":"unavailable","resources":null,"pad":null},
+  "guestFinal":{"checklist":["prepare"],"resources":"no-marker","pad":false,"difficulty":"normal",
+    "launches":1,"samples":46,"continuousIntervals":45,"H":0,"D0":45,"J0":45,"K1":45,"mixerPutOk":45,"streamsNeither":45},
+  "orderedReadyCommitVerified":false,"heading":null,"gestures":[],"actualEndpoints":null,"passiveShiftRejection":null,"hostFire":false,
+  "analysis":{"windows":{},"present":{},"eye":{},"replay":{"host":null,"guest":null},"movement_requests":{"host":null,"guest":null}},
+  "vulkan":{"host":null,"guest":null},
+  "limits":"Last complete pair is diagnostic only. K counts intervals with observed bits, not decoder progress. H0 excludes B/I. No evidence of movement, R4/V, or cause of host snapshot loss.",
+  "sharedGameplayVerified":false
+}

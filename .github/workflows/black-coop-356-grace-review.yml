@@ -1,0 +1,64 @@
+name: Classify archived 356 host capture failure
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-356-grace-review.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify encrypted evidence from 51219957815
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17617286348/zip > paired.zip
+          echo "f7fc683ba604ae9d37266987292b62f78bccb758fd4a4e66cf66f4a5e495005a  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Return bounded categories only
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f paired.tar.gz paired.cms paired.zip' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in paired.cms -out paired.tar.gz
+          unset PRIVATE_KEY
+          python3 -I - <<'PY'
+          import re, tarfile
+          frames = {'host':set(), 'guest':set()}
+          files = {}
+          with tarfile.open('paired.tar.gz','r:gz') as archive:
+              for item in archive:
+                  if not item.isreg(): continue
+                  m = re.fullmatch(r'\./(host|guest)-pair/([0-9]+)-scene-grace\.png', item.name)
+                  if m and item.size: frames[m[1]].add(m[2])
+                  if item.name in ('./failure-stage.txt','./host-pair/adb-error.txt',
+                                   './host-pair/logcat.txt','./host-pair/crash.txt'):
+                      assert item.name not in files and item.size <= 33554432
+                      files[item.name] = archive.extractfile(item).read()
+          assert files['./failure-stage.txt'] == b'ADB command failed; private evidence retained'
+          assert max(map(len,frames.values())) <= 16
+          err = files['./host-pair/adb-error.txt'].lower()
+          category = next((name for name,tag in (
+              ('offline',b'offline'),('not-found',b'not found'),('closed',b'closed'),
+              ('reset',b'reset by peer'),('killed',b'killed'),('memory',b'allocate memory'),
+              ('display',b'display'),('capture',b'failed to take screenshot'),
+              ('png',b'\x89png'),('transport',b'transport'),('protocol',b'protocol'))
+              if tag in err), 'other' if err else 'empty')
+          log = files['./host-pair/logcat.txt']
+          rows = [r for r in log.splitlines() if b'org.bocoop.black.roomnet' in r]
+          flags = [int(any(tag in r for r in rows)) for tag in
+                   (b'has died',b'Killing ',b'ANR in ',b'Fatal signal',b'lowmemorykiller',b'lmkd')]
+          crash = files['./host-pair/crash.txt']
+          print('GRACE356',category,len(frames['host']),len(frames['guest']),
+                int(bool(log)),*flags,int(b'org.bocoop.black.roomnet' in crash))
+          PY

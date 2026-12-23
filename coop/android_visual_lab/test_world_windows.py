@@ -5,6 +5,24 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_vulkan_partition_counts_mixed_masks_once(self):
+        from world_windows import compare_eye_gaps, replay_counts, vulkan_counts
+        events = [[4, 8, 32, 2, 8, 5, 48], [4, 8, 0, 2, 8, 4, 48],
+                  [4, 8, 32, 2, 8, 4, 0], [4, 8, 0, 2, 8, 6],
+                  [4, 8, 0, 2, 8, 16, 0], [4, 8, 32, 2, 8, 0, 0], [4, 8, 0, 2, 8]]
+        sample = {"eye_gaps": {"host": events, "guest": None}}
+        def counts():
+            eye = compare_eye_gaps({"body_settle": {"samples": [sample]}})
+            return vulkan_counts(replay_counts(eye))
+        mixed = "submit-to-reset+reset-frame"
+        self.assertEqual(counts(), {"guest": None, "host": {
+            "all": {"r4": 4, "phases": {mixed: 2, "vulkan-unresolved": 1, "not-instrumented": 1}},
+            "deferred": {"r4": 2, "phases": {mixed: 1, "vulkan-unresolved": 1}}}})
+        events.clear()
+        self.assertEqual(counts()["host"]["all"], {"r4": 0, "phases": {}})
+        events.append([4, 8, 32, 2, 8, 2, 1])
+        self.assertIsNone(counts()["host"])
+
     def test_replay_overlap_counts_only_complete_viewer_histories(self):
         from world_windows import compare_eye_gaps, replay_counts
         self.assertEqual(replay_counts({}), {"host": None, "guest": None})

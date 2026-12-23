@@ -173,6 +173,25 @@ def replay_counts(eye):
     return totals
 
 
+def vulkan_counts(replay):
+    """Partition Q8/R4 waits once, including mixed R bits and the W32 subset."""
+    def partition(groups):
+        masks = {}
+        for label, count in groups.items():
+            parts = label.split("+")
+            if "prior-inner-present" not in parts:
+                continue
+            phases = [part for part in parts if part in VULKAN_PARTS or part == "vulkan-unresolved"]
+            key = "+".join(phases) or "not-instrumented"
+            masks[key] = masks.get(key, 0) + count
+        return {"r4": sum(masks.values()), "phases": masks}
+
+    return {viewer: None if counts is None else {
+        "all": partition(counts["overlap"]),
+        "deferred": partition(counts["deferred_overlap"])}
+        for viewer, counts in replay.items()}
+
+
 def present_counts(report):
     """Keep complete call totals separate from bucket-presence counts."""
     names = ("no_request", "not_composed", "composed", "no_swap_image")
@@ -245,20 +264,25 @@ if __name__ == "__main__":
     parser.add_argument("--present", action="store_true", help="include separate Present call totals")
     parser.add_argument("--eye", action="store_true", help="include sampled native eye gap segments")
     parser.add_argument("--replay", action="store_true", help="group prior-frame waits by worker overlap")
+    parser.add_argument("--vulkan", action="store_true", help="group R4 waits by Vulkan phase mask")
     parser.add_argument("--movement", action="store_true", help="sum missing requests over two measured gestures")
     args = parser.parse_args()
     summary = json.load(sys.stdin)
     result = compare_windows(summary)
-    if args.present or args.eye or args.movement or args.replay:
+    if args.present or args.eye or args.movement or args.replay or args.vulkan:
         result = {"windows": result}
         if args.present:
             result["present"] = compare_present(summary)
-        if args.eye or args.replay:
+        if args.eye or args.replay or args.vulkan:
             eye = compare_eye_gaps(summary)
             if args.eye:
                 result["eye"] = eye
-            if args.replay:
-                result["replay"] = replay_counts(eye)
+            if args.replay or args.vulkan:
+                replay = replay_counts(eye)
+                if args.replay:
+                    result["replay"] = replay
+                if args.vulkan:
+                    result["vulkan"] = vulkan_counts(replay)
         if args.movement:
             result["movement_requests"] = movement_requests(summary)
     print(json.dumps(result, indent=2))
