@@ -16,7 +16,17 @@ struct OriginalSetupScene {
 enum class OriginalSetupState:uint8_t {
  Rejected,Waiting,SetupFinished,TimedOut,Quarantined
 };
+// Callbacks may reenter on the owner thread with a newer frame. Keep the
+// same instance reserved through preflight, restoration and readback.
+class OriginalHumanCallScope final {
+ bool& active_;
+public:
+ explicit OriginalHumanCallScope(bool& active)noexcept:active_(active){active_=true;}
+ OriginalHumanCallScope(const OriginalHumanCallScope&)=delete;
+ ~OriginalHumanCallScope(){active_=false;}
+};
 class OriginalHumanSetupTick final {
+ bool active_=false;
  const std::thread::id owner_=std::this_thread::get_id();
  OriginalSetupScene scope_{};
  uint32_t lastFrame_=0,attempts_=0;
@@ -50,7 +60,7 @@ public:
  OriginalHumanSetupTick(const OriginalHumanSetupTick&)=delete;
  OriginalHumanSetupTick& operator=(const OriginalHumanSetupTick&)=delete;
  template<class IO>bool Bind(IO& io,const OriginalSetupScene& s){
-  if(!onOwner()||poisoned_||!s.nativeScene||!s.signedEpoch||
+  if(!onOwner()||active_||poisoned_||!s.nativeScene||!s.signedEpoch||
      s.peer<2||s.peer>4||!ptr(s.world)||!ptr(s.p1Actor)||
      !ptr(s.p1Owner)||!ptr(s.ownedActor)||!ptr(s.ownedOwner)||
      s.p1Actor==s.ownedActor||s.p1Owner==s.ownedOwner||
@@ -59,11 +69,13 @@ public:
    if(!same(scope_,s)){poisoned_=true;return false;}
    return true;
   }
+  OriginalHumanCallScope call(active_);
   scope_=s;if(!live(io)){scope_={};return false;}
   bound_=true;return true;
  }
  template<class IO>OriginalSetupState Tick(IO& io,uint32_t originalFrame){
-  if(!onOwner()||!bound_||!originalFrame)return OriginalSetupState::Rejected;
+  if(!onOwner()||active_||!bound_||!originalFrame)return OriginalSetupState::Rejected;
+  OriginalHumanCallScope call(active_);
   if(poisoned_)return OriginalSetupState::Quarantined;
   if(!live(io)){poisoned_=true;return OriginalSetupState::Quarantined;}
   if(finished_)return OriginalSetupState::SetupFinished;
@@ -89,15 +101,18 @@ public:
    }
    ++attempts_;
    const auto completion=result&0xFFu;
-   if(!entered||!called||!left||!live(io)||!io.FullP1Restored(scope_)||completion>1u){
-    poisoned_=true;return OriginalSetupState::Quarantined;
-   }
+    try{
+     if(!entered||!called||!left||!live(io)||!io.FullP1Restored(scope_)||completion>1u){
+      poisoned_=true;return OriginalSetupState::Quarantined;
+     }
+    }catch(...){poisoned_=true;return OriginalSetupState::Quarantined;}
    if(completion==1u){finished_=true;return OriginalSetupState::SetupFinished;}
   return attempts_==600u?OriginalSetupState::TimedOut:OriginalSetupState::Waiting;
  }
- bool ReadyForPhysics()const noexcept{return onOwner()&&bound_&&finished_&&!poisoned_;}
+ bool ReadyForPhysics()const noexcept{return onOwner()&&!active_&&bound_&&finished_&&!poisoned_;}
  template<class IO>bool ReadyForPhysicsNow(IO& io){
   if(!ReadyForPhysics())return false;
+  OriginalHumanCallScope call(active_);
   try{
    if(live(io)&&io.FullP1Restored(scope_))return true;
   }catch(...){}
@@ -108,7 +123,7 @@ public:
  // Network leave, epoch change or C++ object destruction is NOT proof of
  // original engine teardown. No guest allocation is freed here.
  bool AfterVerifiedEngineTeardown(bool verified)noexcept{
-  if(!onOwner()||!verified)return false;
+  if(!onOwner()||active_||!verified)return false;
   scope_={};lastFrame_=attempts_=0;
   bound_=finished_=poisoned_=false;return true;
  }
@@ -256,6 +271,7 @@ public:
 // independent input, interaction context and verified physical proxy.
 enum class OriginalHumanUpdateStatus:uint8_t {Rejected,Updated,Quarantined};
 class OriginalHumanUpdateTick final {
+ bool active_=false;
  const std::thread::id thread_=std::this_thread::get_id();
  OriginalSetupScene binding_{};
  uint32_t lastFrame_=0;
@@ -268,13 +284,14 @@ class OriginalHumanUpdateTick final {
  }
 public:
  template<class IO>OriginalHumanUpdateStatus Tick(IO& io,
-      const OriginalSetupScene& scope,uint32_t frame){
-  if(!owner()||!frame||frame<=lastFrame_||!scope.nativeScene||
+      const OriginalSetupScene scope,uint32_t frame){
+  if(!owner()||active_||!frame||frame<=lastFrame_||!scope.nativeScene||
      !scope.signedEpoch||scope.peer<2||scope.peer>4)return OriginalHumanUpdateStatus::Rejected;
   if(poisoned_)return OriginalHumanUpdateStatus::Quarantined;
   if(bound_&&!same(binding_,scope)){poisoned_=true;return OriginalHumanUpdateStatus::Quarantined;}
   // No mutation before the original per-human setup, physical proxy,
   // exact frame input and full restored P1 context are all proven.
+  OriginalHumanCallScope call(active_);
   try{if(!io.ReadyForOriginalHumanUpdate(scope,frame))return OriginalHumanUpdateStatus::Rejected;}
   catch(...){return OriginalHumanUpdateStatus::Rejected;}
   binding_=scope;bound_=true;lastFrame_=frame;
@@ -297,6 +314,7 @@ public:
 // post-world frame. Original singleton contexts must be visited serially,
 // not on concurrent threads. One failed restoration stops ALL lanes.
 class OriginalSetupFrameScheduler final {
+ bool active_=false;
  const std::thread::id thread_=std::this_thread::get_id();
  OriginalHumanSetupLanes lanes_;
  std::array<OriginalSetupScene,3> scopes_{};
@@ -307,8 +325,8 @@ class OriginalSetupFrameScheduler final {
   return uint64_t(a)<uint64_t(b)+m&&uint64_t(b)<uint64_t(a)+n;
  }
 public:
- template<class IO>bool Bind(IO& io,const OriginalSetupScene& s,uint8_t mask){
-  if(!owner()||poisoned_||frame_||s.peer<2||s.peer>4||
+ template<class IO>bool Bind(IO& io,const OriginalSetupScene s,uint8_t mask){
+  if(!owner()||active_||poisoned_||frame_||s.peer<2||s.peer>4||
      (mask!=3&&mask!=7&&mask!=15)||!(mask&(1u<<(s.peer-1)))||
      (mask_&&mask_!=mask)||scopes_[s.peer-2].peer||
      uint64_t(s.world)+0x30u!=s.p1Actor||
@@ -325,11 +343,13 @@ public:
       overlaps(s.ownedOwner,0x16C0u,old.ownedActor,0x900u)||
       overlaps(s.ownedOwner,0x16C0u,old.ownedOwner,0x16C0u))return false;
   }
+  OriginalHumanCallScope call(active_);
   if(!lanes_.At(s.peer)->Bind(io,s))return false;
   scopes_[s.peer-2]=s;mask_=mask;return true;
  }
- template<class IO>OriginalSetupState Tick(const std::array<IO*,3>& io,uint32_t frame){
-  if(!owner()||!mask_||!frame||frame<=frame_)return OriginalSetupState::Rejected;
+ template<class IO>OriginalSetupState Tick(const std::array<IO*,3> io,uint32_t frame){
+  if(!owner()||active_||!mask_||!frame||frame<=frame_)return OriginalSetupState::Rejected;
+  OriginalHumanCallScope call(active_);
   if(poisoned_)return OriginalSetupState::Quarantined;
   for(unsigned i=0;i<3;i++)if(mask_&(2u<<i))
    if(!scopes_[i].peer||!io[i])return OriginalSetupState::Rejected;
@@ -361,8 +381,9 @@ public:
  // After ALL setup lanes finish, advance human-only original frames on
  // the same owner thread. A setup frame can never also be an update frame.
  // Preflight every participant before touching any original actor.
- template<class IO>OriginalHumanUpdateStatus TickHumans(const std::array<IO*,3>& io,uint32_t frame){
-  if(!owner()||!mask_||!frame)return OriginalHumanUpdateStatus::Rejected;
+ template<class IO>OriginalHumanUpdateStatus TickHumans(const std::array<IO*,3> io,uint32_t frame){
+  if(!owner()||active_||!mask_||!frame)return OriginalHumanUpdateStatus::Rejected;
+  OriginalHumanCallScope call(active_);
   if(poisoned_)return OriginalHumanUpdateStatus::Quarantined;
   if(!setupComplete_||frame<=frame_)return OriginalHumanUpdateStatus::Rejected;
   for(unsigned i=0;i<3;i++)if(mask_&(2u<<i))

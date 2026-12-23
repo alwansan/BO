@@ -1,5 +1,6 @@
 #include "room_original_host_setup_tick.hpp"
 #include <cassert>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <thread>
@@ -46,6 +47,57 @@ static OriginalSetupScene scoped(uint8_t peer){
  return {99,17,0x300000,0x300030,0x400000,a,a+0x10000u,peer};
 }
 int main(){
+ {
+  struct Nested:MockEngine {
+   std::function<void()> callback;
+   unsigned updates=0;
+   void fire(){auto fn=std::move(callback);callback=nullptr;if(fn)fn();}
+   bool GuestSetup1E0E40(uint32_t world,uint32_t eax,uint32_t& out){
+    fire();return MockEngine::GuestSetup1E0E40(world,eax,out);
+   }
+   bool ReadyForOriginalHumanUpdate(const OriginalSetupScene&,uint32_t){fire();return true;}
+   bool CallOriginalHumanUpdate(const OriginalSetupScene&,uint32_t){++updates;fire();return true;}
+  } e;
+  auto s=scoped(2);e.actor=s.ownedActor;e.owner=s.ownedOwner;e.completeAt=1;
+  OriginalSetupFrameScheduler scheduler;
+  std::array<Nested*,3> io{&e,nullptr,nullptr};
+  assert(scheduler.Bind(e,s,3));
+  auto nested=[&]{
+   assert(scheduler.Tick(io,10)==OriginalSetupState::Rejected);
+   assert(scheduler.TickHumans(io,11)==OriginalHumanUpdateStatus::Rejected);
+   io[0]=nullptr;
+  };
+  e.callback=nested;
+  assert(scheduler.Tick(io,1)==OriginalSetupState::SetupFinished);
+  io[0]=&e;
+  e.callback=nested;
+  assert(scheduler.TickHumans(io,2)==OriginalHumanUpdateStatus::Updated);
+  assert(e.calls==1&&e.updates==1&&e.left==2);
+  OriginalHumanSetupTick setup;
+  assert(setup.Bind(e,s));
+  e.callback=[&]{
+   assert(!setup.AfterVerifiedEngineTeardown(true));
+   assert(setup.Tick(e,10)==OriginalSetupState::Rejected);
+   assert(!setup.Bind(e,s));
+  };
+  assert(setup.Tick(e,1)==OriginalSetupState::SetupFinished);
+  assert(setup.AfterVerifiedEngineTeardown(true));
+  OriginalHumanUpdateTick update;
+  e.callback=[&]{
+   e.callback=[&]{assert(update.Tick(e,s,10)==OriginalHumanUpdateStatus::Rejected);};
+  };
+  assert(update.Tick(e,s,2)==OriginalHumanUpdateStatus::Updated);
+  assert(update.Tick(e,s,3)==OriginalHumanUpdateStatus::Updated);
+  assert(e.calls==2&&e.updates==3&&e.left==5);
+  struct ThrowReadback:MockEngine {
+   bool FullP1Restored(const OriginalSetupScene&){throw 4;}
+  } fault;
+  fault.actor=s.ownedActor;fault.owner=s.ownedOwner;
+  assert(setup.Bind(fault,s));
+  assert(setup.Tick(fault,1)==OriginalSetupState::Quarantined);
+  assert(setup.Tick(fault,2)==OriginalSetupState::Quarantined);
+  assert(fault.left==1&&fault.calls==1);
+ }
  OriginalHumanSetupLanes all;
  assert(!all.At(1)&&!all.At(5));
  for(uint8_t peer=2;peer<=4;peer++){

@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-23","base":"61f01d37f13b4423a7c1e891c6fb43faf58833e3",
+  "filmChecksPassed":[51233200933,51233201010,51233200965,51233201030,51233200983],
+  "baseCrlfManifestVerified":true,
+  "regression":"Nested frame 10 during setup frame 1 was not rejected on the base.",
+  "tests":{"staging":19,"asanUbsan":["nested setup","nested update","teardown during setup","callback changes IO array","throwing readback","subsequent frames"]},
+  "mergeOrder":["2026-12-23-film-draw.json#mergeOrder","2026-12-23-setup-reentry.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_setup_tick.hpp":"addad70eab47bb8660b225a467b09fdaf34fcaaf20776c8121f9abc1d4e2fd5f"},
+  "localManifest":"23c99c621fff1aa248bacdb2f91ef9d21e9c5596a26f213151a3ef0e0eefbc4d",
+  "paths":138,"expectedMatches":{"changed_packaging":35,"sdk_resource_witness":2},
+  "limits":"Per-instance owner-thread exclusion. IO object lifetime and a unique scheduler per scene remain caller obligations. No live activation or allocator proof.",
+  "sharedGameplayVerified":false
+}
