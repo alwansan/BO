@@ -72,7 +72,7 @@ struct Presentation {
  }
 };
 int main(){
- for(unsigned phase=0;phase<13;++phase)for(unsigned index=0;index<(phase<5?10u:phase<11?14u:48u);++index){
+ for(unsigned phase=0;phase<13;++phase)for(unsigned index=0;index<(phase<5?10u:phase<11?14u:phase==11?48u:61u);++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
   generations.clear();for(auto item:sizes)generations[item.first]=1;
@@ -94,7 +94,7 @@ int main(){
    const uint32_t ctl=phase>=11?s.p1Actor+(phase==11?0x4F0:0x800):
     phase<8?s.p1Actor+0x4F0:0x180000;
    constexpr uint32_t input=0x190000,manager=0x200000,records=0x210000;
-   sizes[ctl]=0xB0;sizes[input]=0x40;generations[ctl]=generations[input]=1;
+   sizes[ctl]=phase==12?0xE0:0xB0;sizes[input]=0x40;generations[ctl]=generations[input]=1;
    const auto set=[](uint32_t p,uint32_t x){kernel::G<uint32_t>(p)=x;};
    set(0x2D45E8,manager);
    for(unsigned i=0;i<2;++i){
@@ -110,16 +110,22 @@ int main(){
    set(0x28CFE0,0x260004);set(0x28CFF0,0x1E5FA0);
    if(phase>=11){
     // A world-owned link anywhere in the controller would mix two actors.
-    if(index<44){
+    const auto words=sizes.at(ctl)/4;
+    if(index<words){
      const auto at=ctl+index*4;
      if(index==42)set(input,at);
      else{set(at,0x220000);set(0x220000,at);}
-    }else if(index==44)generations[ctl]=0; // core lifetime alone is insufficient
-    else if(index==45)set(v.actor+0x324,ctl+4);
-    else if(index==46){
+    }else if(index==words)generations[ctl]=0; // core lifetime alone is insufficient
+    else if(index==words+1)set(v.actor+0x324,ctl+4);
+    else if(index==words+2){
      const auto alias=ctl+4;
      set(b.core+0x354,alias);set(v.actor+0x324,alias);
      sizes[alias]=0xB0;generations[alias]=1;
+    }else if(index==60){
+     sizes[ctl]=0xB0; // method window alone cannot authorize scripted state
+     set(ctl+0xA8,0);
+     set(v.actor+0x800,0x250000);
+     presentation.expectedSource=0;
     }else{
      const auto offset=ctl-s.p1Actor;
      set(v.actor+offset,0x250000);

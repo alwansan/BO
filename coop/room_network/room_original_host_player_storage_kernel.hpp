@@ -256,11 +256,16 @@ template<class Presentation>class OriginalSetupKernelIO final {
   const std::thread::id thread_=std::this_thread::get_id();
   uint32_t donorController_=0,donorInput_=0;
   uint64_t donorInputGeneration_=0,donorControllerGeneration_=0;
+ // PC black_p2_update copies 0xE0 bytes at actor+800, including the
+ // scripted ready flag at actor+8D1 beyond the 0xB0 method window.
+ uint32_t controllerBytes(uint32_t ctl)const noexcept{
+  return ctl==binding_.core+0x30u+0x800u?0xE0u:0xB0u;
+ }
  bool donorLive()const noexcept{
   if(!donorControllerGeneration_)return true; // Setup has no input exchange.
   uint32_t ctl=0;
   return storage_.Read32(binding_.core+0x354u,ctl)&&ctl==donorController_&&
-   storage_.Span(ctl,0xB0u)&&lifetime_(ctl,0xB0u)==donorControllerGeneration_&&
+   storage_.Span(ctl,controllerBytes(ctl))&&lifetime_(ctl,controllerBytes(ctl))==donorControllerGeneration_&&
    (!donorInput_||InputGeneration(donorInput_)==donorInputGeneration_);
  }
   bool attempted_=false,entered_=false,presentationAttempted_=false,
@@ -317,8 +322,8 @@ template<class Presentation>class OriginalSetupKernelIO final {
   uint32_t current=0;
   if(!owner()||!lifetime_||!entered_||!actor_.Entered()||!camera_.Active(cameraIo_)||
      !storage_.Read32(binding_.core+0x354u,current)||current!=ctl||
-     !storage_.Span(ctl,0xB0u))return 0;
-  return lifetime_(ctl,0xB0u);
+     !storage_.Span(ctl,controllerBytes(ctl)))return 0;
+  return lifetime_(ctl,controllerBytes(ctl));
  }
  uint64_t InputGeneration(uint32_t p)const noexcept{
   return owner()&&lifetime_&&storage_.Span(p,0x40u)?lifetime_(p,0x40u):0;
@@ -398,7 +403,7 @@ private:
      (ctl&3u)||!donorLive())return false;
   const auto offset=ctl-(binding_.core+0x30u);
   if(offset==0x4F0u||offset==0x800u){
-   for(uint32_t i=0;i<0xB0u;i+=4u)
+   for(uint32_t i=0;i<controllerBytes(ctl);i+=4u)
     if(actor_.ProtectedWord(offset+i))return false;
    return true;
   }
@@ -416,10 +421,10 @@ private:
   uint32_t ctl=0,source=0,firstPad=0,extraPad=0;
   if(!presentation_.CanEnterOriginal(s)||!resourcesLive()||!actorIo_.Live())return false;
   if(human){
-   if(!Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,0xB0u)||
+   if(!Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,controllerBytes(ctl))||
       !Read32(ctl+0xA8u,source))return false;
     donorController_=ctl;
-    donorControllerGeneration_=lifetime_(ctl,0xB0u);
+    donorControllerGeneration_=lifetime_(ctl,controllerBytes(ctl));
     donorInput_=source;
     donorInputGeneration_=source?InputGeneration(source):0;
     if(!donorControllerGeneration_||(source&&(!donorInputGeneration_||source==view_.input))||
@@ -484,7 +489,7 @@ public:
    if(!match(s)||!frame||poisoned_||OriginalHumanUpdateDispatch::activeActor_||
       !entered_||!activePlayer()||
      !presentation_.OriginalContextActive(s)||!activePlayer()||
-     !Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,0xB0u)||
+     !Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,controllerBytes(ctl))||
      !Read32(binding_.core+0x1Cu,dt)||!Read32(ctl,cv)||
      !Read32(s.p1Actor,av)||av!=0x28CFE0u||
      !storage_.Span(cv,4u)||!storage_.Span(av,0x14u)||

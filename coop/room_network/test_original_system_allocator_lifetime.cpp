@@ -42,6 +42,8 @@ int main(){
  assert(coreGeneration);
  const auto actor=core+0x30u;
  assert(!mem::CoopSystemAllocationGeneration(actor,bytes));
+ assert(!mem::CoopSystemAllocationGeneration(actor+0x800u,0xE0u));
+ assert(!mem::CoopContiguousAllocationGeneration(actor+0x800u,0xE0u));
  for(auto offset:{0x4F0u,0x800u}){
   assert(!mem::CoopSystemAllocationGeneration(actor+offset,0xB0u));
   assert(!mem::CoopContiguousAllocationGeneration(actor+offset,0xB0u));

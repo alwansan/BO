@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-23","base":"abf05ef2d62a31468fcc500d8ff42401ebe6550d",
+  "basePassed":[51262436928,51262437153,51262436979,51262436889],
+  "reference":"Black-PC-coop-reference/src/recomp_manual.c:2288-2292,2330",
+  "regression":"A protected link at scripted controller offset +B0 did not prevent human context entry on the base.",
+  "local":{"asanUbsanCases":243,"additionalProtectedWords":12,"shortScriptedGenerationRejected":true,"staging":19,"sdkEmbeddedGenerationAbsent":true},
+  "mergeOrder":["2026-12-23-storage-ledger.json#mergeOrder","2026-12-23-scripted-controller.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"227501c716733efcd1f224e9e81f05b23e3ebbafcbf91a269ba78c6b368904e5"},
+  "localManifest":"a17771c0d254ee0aa47dc0724f0b7cb2149b874cc08e0c01b9ec0674426e7a51",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"0xE0 is a minimum scripted state span in the PC reference. No Android construction or teardown proof, live activation, film input or Preview358 APK change.",
+  "sharedGameplayVerified":false
+}
