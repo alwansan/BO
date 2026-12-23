@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-23","base":"3afd14e0a9be0b483d3f01e2704e20277a2a978f",
+  "baseChecksPassed":[51225750137,51225750293],
+  "previousPair":51219957815,"previousArchiveReview":51224879255,
+  "local":{"visualTests":231,"snapshotSchedules":6561,"unchangedReadSequences":6561,"unchangedSnapshotResults":6561},
+  "method":"Compare the eight existing reads against the base with valid, empty or nonzero results per read. Separate timeout and OS-error fixtures.",
+  "coverage":"Final per-role process checks before and after collection, logcat size, journal read failure, filtered row availability and same-process comparison. Single adb get-state only after both final observations on transport errors.",
+  "partialSummary":"Atomic collection_incomplete checkpoint before private pulls. Final report replaces it after cleanup.",
+  "limits":"Offline and mocked ADB only. A later transport state cannot establish earlier connectivity, process death or film progress. No new APK, paired run, retries or gameplay changes.",
+  "sharedGameplayVerified":false
+}

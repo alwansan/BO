@@ -82,25 +82,69 @@ def _room_rows(read, package):
         return ()
 
 
-def capture_snapshot(read, package, *, include_room_journal=False):
+def capture_snapshot(read, package, *, include_room_journal=False, diagnostic=None):
     """Called with checked adb reader. No log clearing, file writes or export.
 
     Process metadata is private in-memory state only; unavailable metadata
     disables this diagnostic, not the existing paired lab.
     """
+    # Record only fixed categories from the actual reads. Never expose
+    # command arguments, exception text, PID, start time or boot identifier.
+    phase = "before"
+    if diagnostic is not None:
+        diagnostic.clear()
+
+    def checked(*args):
+        if diagnostic is not None:
+            if args[0] == "logcat":
+                step = "logcat"
+            elif args[0] == "exec-out":
+                step = "journal"
+            else:
+                field = "pid" if args[1] == "pidof" else "stat" if args[-1].endswith("/stat") else "boot"
+                step = phase + "-" + field
+            diagnostic["step"] = step
+        try:
+            return read(*args)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            if diagnostic is not None and args[0] == "exec-out":
+                diagnostic["journal_read_failed"] = True
+            raise
+
+    def finish(status):
+        if diagnostic is not None:
+            diagnostic["status"] = status
+
     try:
-        identity = _identity(read, package)
-        data = read("logcat", "-b", "main", "-d", "-v", "threadtime",
+        identity = _identity(checked, package)
+        data = checked("logcat", "-b", "main", "-d", "-v", "threadtime",
                     "--pid=" + identity[0].decode("ascii"), "BLACK:I", "*:S")
         if len(data) > MAX_BYTES:
+            finish("logcat-over-budget")
             return None
-        room_rows = _room_rows(read, package) if include_room_journal else ()
-        if _identity(read, package) != identity:
+        room_rows = _room_rows(checked, package) if include_room_journal else ()
+        phase = "after"
+        if _identity(checked, package) != identity:
+            finish("identity-changed")
             return None
         rows = tuple(line for line in data.splitlines()
                      if (m := ROW.fullmatch(line)) and m[1] == identity[0])
+        if diagnostic is not None:
+            diagnostic.update(step="rows", native=bool(rows))
+            if include_room_journal:
+                diagnostic["journal"] = bool(room_rows)
+        finish("observed" if rows or room_rows else "no-rows")
         return Snapshot(identity, rows, room_rows) if rows or room_rows else None
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except subprocess.TimeoutExpired:
+        finish("timeout")
+        return None
+    except subprocess.CalledProcessError as exc:
+        finish("nonzero")
+        if diagnostic is not None and type(exc.returncode) is int and -127 <= exc.returncode <= 255:
+            diagnostic["adb_exit"] = exc.returncode
+        return None
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        finish("invalid" if isinstance(exc, ValueError) else "read-error")
         return None
 
 

@@ -1004,6 +1004,43 @@ class SceneGapTests(unittest.TestCase):
         self.assertIn(("logcat", "-b", "main", "-d", "-v", "threadtime", "--pid=123", "BLACK:I", "*:S"), calls)
         self.assertFalse(any("-c" in c for c in calls))
 
+    def test_snapshot_failure_phase_is_private_and_does_not_retry(self):
+        from unittest.mock import Mock
+        stat = b"123 (private) S " + b"0 "*18 + b"456 0"
+        reads = [b"123", stat, BOOT, self.anchor, b"", b"123", stat, BOOT]
+        phases = ["before-pid", "before-stat", "before-boot", "logcat", "journal",
+                  "after-pid", "after-stat", "after-boot"]
+        for i, phase in enumerate(phases):
+            for exc, status in ((subprocess.TimeoutExpired("private", 10), "timeout"),
+                                (subprocess.CalledProcessError(1, "private"), "nonzero"),
+                                (OSError("private"), "read-error")):
+                data = reads.copy()
+                data[i] = exc
+                read = Mock(side_effect=data)
+                out = {"stale": "private"}
+                result = capture_snapshot(read, "private", include_room_journal=True, diagnostic=out)
+                if phase == "journal":
+                    self.assertEqual(result, snap(self.anchor))
+                    self.assertEqual(out, dict(step="rows", status="observed", native=True,
+                                               journal=False, journal_read_failed=True))
+                    self.assertEqual(read.call_count, 8)
+                else:
+                    self.assertIsNone(result)
+                    expected = dict(step=phase, status=status)
+                    if status == "nonzero":
+                        expected["adb_exit"] = 1
+                    self.assertEqual(out, expected)
+                    self.assertEqual(read.call_count, i+1)
+        for i, value, status in ((0, b"123 124", "invalid"), (3, b"", "no-rows"),
+                                 (6, stat.replace(b"456", b"457"), "identity-changed")):
+            data = reads.copy()
+            data[i] = value
+            out = {}
+            self.assertIsNone(capture_snapshot(Mock(side_effect=data), "private",
+                                               include_room_journal=True, diagnostic=out))
+            self.assertEqual(out["status"], status)
+            self.assertNotIn("private", str(out))
+
     def test_capture_fails_closed_on_invalid_process_or_read_failure(self):
         self.assertIsNone(capture_snapshot(lambda *a: b"123 124", "test.app"))
         def error(*args): raise subprocess.CalledProcessError(1, args)

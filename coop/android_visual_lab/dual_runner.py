@@ -487,13 +487,36 @@ def fixture_memory(device):
     return {"total_256mib": total // 262144, "available_256mib": available // 262144}
 
 
-def capture_scene_snapshot(device):
+def capture_scene_snapshot(device, *, diagnostic=None):
     # Checked adb output is kept only in memory by this additional collector.
     # No device log clearing, persistence or raw data in the safe summary.
     def read(*args):
         return subprocess.check_output(["adb", "-s", device.serial, *args],
                                        stderr=subprocess.DEVNULL, timeout=10)
-    return capture_snapshot(read, device.package, include_room_journal=True)
+    return capture_snapshot(read, device.package, include_room_journal=True, diagnostic=diagnostic)
+
+
+def final_scene_snapshot(device, before, summary, role):
+    if not summary["host_start_pressed"] or before is None:
+        return None
+    evidence = summary.setdefault("final_snapshot", {}).setdefault(role, {})
+    after = capture_scene_snapshot(device, diagnostic=evidence)
+    if after is not None:
+        evidence["same_process"] = after.identity == before.identity
+    return after
+
+
+def check_failed_transport(device, evidence):
+    if evidence.get("status") in ("timeout", "nonzero", "read-error"):
+        # A separate transport observation only after failure, never a
+        # replacement process read or a second attempt at the screenshot.
+        try:
+            result = subprocess.run(["adb", "-s", device.serial, "get-state"],
+                                    capture_output=True, timeout=5)
+            evidence["transport_after"] = ("device" if result.returncode == 0
+                                           and result.stdout.strip() == b"device" else "unconfirmed")
+        except (OSError, subprocess.SubprocessError):
+            evidence["transport_after"] = "unavailable"
 
 
 def observe_start_only(devices, summary):
@@ -1341,6 +1364,12 @@ def verify_installed_pair(host, guest, apk):
             raise RuntimeError("Installed APK verification failed")
 
 
+def save_summary(path, summary):
+    pending = path.with_name(path.name + ".pending")
+    pending.write_text(json.dumps(summary, indent=2) + "\n")
+    pending.replace(path)
+
+
 def run(args):
     args.private.mkdir(parents=True, exist_ok=False)
     host = Device(args.host_serial, args.package, args.private / "host-pair")
@@ -1499,8 +1528,10 @@ def run(args):
     finally:
         # Only compare a pre-Start anchor with a final snapshot of that process.
         # Missing/stale/ambiguous evidence cannot affect world acceptance.
-        scene_after = [capture_scene_snapshot(device) if summary["host_start_pressed"] and before is not None else None
-                       for device, before in zip((host, guest), scene_before)]
+        scene_after = [final_scene_snapshot(device, before, summary, role)
+                       for device, before, role in zip((host, guest), scene_before, ("host", "guest"))]
+        for device, role in zip((host, guest), ("host", "guest")):
+            check_failed_transport(device, summary.get("final_snapshot", {}).get(role, {}))
         summary["resource_open_hint"] = {
             role: resource_open_hint(scene_before[i], scene_after[i])
             for i, role in enumerate(("host", "guest"))}
@@ -1528,6 +1559,9 @@ def run(args):
             scene_before[0], scene_after[0], scene_before[1], scene_after[1])
         summary["story_progress"] = summarize_story_pair(
             scene_before[0], scene_after[0], scene_before[1], scene_after[1])
+        # A disconnected emulator can time out again during private log pulls.
+        # Preserve the already collected summary without certifying cleanup.
+        save_summary(args.summary, dict(summary, collection_incomplete=True))
         for device in (host, guest):
             (device.private / "logcat.txt").write_bytes(device.adb("logcat", "-d", check=False))
             (device.private / "crash.txt").write_bytes(device.adb("logcat", "-d", "-b", "crash", check=False))
@@ -1547,7 +1581,7 @@ def run(args):
         if installed:
             for command in cleanup_commands(host.serial, guest.serial):
                 subprocess.run(command, capture_output=True, timeout=30, check=False)
-        args.summary.write_text(json.dumps(summary, indent=2) + "\n")
+        save_summary(args.summary, summary)
         print(json.dumps(summary))
     return 1 if summary["error"] else 0
 

@@ -239,7 +239,8 @@ class DualRunnerTests(unittest.TestCase):
         class Device:
             serial = "synthetic-guest"
             package = "test.app"
-        def capture(read, package, *, include_room_journal=False):
+        def capture(read, package, *, include_room_journal=False, diagnostic=None):
+            self.assertIsNone(diagnostic)
             self.assertEqual(package, "test.app")
             self.assertTrue(include_room_journal)
             return read("shell", "pidof", package)
@@ -1649,6 +1650,61 @@ class SceneGraceTests(unittest.TestCase):
             self.assertEqual(grace["guest"]["film_counts"], [49, other["post_launch_samples"]])
             self.assertNotIn("extra_journal_samples", grace)
             self.assertEqual(capture.call_count, 32)
+
+    def test_private_pull_timeout_keeps_incomplete_summary(self):
+        from dual_runner import run
+        from pathlib import Path
+        from types import SimpleNamespace
+        import json
+        import subprocess
+        import tempfile
+        for timeout in (True, False):
+            with tempfile.TemporaryDirectory() as folder, patch("builtins.print"), \
+                 patch("dual_runner.forwarding_commands", side_effect=RuntimeError("private")), \
+                 patch("dual_runner.Device.adb", return_value=b"",
+                       side_effect=subprocess.TimeoutExpired("private", 60) if timeout else None):
+                args = SimpleNamespace(host_serial="private", guest_serial="private",
+                                       package="private", private=Path(folder)/"raw",
+                                       summary=Path(folder)/"summary.json")
+                if timeout:
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        run(args)
+                else:
+                    self.assertEqual(run(args), 1)
+                report = json.loads(args.summary.read_bytes())
+                self.assertEqual(report.get("collection_incomplete", False), timeout)
+                self.assertEqual(report["error"], "RuntimeError")
+                self.assertFalse(report["shared_gameplay_verified"])
+                self.assertNotIn("private", str(report))
+
+    def test_final_snapshot_transport_is_diagnostic_only(self):
+        import subprocess
+        from unittest.mock import Mock
+        from dual_runner import final_scene_snapshot, check_failed_transport
+        device = Mock(serial="private", package="private")
+        summary = {"host_start_pressed": True}
+        with patch("dual_runner.subprocess.check_output",
+                   side_effect=subprocess.CalledProcessError(1, "private")) as read, \
+             patch("dual_runner.subprocess.run", return_value=Mock(returncode=0, stdout=b"device\n")) as run:
+            self.assertIsNone(final_scene_snapshot(device, None, summary, "guest"))
+            self.assertIsNone(final_scene_snapshot(device, Mock(), summary, "host"))
+            read.assert_called_once()
+            run.assert_not_called()
+            detail = summary["final_snapshot"]["host"]
+            check_failed_transport(device, detail)
+            run.assert_called_once_with(["adb", "-s", "private", "get-state"],
+                                        capture_output=True, timeout=5)
+            self.assertEqual(detail, dict(step="before-pid", status="nonzero",
+                                          adb_exit=1, transport_after="device"))
+            self.assertNotIn("private", str(summary))
+        with patch("dual_runner.capture_scene_snapshot", return_value=Mock(identity=(1,))) as read, \
+             patch("dual_runner.subprocess.run") as run:
+            result = final_scene_snapshot(device, Mock(identity=(2,)), summary, "guest")
+            self.assertIs(result, read.return_value)
+            detail = summary["final_snapshot"]["guest"]
+            self.assertFalse(detail["same_process"])
+            check_failed_transport(device, detail)
+            run.assert_not_called()
 
     def test_grace_capture_failure_keeps_only_prior_pair_diagnostics(self):
         from dual_runner import observe_late_scene
