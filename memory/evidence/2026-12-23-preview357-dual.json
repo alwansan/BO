@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-23","build":51251223175,"version":357,"run":51253602173,"attempt":1,"workflowNumber":162,
+  "job":158318635925,"lab":"cc464a3625ab0c1fd634c8b822473b266b5a5d99","conclusion":"failure",
+  "artifact":17630535742,"digest":"sha256:0b652124e53918451e7ba8ef1410618102e9b995db3679a24b9444f7a19c7197",
+  "step":"host-bootstrap","error":"CalledProcessError","hostStatus":"BaselineNotReady","providerStep":"picker-ui",
+  "host":{"apkInstalled":true,"providerCopyVerified":true,"launch":"accepted","appProcessPresent":true,"launcherWaitSentBeforeAndAfterChooser":true,"chooserTapAttempted":true,"chooserActionAttempted":true,"chooserActionAccepted":false,"firstAfterChooser":"app","lastBeforePicker":"system","pickerObserved":false,"isoSelected":false,"nativeImageOpened":false},
+  "guestBootstrap":false,"roomJoined":false,"hostStartPressed":false,"finalSnapshot":"no pre-Start anchors","collectionIncompleteMarkerPresent":false,
+  "capture13":null,"filmL":null,"windows":{},"present":{},"eye":{},"movementRequests":{"host":null,"guest":null},"replay":{"host":null,"guest":null},"vulkan":{"host":null,"guest":null},
+  "laterSource":"0a130a957b027d8a9767d180a191d30976af14fb","laterChecksPassed":[51254195184,51254195292,51254195175,51254195178],
+  "sharedGameplayVerified":false
+}

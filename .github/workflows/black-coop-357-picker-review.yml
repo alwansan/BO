@@ -1,0 +1,60 @@
+name: Classify archived 357 host import windows
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-357-picker-review.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify archived evidence from 51253602173
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17630535742/zip > paired.zip
+          echo "0b652124e53918451e7ba8ef1410618102e9b995db3679a24b9444f7a19c7197  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Classify host windows without exporting XML or pixels
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f paired.tar.gz paired.cms paired.zip' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in paired.cms -out paired.tar.gz
+          unset PRIVATE_KEY
+          python3 -I - <<'PY'
+          import re, tarfile, xml.etree.ElementTree as ET
+          screens = {}
+          with tarfile.open('paired.tar.gz','r:gz') as archive:
+              for item in archive:
+                  m = re.fullmatch(r'\./bootstrap-host/(01-launch|02-import-(?:0[0-9]|1[0-5])|startup-(?:[01][0-9]|2[0-3]))\.xml',item.name)
+                  if not m or not item.isreg(): continue
+                  assert m[1] not in screens and 0 < item.size <= 2000000
+                  nodes = list(ET.fromstring(archive.extractfile(item).read()).iter('node'))
+                  owners = {n.get('package') for n in nodes}
+                  kind = 'empty' if not nodes else 'other'
+                  if owners == {'android'}:
+                      titles = [n.get('text') for n in nodes if n.get('resource-id')=='android:id/alertTitle']
+                      kind = next((code for label,code in [('Pixel Launcher','L'),('Process system','S'),('Files','F'),('BLACK','B'),('System UI','U')]
+                                   if titles == [label+" isn't responding"]), 'system')
+                      waits = [n for n in nodes if n.get('resource-id')=='android:id/aerr_wait']
+                      if len(waits)==1 and waits[0].get('text')=='Wait' and all(waits[0].get(k)=='true' for k in ('enabled','clickable')):
+                          kind += '+wait'
+                  elif owners == {'org.bocoop.black.roomnet'}:
+                      kind = 'choose' if any(n.get('text')=='Choose ISO' and n.get('resource-id')=='android:id/button1' for n in nodes) else 'app'
+                  elif owners and owners <= {'com.android.documentsui','com.google.android.documentsui'}:
+                      kind = 'picker'
+                  screens[m[1]] = kind
+          print('PICKER357',*[screens[k] for k in sorted(screens) if not k.startswith('startup')])
+          print('START357',*[screens[k] for k in sorted(screens) if k.startswith('startup')])
+          assert sum(not k.startswith('startup') for k in screens)==17
+          PY
