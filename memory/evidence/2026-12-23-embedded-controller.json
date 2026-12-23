@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-23","base":"cc464a3625ab0c1fd634c8b822473b266b5a5d99",
+  "basePassed":[51252104387,51252104367,51252104399,51252104299],
+  "regression":"An embedded controller with a world-owned word passed human context entry on the base.",
+  "local":{"staging":19,"asanUbsan":{"previous":134,"protectedWords":88,"missingGeneration":2,"selectorMismatch":2,"interiorAlias":2,"valid":2}},
+  "mergeOrder":["2026-12-23-human-lifetime.json#mergeOrder","2026-12-23-embedded-controller.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"e44b3dceb70959f41e1effd66ac9d3066cc25739093ca6ffe486e8bd8b88110e"},
+  "localManifest":"71bd3b86141431cbe9a204528ba0bd1601d960ffb555aa7a840945fc3209badf",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Synthetic 0xB0 method access window only. A generation for the core cannot prove the lifetime of its embedded controller. No native activation or scripted transition implementation.",
+  "sharedGameplayVerified":false
+}

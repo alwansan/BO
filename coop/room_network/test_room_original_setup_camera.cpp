@@ -49,8 +49,9 @@ uint32_t CallGuest(X86Context& ctx,uint32_t fn,std::initializer_list<uint32_t> a
 #include "room_original_host_player_storage_kernel.hpp"
 using namespace blackcoop;
 struct Presentation {
+ uint32_t expectedSource=0x304000;
  bool OriginalHumanInputActive(const OriginalSetupScene&,uint32_t frame,uint32_t ctl,uint32_t source){
-  return frame==4&&source==0x304000&&kernel::R32(ctl+0xA8)==source;
+  return frame==4&&source==expectedSource&&kernel::R32(ctl+0xA8)==source;
  }
  bool FinishOriginalHumanFrame(const OriginalSetupScene&,uint32_t){return calls==3;}
  uint32_t revoke=0,onRestore=0,onVerify=0;
@@ -71,7 +72,7 @@ struct Presentation {
  }
 };
 int main(){
- for(unsigned phase=0;phase<11;++phase)for(unsigned index=0;index<(phase<5?10u:14u);++index){
+ for(unsigned phase=0;phase<13;++phase)for(unsigned index=0;index<(phase<5?10u:phase<11?14u:48u);++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
   generations.clear();for(auto item:sizes)generations[item.first]=1;
@@ -90,7 +91,8 @@ int main(){
   const uint32_t blocks[]={0,v.actor,v.input,v.weapons,v.parts,v.owner,b.core,b.owner,b.physics,b.npcs};
   const auto fault=index<10?blocks[index]:0;
   if(phase>=5){
-   const uint32_t ctl=phase<8?s.p1Actor+0x4F0:0x180000;
+   const uint32_t ctl=phase>=11?s.p1Actor+(phase==11?0x4F0:0x800):
+    phase<8?s.p1Actor+0x4F0:0x180000;
    constexpr uint32_t input=0x190000,manager=0x200000,records=0x210000;
    sizes[ctl]=0xB0;sizes[input]=0x40;generations[ctl]=generations[input]=1;
    const auto set=[](uint32_t p,uint32_t x){kernel::G<uint32_t>(p)=x;};
@@ -106,6 +108,32 @@ int main(){
    if(phase<8){set(v.actor+0x4F0,0x250000);set(v.actor+0x598,input);}
    set(0x250000,0x260000);set(v.actor,0x28CFE0);
    set(0x28CFE0,0x260004);set(0x28CFF0,0x1E5FA0);
+   if(phase>=11){
+    // A world-owned link anywhere in the controller would mix two actors.
+    if(index<44){
+     const auto at=ctl+index*4;
+     if(index==42)set(input,at);
+     else{set(at,0x220000);set(0x220000,at);}
+    }else if(index==44)generations[ctl]=0; // core lifetime alone is insufficient
+    else if(index==45)set(v.actor+0x324,ctl+4);
+    else if(index==46){
+     const auto alias=ctl+4;
+     set(b.core+0x354,alias);set(v.actor+0x324,alias);
+     sizes[alias]=0xB0;generations[alias]=1;
+    }else{
+     const auto offset=ctl-s.p1Actor;
+     set(v.actor+offset,0x250000);
+     if(phase==11)set(v.actor+offset+0xA8,input);
+     else{set(ctl+0xA8,0);presentation.expectedSource=0;}
+     assert(io.EnterOwnedOriginalHumanContext(s)&&io.CallOriginalHumanUpdate(s,4));
+     assert(calls==3&&io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
+     assert(kernel::R32(ctl+0xA8)==(phase==11?input:0u));
+     continue;
+    }
+    assert(!io.EnterOwnedOriginalHumanContext(s));
+    assert(!calls&&kernel::R32(0x2D12B8)==b.owner&&kernel::R32(s.p1Actor)==0);
+    continue;
+   }
    if(index>=10){
     const auto revoked=index%2?input:ctl;
     if(index<12){

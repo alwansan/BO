@@ -1,0 +1,5 @@
+## 2026-12-23 UTC — بناء 357 واختبار التحكم المضمّن
+
+تطابق [البناء](https://github.com/alwansan/BO/actions/runs/51251223175) مع إعادة التجهيز من أرشيف c37e2cc وحده. [الهوية والفحوص](../evidence/2026-12-23-preview357-build.json). نجحت فحوص cc464a3: [UDP](https://github.com/alwansan/BO/actions/runs/51252104387)، [Android](https://github.com/alwansan/BO/actions/runs/51252104367)، [المصدر](https://github.com/alwansan/BO/actions/runs/51252104399)، [المسارات](https://github.com/alwansan/BO/actions/runs/51252104299). [المختبر](https://github.com/alwansan/BO/actions/runs/51253602173/job/158318635925) جارٍ، لا تكرره.
+
+يشير مرجع PC في `src/recomp_manual.c:2283–2292` إلى موضعي التحكم داخل الممثل، ويستخدم نطاق 0xB0 للاستدعاءات. يتحقق مزود SDK في `coop/prepare_original_system_lifetime.py` من بداية التخصيص وحجمه بالضبط. لا يثبت عمر المكوّن المضمّن بمجرد معرفة عمر الحاوية. حافظنا على طلب دليل مستقل ورفضنا التبادل الجزئي عند وجود روابط للعالم. [230 حالة معزولة](../evidence/2026-12-23-embedded-controller.json) و19 اختبار تجهيز. لا تغيير للفيلم أو تفعيل حي.

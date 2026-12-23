@@ -389,6 +389,25 @@ public:
   return owner()&&p==view_.owner&&n==0x16C0u&&storage_.Owns(p,n);
  }
 private:
+ // The selector is actor+324 (core+354). An embedded controller must
+ // exchange as a whole; a protected world link cannot follow the player.
+ bool controllerExchangeReady(uint32_t ctl)const noexcept{
+  uint32_t selected=0;
+  if(!actor_.Ready()||actor_.ProtectedWord(0x324u)||
+     !storage_.Read32(view_.actor+0x324u,selected)||selected!=ctl||
+     (ctl&3u)||!donorLive())return false;
+  const auto offset=ctl-(binding_.core+0x30u);
+  if(offset==0x4F0u||offset==0x800u){
+   for(uint32_t i=0;i<0xB0u;i+=4u)
+    if(actor_.ProtectedWord(offset+i))return false;
+   return true;
+  }
+  // An independently tracked external controller cannot alias scene or
+  // player storage. Never infer its generation from the enclosing core.
+  for(const auto& r:resources_)
+   if(ctl<uint64_t(r.address)+r.size&&r.address<uint64_t(ctl)+0xB0u)return false;
+  return true;
+ }
  bool EnterContext(const OriginalSetupScene& s,bool human){
   if(!match(s)||attempted_||poisoned_||!resourcesLive()||!actorIo_.Live())return false;
   attempted_=true;restored_=false;
@@ -408,6 +427,7 @@ private:
        !padBinding_.Resolve(*this,view_.input,s.peer,firstPad,extraPad))return false;
   }
   if(!resourcesLive()||!actor_.Prepare(actorIo_,binding_,view_.actor)||!resourcesLive())return false;
+  if(human&&!controllerExchangeReady(ctl))return false;
   if(source){
    if(!actor_.EnterActorOnly(actorIo_,source,view_.input,firstPad,extraPad))return false;
   }else if(!actor_.EnterActorOnly(actorIo_))return false;
