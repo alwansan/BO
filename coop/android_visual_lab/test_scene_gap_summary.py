@@ -47,6 +47,23 @@ class SceneGapTests(unittest.TestCase):
         self.assertIsNone(eye_gap_interval(self.before, snap(self.anchor, self.anchor)))
         self.assertIsNone(eye_gap_interval(self.before, snap(self.anchor, identity=(b"123", b"457", BOOT))))
 
+    def test_reset_detail_requires_parent_and_exclusive_distributed_bit(self):
+        from scene_gap_summary import eye_gap_interval
+        from world_windows import compare_eye_gaps, replay_counts, vulkan_counts
+        for n in range(2560):
+            valid = n <= 128 or (n // 256 in range(1, 9) and n % 256 in (*range(32, 64), *range(96, 128)))
+            after = snap(self.anchor, row(2, b"BO_EYE_GAP_S4_G8_W32_P2_Q8_R5_V%d" % n))
+            event = [[4, 8, 32, 2, 8, 5, n]]
+            self.assertEqual(eye_gap_interval(self.before, after), event if valid else None)
+            eye = compare_eye_gaps({"movement_gestures_sent": ["host"], "motion_gate": {
+                "movement_eye_gaps": {"host": {"host": event, "guest": []}}}})
+            counts = vulkan_counts(replay_counts(eye))["host"]
+            if valid:
+                self.assertEqual(counts["all"]["r4"], 1)
+                self.assertEqual(counts["all"], counts["deferred"])
+            else:
+                self.assertIsNone(counts)
+
     def test_pair_present_buckets_skip_crossing_and_reject_bad_masks(self):
         from scene_gap_summary import pair_present_interval
         def trace(*masks):

@@ -883,6 +883,14 @@ class MotionTests(unittest.TestCase):
                 "prepare-frame", "vulkan-submit", "submit-to-reset", "reset-frame", "after-reset",
                 "vulkan-distributed")])
 
+    def test_reset_frame_windows(self):
+        prefix = ["between-updates", "after-mod", "body-deferred", "backend-present",
+                  "prior-frame-wait", "prior-inner-present", "reset-frame"]
+        parts = ["reset-wait-value", "reset-queries", "reset-cleanup", "reset-distributed"]
+        self.check_native_eye_windows(
+            [b"4_G8_W32_P2_Q8_R4_V%d" % (32 + 256*n) for n in range(1, 9)],
+            [prefix + [p for i,p in enumerate(parts) if n & (1 << i)] for n in range(1, 9)])
+
     def test_prior_replay_windows(self):
         prefix = ["between-updates", "after-mod", "body-deferred", "backend-present", "prior-frame-wait"]
         self.check_native_eye_windows(

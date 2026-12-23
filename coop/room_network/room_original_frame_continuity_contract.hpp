@@ -81,6 +81,13 @@ public:
 struct OriginalVulkanMarks {
     uint64_t at[6]{};
     unsigned count=0;
+    uint64_t waitReturned=0,queriesDone=0;
+    unsigned resetCount=0;
+    void ResetMark(unsigned index,uint64_t time) noexcept {
+        if(count!=5 || index!=resetCount || index>=2){resetCount=3;return;}
+        (index?queriesDone:waitReturned)=time;
+        ++resetCount;
+    }
     void Mark(unsigned index,uint64_t time) noexcept {
         if(index!=count || index>=6){count=7;return;}
         at[count++]=time;
@@ -116,6 +123,19 @@ struct OriginalPresentReplay {
             const auto from=previous<start?start:previous;
             if(next>from && next-from>350u)bits|=1u<<i;
             previous=next;
+        }
+        // Keep the original phase mask even if the inner marks are incomplete.
+        if(bits&32u){
+            if(vk.resetCount!=2 || vk.waitReturned<vk.at[4] ||
+               vk.queriesDone<vk.waitReturned || vk.queriesDone>vk.at[5])return bits;
+            unsigned detail=0;
+            auto from=vk.at[4]<start?start:vk.at[4];
+            const uint64_t ends[]={vk.waitReturned,vk.queriesDone,vk.at[5]};
+            for(unsigned i=0;i<3;++i){
+                if(ends[i]>from && ends[i]-from>350u)detail|=1u<<i;
+                if(ends[i]>from)from=ends[i];
+            }
+            bits|=(detail?detail:8u)<<8;
         }
         return bits?bits:128u;
     }
@@ -194,7 +214,8 @@ public:
     void PresentQueue(uint64_t start,uint64_t submitted,uint64_t wait,uint64_t waited,
                       bool priorBatch,unsigned replay=0,unsigned vulkan=0) noexcept {
         replay_=replay<=16u?replay:0u;
-        vulkan_=vulkan<=128u?vulkan:0u;
+        const unsigned phases=vulkan&255u;
+        vulkan_=(vulkan<=128u || ((vulkan>>8)<=8u && phases<128u && (phases&32u)))?vulkan:0u;
         queueValid_=!queueSeen_ && priorBatch && presentStep_==1 && !entered_ &&
             presentStart_<=start && start<=submitted && submitted<=wait && wait<=waited;
         queueSeen_=true;

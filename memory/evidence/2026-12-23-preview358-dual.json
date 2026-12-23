@@ -1,0 +1,21 @@
+{
+  "date":"2026-12-23","version":358,"build":51258910092,"source":"26d099f8e25a9ef621690cc539db7684deec06ce",
+  "run":51261520308,"job":158344525591,"workflowNumber":163,"attempt":1,"conclusion":"success",
+  "lab":"92c15aa78a5aa69f8189f1bf6801f15bdde46f88","artifact":17635240085,
+  "reportedDigest":"sha256:baf790cda88d6d08261ba6ea01bbed0740def9a2dec791c626f1f9a67f236958",
+  "installedPairMatchesInput":true,"launcherSettleBoth":"observed_twice","chooserBoth":"picker after tap, no fallback or launcher Wait",
+  "bothImagesOpened":true,"discovery":"single","retried":false,"host":"HOSTING 2/4","guest":"JOINED 2/4","hostStartOnly":true,
+  "postStartSamples":24,"cinematicSkips":0,"sceneGrace":null,"grace13":null,"collectionIncompleteMarkerPresent":false,
+  "bothFinalSnapshots":"observed, same process, journal and native","bothResources":"both-types-same-folder",
+  "film":{"host":{"status":"observed","samples":19,"continuous":17},"guest":{"status":"no_film_marker","samples":19,"continuous":18},"both":"H0, D0/J0/K1/L7 throughout continuous intervals; shown entry, return and nonempty quad requests do not prove decoded image changes"},
+  "bothOrderedCommit":true,"bothPadsSample":14,"bothHeading150AndFacingHints":true,
+  "positioning":["forward","forward2","forward3","turn1","turn2","turn3","turn4"],
+  "movementOrder":["host","guest"],"reciprocalBaselines":[0,0],"baselineAttempts":[3,3],"movementClipsInside":12,
+  "endpointsByViewerHostGuest":{"hostMove":[["alignment-legs-boots","absent"],["alignment-legs-boots","absent"]],"guestMove":[["alignment-legs","absent"],["absent","absent"]]},
+  "passiveBackgroundBoth":"missing-pose","passiveShiftBoth":false,"settle":[["absent","absent"],["absent","silhouette"],["silhouette","silhouette"]],
+  "fireSent":false,"sourceReceiptRepeatWindows":11,"windows":11,
+  "movementPresent":{"host":{"noRequest":3,"total":13},"guest":{"noRequest":18,"total":32},"notComposed":0,"noSwapImage":0},
+  "slow":{"host":{"samples":22,"Q8":13,"R4Only":10,"R5":1,"R16":2,"V32":11,"deferredQ8":9,"deferredV32":8},"guest":{"samples":16,"Q8":2,"R16":2,"R4":0}},
+  "limits":"No screenshot-specific cause, no split inside ResetFrame on 358. Settling cannot replace endpoints. No verified independent motion or shared combat.",
+  "sharedGameplayVerified":false
+}

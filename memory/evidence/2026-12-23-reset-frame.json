@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-23","base":"34dfdb43a856ed26265f580b96224ec4fe4fff80","basePassed":[51265145226,51265145297,51265145298,51265145229],
+  "local":{"visual":236,"maskCases":2560,"historicalOutputsUnchanged":17,"staging":19,"asanUbsan":true},
+  "mergeOrder":["2026-12-23-scripted-controller.json#mergeOrder","2026-12-23-reset-frame.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_frame_continuity_contract.hpp":"2b516aee669936f780bf34520f9b86fe031b343ca7ee30e7f64e418887048589","native/vulkan.cpp":"237d6ace1ead8de43ac9dd91468adec12864213d82e8fe844666ec779376757a"},
+  "localManifest":"d65e713c3fa0990c8e179926689601075dd574516d160ab851a1c7676168cdbf","paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "mask":"Keep V low byte. With V32 only, high byte 1 through WaitValue, 2 query and preview processing, 4 cleanup, 8 distributed exclusively. Missing or contradictory marks retain low byte only.",
+  "limits":"Worker wall time clipped to the prior batch wait. Includes scheduling. No wait, fence or frame slot changes. Not measured in Preview358.",
+  "sharedGameplayVerified":false
+}

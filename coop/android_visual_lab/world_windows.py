@@ -16,7 +16,13 @@ MARKERS = {
 REPLAY_PARTS = ("before-prior-replay", "prior-replay", "prior-inner-present",
                 "after-prior-present", "replay-distributed")
 VULKAN_PARTS = ("before-acquire", "acquire-image", "prepare-frame", "vulkan-submit",
-                "submit-to-reset", "reset-frame", "after-reset", "vulkan-distributed")
+                "submit-to-reset", "reset-frame", "after-reset", "vulkan-distributed",
+                "reset-wait-value", "reset-queries", "reset-cleanup", "reset-distributed")
+
+
+def valid_vulkan_mask(mask):
+    phases = mask & 255
+    return 0 <= mask <= 128 or (1 <= mask >> 8 <= 8 and phases < 128 and bool(phases & 32))
 
 
 def markers(window):
@@ -97,7 +103,7 @@ def compare_eye_gaps(summary):
                                 return None
                             if len(event) == 7:
                                 vulkan = event[6]
-                                if not 0 <= vulkan <= 128 or (vulkan and not replay & 4):
+                                if not valid_vulkan_mask(vulkan) or (vulkan and not replay & 4):
                                     return None
                 if len(event) >= 3:
                     wait = event[2]

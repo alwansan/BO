@@ -1152,6 +1152,11 @@ int main() {
             order=[marks[0],'AcquireImage(index)',marks[1],'DrawFrame(t, index)',marks[2],
                    'Submit(false, shown)',marks[3],'vkQueuePresentKHR(',marks[4],'ResetFrame(next)',marks[5]]
             self.assertEqual(sorted(order,key=vk.index),order)
+            reset=(root/'native/vulkan.cpp').read_text().split('void VulkanBackend::ResetFrame(',1)[1].split('\n}',1)[0]
+            order=['WaitValue(f.value);','ResetMark(0, SDL_GetTicks())','if (f.bodyQuery)',
+                   'FinishPreview(sample)','ResetMark(1, SDL_GetTicks())','for (Image& im : f.images)', 'vkResetDescriptorPool(']
+            self.assertEqual(sorted(order,key=reset.index),order)
+            self.assertEqual(reset.count('WaitValue('),1)
             self.assertIn('void blackcoop::DrawOriginalModHumans(',sdkdraw)
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)
             self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock,',sdkdraw)

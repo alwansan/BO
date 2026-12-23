@@ -11,6 +11,20 @@ static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool 
     return c.ObserveCompletedFrame(p,p,fresh);
 }
 int main(){
+    for(unsigned mask=0;mask<8;++mask){
+        OriginalPresentReplay r{9,100,120,120};
+        for(unsigned i=0;i<5;++i)r.vk.Mark(i,120);
+        for(unsigned i=0;i<3;++i){
+            r.returned+=350u+((mask>>i)&1u);
+            if(i<2)r.vk.ResetMark(i,r.returned);
+        }
+        r.vk.Mark(5,r.returned);
+        assert(r.VulkanOverlap(9,120,r.returned)==(32u|((mask?mask:8u)<<8)));
+        assert(r.VulkanOverlap(9,r.vk.waitReturned,r.returned)==(32u|((mask&6u?mask&6u:8u)<<8)));
+        auto bad=r;bad.vk.resetCount=1;assert(bad.VulkanOverlap(9,120,r.returned)==32u);
+        bad=r;bad.vk.queriesDone=119;assert(bad.VulkanOverlap(9,120,r.returned)==32u);
+        bad=r;bad.vk.ResetMark(1,120);assert(bad.VulkanOverlap(9,120,r.returned)==32u);
+    }
     for(unsigned mask=0;mask<128;++mask){
         OriginalPresentReplay r{9,100,120,120};
         for(unsigned i=0;i<7;++i){

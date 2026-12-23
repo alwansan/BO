@@ -1125,6 +1125,9 @@ namespace audio {''',audio_file)
                              '    ResetFrame(next);')):
         vk=once(vk,call,f'    blackcoop::LocalVulkanMarks().Mark({2*i}, SDL_GetTicks());\n'
                 +call+f'\n    blackcoop::LocalVulkanMarks().Mark({2*i+1}, SDL_GetTicks());',vk_file)
+    for i,call in enumerate(('    WaitValue(f.value);','    for (Image& im : f.images) Destroy(im);')):
+        mark=f'    blackcoop::LocalVulkanMarks().ResetMark({i}, SDL_GetTicks());'
+        vk=once(vk,call,call+'\n'+mark if i==0 else mark+'\n'+call,vk_file)
     pending[vk_file]=vk
     touch_file='native/touch.cpp'
     touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')
