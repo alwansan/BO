@@ -141,6 +141,7 @@ class OriginalHumanControllerSource final {
  const std::thread::id thread_=std::this_thread::get_id();
  uint32_t ctl_=0,first_=0,extra_=0;
  uint64_t cg_=0,fg_=0,eg_=0;
+ const uint32_t* sourceWord_=nullptr;
  bool entered_=false,poisoned_=false;
  bool owner()const noexcept{return thread_==std::this_thread::get_id();}
  template<class IO>bool live(IO& io)const{
@@ -170,12 +171,20 @@ public:
   if(!word||!live(io)||!io.Read32(ctl+0xA8u,current)||current!=first||!live(io))return false;
   // Once touched, a throwing readback must not permit a second swap.
   poisoned_=true;
+  sourceWord_=word;
   *word=first?extra:0u;entered_=true;
   if(!io.Read32(ctl+0xA8u,current)||current!=(first?extra:0u)||!live(io))return false;
   poisoned_=false;
   return true;
  }
- template<class IO>bool Restore(IO& io){
+  template<class IO>bool Active(IO& io,uint32_t ctl,uint32_t extra,uint32_t source)const{
+   if(!owner()||!entered_||poisoned_||ctl!=ctl_||extra!=extra_||
+      source!=(first_?extra_:0u)||!live(io))return false;
+   uint32_t current=0;
+   return io.MapControllerSource(ctl_)==sourceWord_&&live(io)&&
+    io.Read32(ctl_+0xA8u,current)&&current==source&&live(io)&&entered_&&!poisoned_;
+  }
+  template<class IO>bool Restore(IO& io){
   if(!owner()||!entered_||poisoned_)return false;
   // Restoration is single-use even if a provider throws before the write.
   poisoned_=true;
@@ -183,7 +192,7 @@ public:
   const auto expected=first_?extra_:0u;
   if(!live(io)||!io.Read32(ctl_+0xA8u,current)||current!=expected||!live(io))return false;
   auto* word=io.MapControllerSource(ctl_);
-  if(!word||!live(io)||!io.Read32(ctl_+0xA8u,current)||current!=expected||!live(io))return false;
+  if(word!=sourceWord_||!live(io)||!io.Read32(ctl_+0xA8u,current)||current!=expected||!live(io))return false;
   *word=first_;
   if(!io.Read32(ctl_+0xA8u,current)||current!=first_||!live(io))return false;
   entered_=poisoned_=false;return true;

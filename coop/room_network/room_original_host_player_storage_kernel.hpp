@@ -418,27 +418,45 @@ public:
      !Read32(cv,cf)||!Read32(av,af)||!Read32(av+0x10u,post)||
      post!=0x1E5FA0u||!dispatch::Find(cf)||!dispatch::Find(af)||
      !dispatch::Find(post))return false;
-   if(!padBinding_.Active(*this,view_.input,s.peer)||
+    const auto controllerGeneration=ControllerGeneration(ctl);
+    if(!controllerGeneration||!padBinding_.Active(*this,view_.input,s.peer)||
       !EnterControllerSource(s,ctl)||
      !Read32(ctl+0xA8u,source)||
      !presentation_.OriginalHumanInputActive(s,frame,ctl,source)||
      !camera_.Active(cameraIo_))return false;
-   // Exact thiscall ABI: controller receives ESI=actor; actor methods
+    // Controller callbacks can retire a binding before the next virtual call.
+    // Embedded sources are restored with the actor, outside controllerSource_.
+    const auto current=[&]{
+     uint32_t actual=0,table=0,method=0,tail=0;
+     if(!presentation_.OriginalContextActive(s)||!camera_.Active(cameraIo_)||
+        !padBinding_.Active(*this,view_.input,s.peer)||
+        ControllerGeneration(ctl)!=controllerGeneration||
+        !Read32(s.p1Actor,table)||table!=av||!Read32(av,method)||method!=af||
+        !Read32(av+0x10u,tail)||tail!=post||!Read32(ctl,table)||table!=cv||
+        !Read32(cv,method)||method!=cf)return false;
+     if(controllerSource_.Entered()){
+      if(!controllerSource_.Active(*this,ctl,view_.input,source))return false;
+     }else if(source!=view_.input||!Read32(ctl+0xA8u,actual)||actual!=source||
+              !donorInputGeneration_||InputGeneration(donorInput_)!=donorInputGeneration_||
+              !actor_.ExchangedWord(ctl+0xA8u))return false;
+     return ControllerGeneration(ctl)==controllerGeneration;
+    };
+    if(!current())return false;
+    // Exact thiscall ABI: controller receives ESI=actor; actor methods
    // receive dt bits on the stack. All calls isolate original CPU context.
    const OriginalHumanUpdateDispatch humanDispatch(s.p1Actor);
    X86Context c=ctx_;
   c.eax=c.edx=c.ebx=c.edi=0;c.ecx=ctl;c.esi=s.p1Actor;
-  (void)kernel::CallGuest(c,cf,{});
-  if(!presentation_.OriginalContextActive(s)||!camera_.Active(cameraIo_))return false;
+   (void)kernel::CallGuest(c,cf,{});
+   if(!current())return false;
   c=ctx_;c.eax=c.edx=c.ebx=c.esi=c.edi=0;c.ecx=s.p1Actor;
-  (void)kernel::CallGuest(c,af,{dt});
-  if(!presentation_.OriginalContextActive(s)||!camera_.Active(cameraIo_))return false;
+   (void)kernel::CallGuest(c,af,{dt});
+   if(!current())return false;
   c=ctx_;c.eax=c.edx=c.ebx=c.esi=c.edi=0;c.ecx=s.p1Actor;
   (void)kernel::CallGuest(c,post,{dt});
   // Original FX aging and use/pickup context are part of the provider,
   // not new bot AI logic. Do not mark a human frame complete without them.
-  return presentation_.OriginalContextActive(s)&&camera_.Active(cameraIo_)&&
-    presentation_.FinishOriginalHumanFrame(s,frame)&&camera_.Active(cameraIo_);
+   return current()&&presentation_.FinishOriginalHumanFrame(s,frame)&&current();
  }
  bool RestoreOriginalP1(const OriginalSetupScene& s){
   if(!match(s)||!attempted_||poisoned_)return false;

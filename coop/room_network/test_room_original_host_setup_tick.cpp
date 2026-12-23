@@ -274,6 +274,22 @@ int main(){
    bool OwnsHumanInput(uint32_t p){return owned&&p==0x800000u;}
    uint32_t* MapControllerSource(uint32_t p){return p==0x700000u?&source:nullptr;}
   } io;
+  {
+   struct Redirect:SourceIO {
+    uint32_t unrelated=0x800000u;
+    bool redirect=false;
+    uint32_t* MapControllerSource(uint32_t p){
+     return redirect?&unrelated:SourceIO::MapControllerSource(p);
+    }
+   } probe;
+   OriginalHumanControllerSource test;
+   assert(test.Enter(probe,0x700000u,0x800000u));
+   assert(test.Active(probe,0x700000u,0x800000u,0x800000u));
+   probe.redirect=true;
+   assert(!test.Active(probe,0x700000u,0x800000u,0x800000u));
+   assert(!test.Restore(probe)&&test.Quarantined());
+   assert(probe.unrelated==0x800000u&&probe.source==0x800000u);
+  }
   for(unsigned read=2;read<=6;++read)for(unsigned fault=0;fault<5;++fault){
    SourceIO probe;probe.revokeAt=read;probe.fault=fault;
    OriginalHumanControllerSource test;
@@ -298,10 +314,13 @@ int main(){
   assert(scope.Restore(io)&&io.source==0x600000u);
   io.source=0;
   assert(scope.Enter(io,0x700000u,0x800000u)&&io.source==0);
+  assert(scope.Active(io,0x700000u,0x800000u,0));
+  assert(!scope.Active(io,0x700000u,0x800000u,0x800000u));
   assert(scope.Restore(io)&&io.source==0);
   io.source=0x600000u;
   assert(scope.Enter(io,0x700000u,0x800000u));
   ++io.firstGen;
+  assert(!scope.Active(io,0x700000u,0x800000u,0x800000u));
   assert(!scope.Restore(io)&&scope.Quarantined()&&io.source==0x800000u);
  }
  {

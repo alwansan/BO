@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-23","base":"c032f46c641646459945cfc72fa3764eb56241db",
+  "basePassed":[51247846992,51247847186,51247847149,51247847414],
+  "regression":"Redirected controller source mapping changed an unrelated word before the failed readback on the base.",
+  "local":{"staging":19,"setupTickAsanUbsan":true,"isolatedCallbackGuard":{"positive":2,"revoked":22}},
+  "mergeOrder":["2026-12-23-p1-readback.json#mergeOrder","2026-12-23-controller-readback.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_setup_tick.hpp":"f50560155ccb625db582b62a84d00774fe897816ad00f6f5935bdc98b348a40a","src/coop/room_original_host_player_storage_kernel.hpp":"e7a869e10674e545d3627da87fb92a29450dee5dc3b84d374eff054c9b390156"},
+  "localManifest":"b85d69c760d1088eac9db03a0cfc3e6f07eca4fda69ae9288e3de2ce0660398b",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Synthetic IO and extracted guard only. No production actor, allocator lifetime, input or game callback activation.",
+  "sharedGameplayVerified":false
+}
