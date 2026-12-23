@@ -1292,6 +1292,8 @@ def bootstrap_result(report, result, summary, role):
               "picker_observed", "picker_observed_after_action", "launch_immersive_tap")
     error = data.get("error")
     hints[role] = {key: data.get(key) is True for key in fields}
+    if data.get("launcher_settle") in ("observed_twice", "other", "unconfirmed", "blocked"):
+        hints[role]["launcher_settle"] = data["launcher_settle"]
     if hints[role]["fixture_launcher_wait_attempted"]:
         hints[role]["fixture_launcher_wait_sent"] = data.get("fixture_launcher_wait_sent") is True
     if hints[role]["chooser_tap_attempted"]:

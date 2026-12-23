@@ -127,6 +127,47 @@ def fixture_import_wait(xml, package, serial, adb, summary):
     return _fixture_wait(xml, serial, adb, summary, "fixture_import_wait", import_wait_target)
 
 
+def paired_launcher_settle(package, serial, adb, summary):
+    """Observe HOME after settings force-stop, before starting another activity."""
+    if (package != "org.bocoop.black.roomnet" or summary.get("chooser_tap_attempted")
+            or summary.get("picker_observed") or summary.get("iso_filename_selected") is not False
+            or "launcher_settle" in summary):
+        return
+    from ui_capture import fresh_ui_xml
+    require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
+    summary["launcher_settle"] = "unconfirmed"
+    previous = None
+    for sample in range(4):
+        if sample:
+            time.sleep(1)
+        try:
+            xml = fresh_ui_xml(adb, "bo-home", attempts=1)
+        except RuntimeError:
+            previous = None
+            continue
+        nodes = list(ET.fromstring(xml).iter("node"))
+        owners = {n.get("package") for n in nodes}
+        if fixture_launcher_wait_target(xml):
+            # Share the existing pre-chooser Wait budget. No restart or
+            # second tap if the same dialog persists.
+            if sample == 3:
+                summary["launcher_settle"] = "blocked"
+                raise RuntimeError("Persistent launcher dialog before settings relaunch")
+            fixture_launcher_wait(xml, package, serial, adb, summary)
+            previous = None
+            continue
+        if not nodes:
+            previous = None
+            continue
+        if owners not in ({"com.google.android.apps.nexuslauncher"}, {"com.android.launcher3"}):
+            summary["launcher_settle"] = "other"
+            return
+        if owners == previous:
+            summary["launcher_settle"] = "observed_twice"
+            return
+        previous = owners
+
+
 def _fixture_wait(xml, serial, adb, summary, key, find_target):
     if summary.get(key + "_attempted"):
         return False
@@ -534,6 +575,8 @@ def run(args):
             summary["guest_look_verified"] = args.guest_look
             summary["original_skip_intros_fixture_setting_verified"] = True
             summary["provider_step"] = "settings-relaunch"
+            if args.paired_render:
+                paired_launcher_settle(args.package, args.serial, adb, summary)
             launch_activity(adb, private, summary, args.package, activity)
             time.sleep(5)
         summary["provider_step"] = "picker-ui"

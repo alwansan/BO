@@ -344,6 +344,44 @@ class VisualRunnerTests(unittest.TestCase):
             self.assertNotIn("fixture_picker_launcher_wait_sent", report)
             adb.assert_called_once_with("shell", "getprop", "ro.kernel.qemu")
 
+    @patch("runner.time.sleep")
+    def test_paired_launcher_settle_shares_wait_budget(self, sleep):
+        from unittest.mock import Mock
+        from runner import paired_launcher_settle, fixture_launcher_wait
+        home = '<hierarchy><node package="com.google.android.apps.nexuslauncher"/></hierarchy>'
+        wait = ('<hierarchy><node package="android" resource-id="android:id/alertTitle" '
+                'text="Pixel Launcher isn&apos;t responding"/><node package="android" '
+                'resource-id="android:id/aerr_wait" text="Wait" bounds="[10,20][30,40]" '
+                'enabled="true" clickable="true"/></hierarchy>')
+        app, serial = "org.bocoop.black.roomnet", "emulator-5554"
+        for sequence, expected, taps in [
+                ([wait, wait, home, home], "observed_twice", 1),
+                ([wait, home, home, home], "observed_twice", 0),
+                ([wait, wait, wait, home, home], "observed_twice", 1),
+                ([wait] * 5, "blocked", 1),
+                ([home, RuntimeError(), home, home], "observed_twice", 0),
+                ([home, "<hierarchy/>", home, "<hierarchy/>"], "unconfirmed", 0),
+                ([wait.replace("Pixel Launcher", "BLACK")], "other", 0)]:
+            adb = Mock(return_value=b"1")
+            report = dict(iso_filename_selected=False)
+            with patch("ui_capture.fresh_ui_xml", side_effect=sequence) as fresh:
+                if expected == "blocked":
+                    with self.assertRaises(RuntimeError):
+                        paired_launcher_settle(app, serial, adb, report)
+                else:
+                    paired_launcher_settle(app, serial, adb, report)
+                paired_launcher_settle(app, serial, adb, report)
+                self.assertEqual(fresh.call_count, len(sequence))
+                self.assertEqual(report["launcher_settle"], expected)
+                if taps:
+                    self.assertFalse(fixture_launcher_wait(wait, app, serial, adb, report))
+                self.assertEqual(sum(c.args[1:2] == ("input",) for c in adb.call_args_list), taps)
+        adb = Mock(return_value=b"1")
+        paired_launcher_settle(app, serial, adb, dict(iso_filename_selected=False, chooser_tap_attempted=True))
+        adb.assert_not_called()
+        with self.assertRaises(ValueError):
+            paired_launcher_settle(app, "phone", adb, dict(iso_filename_selected=False))
+
     def test_root_reset_selects_only_actual_recent_drawer_row(self):
         xml = '<hierarchy><node package="picker" resource-id="picker:id/breadcrumb_text" text="Recent" bounds="[1,2][3,4]"/><node package="picker" resource-id="android:id/title" text="Recent" bounds="[10,20][30,40]"/></hierarchy>'
         self.assertEqual(drawer_entry_target(xml, {"picker"}, "Recent"), (20, 30))

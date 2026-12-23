@@ -33,6 +33,27 @@ int main(){
  assert(mem::Commit(page,0x1000));
  assert(!mem::CoopSystemAllocationGeneration(page,0x1000));
  mem::FreeSystem(page);
+ // The original selector can point inside core+0x30. Neither that actor
+ // nor its pad/script controller is an independent SDK allocation.
+ constexpr uint32_t coreBytes=0x5CC0u;
+ auto core=mem::AllocSystem(coreBytes);
+ assert(core);
+ const auto coreGeneration=mem::CoopSystemAllocationGeneration(core,coreBytes);
+ assert(coreGeneration);
+ const auto actor=core+0x30u;
+ assert(!mem::CoopSystemAllocationGeneration(actor,bytes));
+ for(auto offset:{0x4F0u,0x800u}){
+  assert(!mem::CoopSystemAllocationGeneration(actor+offset,0xB0u));
+  assert(!mem::CoopContiguousAllocationGeneration(actor+offset,0xB0u));
+ }
+ auto external=mem::AllocSystem(0xB0u);
+ assert(external);
+ const auto externalGeneration=mem::CoopSystemAllocationGeneration(external,0xB0u);
+ assert(externalGeneration&&externalGeneration!=coreGeneration);
+ mem::FreeSystem(external);
+ assert(!mem::CoopSystemAllocationGeneration(external,0xB0u));
+ assert(mem::CoopSystemAllocationGeneration(core,coreBytes)==coreGeneration);
+ mem::FreeSystem(core);
  // Actual contiguous physical memory allocator: exact canonical base,
  // no interior/write-combine alias and a new generation after address reuse.
  constexpr uint32_t bankBytes=0x2DF000u;
