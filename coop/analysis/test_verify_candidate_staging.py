@@ -6,10 +6,38 @@ import unittest
 from pathlib import Path
 import zipfile
 
-from verify_candidate_staging import expected_hashes, manifest_sha256, verify
+from verify_candidate_staging import expected_hashes, manifest_sha256, room14_identity, verify
 
 
 class CandidateStagingTest(unittest.TestCase):
+    def test_rebuilt_image_identity(self):
+        pin = "a"*40
+        apk = dict(apk_sha256="b"*64, apk_bytes=123)
+        base = dict(candidate={"sha1": pin}, existing_compile_image_sha1="c"*40,
+                    matches_existing_compile_image=False, runtime_compatible=None,
+                    room_wire_version=14, room_profile=14, package="org.bocoop.black.roomnet",
+                    apk_built=True, probe_jni_export_verified=True, debug_signature_verified=True,
+                    package_and_activity_verified=True, no_original_assets_in_apk=True,
+                    iso_modified=False, shared_campaign_verified=False, **apk)
+
+        def check(**changes):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                z.writestr("candidate-identity.json", json.dumps(base | changes))
+            data = buf.getvalue()
+            return room14_identity(data, "sha256:"+hashlib.sha256(data).hexdigest(), pin, "c"*40)
+
+        self.assertEqual(check(), apk)
+        for key, value in base.items():
+            if type(value) is bool:
+                with self.assertRaises(ValueError):
+                    check(**{key: not value})
+        for changes in (dict(candidate={"sha1": "d"*40}), dict(existing_compile_image_sha1=pin),
+                        dict(apk_sha256="a"*63), dict(apk_bytes=True), dict(room_profile=14.0),
+                        dict(package="other"), dict(room_wire_version=13)):
+            with self.assertRaises(ValueError):
+                check(**changes)
+
     def test_merge_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

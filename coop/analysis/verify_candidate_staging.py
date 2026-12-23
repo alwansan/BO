@@ -40,14 +40,40 @@ def manifest_sha256(staged):
     return hashlib.sha256(canonical).hexdigest()
 
 
-def verify(archive, digest, log, expected, *, local_manifest=None):
-    """Return aggregate counts only. Never extract or print the private report."""
+def _report(archive, digest):
     if "sha256:" + hashlib.sha256(archive).hexdigest() != digest:
         raise ValueError("metadata archive digest mismatch")
     with zipfile.ZipFile(io.BytesIO(archive)) as files:
         if files.namelist().count("candidate-identity.json") != 1:
             raise ValueError("ambiguous candidate identity")
-        report = json.loads(files.read("candidate-identity.json"), object_pairs_hook=unique)
+        return json.loads(files.read("candidate-identity.json"), object_pairs_hook=unique)
+
+
+def room14_identity(archive, digest, candidate_sha1, previous_sha1):
+    """Validate the room workflow's rebuilt image, independent of the older compile image."""
+    report = _report(archive, digest)
+    if (not re.fullmatch("[0-9a-f]{40}", candidate_sha1)
+            or not re.fullmatch("[0-9a-f]{40}", previous_sha1)
+            or report["candidate"]["sha1"] != candidate_sha1
+            or report["existing_compile_image_sha1"] != previous_sha1
+            or report["matches_existing_compile_image"] is not (candidate_sha1 == previous_sha1)):
+        raise ValueError("candidate image mismatch")
+    if (report["package"] != "org.bocoop.black.roomnet"
+            or any(type(report[k]) is not int or report[k] != 14
+                   for k in ("room_wire_version", "room_profile"))
+            or any(report[k] is not True for k in (
+                "apk_built", "probe_jni_export_verified", "debug_signature_verified",
+                "package_and_activity_verified", "no_original_assets_in_apk"))
+            or report["iso_modified"] is not False or report["shared_campaign_verified"] is not False
+            or type(report["apk_bytes"]) is not int or report["apk_bytes"] <= 0
+            or not re.fullmatch("[0-9a-f]{64}", report["apk_sha256"])):
+        raise ValueError("unexpected room APK metadata")
+    return {k: report[k] for k in ("apk_sha256", "apk_bytes")}
+
+
+def verify(archive, digest, log, expected, *, local_manifest=None):
+    """Return aggregate counts only. Never extract or print the private report."""
+    report = _report(archive, digest)
     packaging = report["changed_packaging"]
     sdk = report["sdk_resource_witness"]
     paths = [*packaging, *sdk]
