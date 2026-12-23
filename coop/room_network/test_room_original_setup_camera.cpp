@@ -72,7 +72,8 @@ struct Presentation {
  }
 };
 int main(){
- for(unsigned phase=0;phase<13;++phase)for(unsigned index=0;index<(phase<5?10u:phase<11?14u:phase==11?48u:61u);++index){
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4};
+ for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
   generations.clear();for(auto item:sizes)generations[item.first]=1;
@@ -91,8 +92,8 @@ int main(){
   const uint32_t blocks[]={0,v.actor,v.input,v.weapons,v.parts,v.owner,b.core,b.owner,b.physics,b.npcs};
   const auto fault=index<10?blocks[index]:0;
   if(phase>=5){
-   const uint32_t ctl=phase>=11?s.p1Actor+(phase==11?0x4F0:0x800):
-    phase<8?s.p1Actor+0x4F0:0x180000;
+   const uint32_t ctl=phase==12?s.p1Actor+0x800:
+    (phase<8||phase==11)?s.p1Actor+0x4F0:0x180000;
    constexpr uint32_t input=0x190000,manager=0x200000,records=0x210000;
    sizes[ctl]=phase==12?0xE0:0xB0;sizes[input]=0x40;generations[ctl]=generations[input]=1;
    const auto set=[](uint32_t p,uint32_t x){kernel::G<uint32_t>(p)=x;};
@@ -108,6 +109,17 @@ int main(){
    if(phase<8){set(v.actor+0x4F0,0x250000);set(v.actor+0x598,input);}
    set(0x250000,0x260000);set(v.actor,0x28CFE0);
    set(0x28CFE0,0x260004);set(0x28CFF0,0x1E5FA0);
+   if(phase==13){
+    // A valid generation cannot make the extra weapon block a donor input.
+    const uint32_t aliases[]={v.weapons,ctl+0xA8u,ctl-0x3Cu,v.input+4u};
+    const auto alias=aliases[index];
+    sizes[alias]=0x40;generations[alias]=1;
+    set(ctl+0xA8,alias);
+    assert(!io.EnterOwnedOriginalHumanContext(s));
+    assert(!calls&&kernel::R32(v.input+12)==manager+0x98);
+    assert(kernel::R32(0x2D12B8)==b.owner&&kernel::R32(s.p1Actor)==0);
+    continue;
+   }
    if(phase>=11){
     // A world-owned link anywhere in the controller would mix two actors.
     const auto words=sizes.at(ctl)/4;

@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-23","base":"6ddb3033bee11a49b082ce978279eab5b349af98",
+  "arm64":{"run":51299767975,"job":158471552400,"attempt":1,"conclusion":"success","jni":true,"syntheticSceneGap":true,"syntheticGate":true},
+  "preview359":{"run":51300520379,"attempt":1,"observer":158474133337,"source":"6ddb3033bee11a49b082ce978279eab5b349af98","lastObserved":"in_progress","staging":"2026-12-23-reset-frame.json#mergeOrder","includesDonorInputFix":false,"certificateContinuity":true},
+  "regression":"Human context entry accepted the extra weapon block as donor input on the base. Both have size 0x40 and valid allocation generations.",
+  "local":{"asanUbsanCases":247,"rejectedBeforePadBinding":["weapon block","controller source word","controller start overlap","extra input interior"],"staging":19,"verifier":3},
+  "mergeOrder":["2026-12-23-reset-frame.json#mergeOrder","2026-12-23-donor-input.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"6b37596c31560c433b630da4fe8cb39eafad6acc8bed85e2ac372f0685e57025"},
+  "localManifest":"1eeef537796964ad41e445a5c8f189974683981e2d57162d7493bf49013ef081",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Synthetic storage; requires independent aligned input outside all nine resource spans and controller. Original heap ownership and teardown unverified. No production activation.",
+  "sharedGameplayVerified":false
+}

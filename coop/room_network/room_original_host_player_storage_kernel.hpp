@@ -261,6 +261,15 @@ template<class Presentation>class OriginalSetupKernelIO final {
  uint32_t controllerBytes(uint32_t ctl)const noexcept{
   return ctl==binding_.core+0x30u+0x800u?0xE0u:0xB0u;
  }
+ bool independentDonorInput(uint32_t source,uint32_t ctl)const noexcept{
+  if(!source)return true; // Scripted controller without an input source.
+  const auto overlaps=[source](uint32_t address,uint32_t bytes){
+   return source<uint64_t(address)+bytes&&address<uint64_t(source)+0x40u;
+  };
+  if((source&3u)||overlaps(ctl,controllerBytes(ctl)))return false;
+  for(const auto& r:resources_)if(overlaps(r.address,r.size))return false;
+  return true;
+ }
  bool donorLive()const noexcept{
   if(!donorControllerGeneration_)return true; // Setup has no input exchange.
   uint32_t ctl=0;
@@ -422,12 +431,12 @@ private:
   if(!presentation_.CanEnterOriginal(s)||!resourcesLive()||!actorIo_.Live())return false;
   if(human){
    if(!Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,controllerBytes(ctl))||
-      !Read32(ctl+0xA8u,source))return false;
+       !Read32(ctl+0xA8u,source)||!independentDonorInput(source,ctl))return false;
     donorController_=ctl;
     donorControllerGeneration_=lifetime_(ctl,controllerBytes(ctl));
     donorInput_=source;
     donorInputGeneration_=source?InputGeneration(source):0;
-    if(!donorControllerGeneration_||(source&&(!donorInputGeneration_||source==view_.input))||
+     if(!donorControllerGeneration_||(source&&!donorInputGeneration_)||
        !donorLive()||!padBinding_.Bind(*this,view_.input,s.peer)||
        !padBinding_.Resolve(*this,view_.input,s.peer,firstPad,extraPad))return false;
   }
