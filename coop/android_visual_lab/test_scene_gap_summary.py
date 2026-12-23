@@ -364,6 +364,27 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(trace(*([pulse]*10))[key], [0]*8)
         self.assertEqual(trace(pulse.replace(b"C4", b"C3")), {"status": "invalid_film_trace"})
 
+    def test_vblank_sequence_and_callback_masks(self):
+        from scene_gap_summary import summarize_film_interval
+        start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        old = b"BO_FILM_SAMPLE_C4_V3_F0_T2_M4_B0_A3_S0_D0_I0_H0_J0"
+        def trace(*items):
+            return summarize_film_interval(self.before, snap(self.anchor,
+                *(row(i+2, v) for i, v in enumerate((start, *items)))), include_last=True)
+        first = old+b"_K15"
+        for mask in range(16):
+            report = trace(first, old+b"_K%d" % mask)
+            self.assertEqual(report["playing_vblank_mask_tail"], [mask])
+            self.assertEqual(report["playing_vblank_intervals"], {
+                "intervals": 1, "unit-step": mask & 1, "nonunit-step": (mask >> 1) & 1,
+                "callback-entry": (mask >> 2) & 1, "callback-return": mask >> 3})
+            self.assertEqual(report["playing_bink_intervals"], {})
+        for gap in (start, old, first.replace(b"F0", b"F1")):
+            self.assertNotIn("playing_vblank_intervals", trace(first, gap, first))
+        for suffix in (b"_K", b"_K16", b"_K00", b"_K1_K2"):
+            self.assertEqual(trace(first, old+suffix), {"status": "invalid_film_trace"})
+        self.assertEqual(trace(*([first]*11))["playing_vblank_mask_tail"], [15]*8)
+
     def test_film_source_and_generated_bink_bindings(self):
         from scene_gap_summary import summarize_film_interval
         start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"

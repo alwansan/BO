@@ -420,7 +420,17 @@ SKIP_VIDEO = '''void SkipVideo(X86Context&, uint8_t*) {
 def observe_skip_video(text, name):
     # Count only completed stock vblank writes. Do not reread guest memory.
     write = '        W32(kDevice + XDK_CDevice_VBlankCount, count);\n'
-    text = once(text, write, write + '        roomVblankPulses.fetch_add(1u, std::memory_order_relaxed);\n', name)
+    loop = 'void VerticalBlank(X86Context& ctx) {\n'
+    text = once(text, loop, loop + '    uint32_t previousCount = 0;\n    bool seenCount = false;\n', name)
+    text = once(text, write, write + '''        roomVblankPulses.fetch_add(1u, std::memory_order_relaxed);
+        if (seenCount) roomBlankEvents.fetch_or(count == previousCount + 1u ? 1u : 2u, std::memory_order_relaxed);
+        previousCount = count;
+        seenCount = true;
+''', name)
+    callback = '            CallGuest(ctx, callback, {info});\n'
+    text = once(text, callback, '            roomBlankEvents.fetch_or(4u, std::memory_order_relaxed);\n'
+                + callback + '            roomBlankEvents.fetch_or(8u, std::memory_order_relaxed);\n', name)
+    text = 'static std::atomic<unsigned> roomBlankEvents{};\n' + text
     text = '#include <atomic>\nstd::atomic<unsigned> roomBinkActivity{}, roomBinkInside[2]{};\nstd::atomic<unsigned> roomMixerActivity{};\nstd::atomic<unsigned> roomStreamActivity{};\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
@@ -474,7 +484,8 @@ def observe_skip_video(text, name):
             const unsigned mixer = roomMixerActivity.exchange(0u, std::memory_order_relaxed);
             const unsigned streams = roomStreamActivity.exchange(0u, std::memory_order_relaxed);
             constexpr unsigned bindings = HAS_BinkDoFrame | (HAS_BinkNextFrame << 1);
-            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges);
+            const unsigned blanks = roomBlankEvents.exchange(0u, std::memory_order_relaxed);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u_K%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges, blanks);
             changes = 0;
             sourceChanges = 0;
         }

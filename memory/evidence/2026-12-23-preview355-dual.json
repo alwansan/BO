@@ -1,0 +1,21 @@
+{
+  "date":"2026-12-23","version":355,"source":"0ba76fb572162f8c7f1c19964824509522f2a719",
+  "build":51197935525,"run":51201360941,"job":158144987186,"workflowNumber":160,"attempt":1,
+  "conclusion":"success","encryptedArtifact":17610222611,"pairStep":"post-start",
+  "roleOrder":["host","guest"],"matchingInstalls":true,"providerCopiesVerified":true,"bothNativeImagesOpened":true,
+  "renderPercent":[67,67],"navigationCaptures":[5,8],"menuAttempts":[2,2],"rowAttempts":[1,1],
+  "guestContrast":1,"guestRecheck":1,"discovery":"single","retried":false,"phases":["HOSTING","JOINED"],
+  "counts":[2,2],"hostStartPresses":1,"difficultyNormal":[true,true],"skipAttempts":[0,0],
+  "postStartSamples":24,"gracePairs":16,"changedFrames":[11,2],"pauseGlyph":[16,16],"decodeErrors":[0,0],
+  "filmCounts":[[48,50],[49,50]],"extraJournalSamples":12,"launches":[1,1],
+  "playingSamples":[67,68],"continuousIntervals":[66,67],"bindingH":[0,0],"binkActivity":null,
+  "sourceChanged":[0,0],"sourceMissing":[0,0],"callbackUnchanged":[66,67],"lastEightJDZero":true,
+  "bothTimingValuesInUnitRange":[67,68],"mixerPutOk":[66,67],"streamsNeither":[66,67],
+  "lastEightVblank450Plus":[8,8],"lastEightCallbacks150Plus":[6,3],
+  "checklists":[["prepare"],["prepare"]],"resources":["no-marker","no-marker"],"pads":[false,false],
+  "controlWait":{"samples":0,"result":"journal-blocked"},"heading":null,"gestures":[],"actualEndpoints":null,
+  "passiveShiftRejection":null,"hostFire":false,"layerAndGpuMarkers":false,
+  "analysis":{"windows":{},"present":{},"eye":{},"replay":{"host":null,"guest":null},"movement_requests":{"host":null,"guest":null}},
+  "limits":"No READY/COMMIT, R4 or V evidence. A stable non-null source, writes and changing PNG bytes do not establish decoded movie progress. H0 excludes B/I interpretation.",
+  "sharedGameplayVerified":false
+}

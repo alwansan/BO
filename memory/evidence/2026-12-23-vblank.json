@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-23","base":"4a1dc04d73248e406d58696f24c19b50943fd9e0",
+  "parserPassed":[51206192475,51206192377,51206192700],
+  "reference":"src/game/hooks.cpp:30-55 VerticalBlank; stock film decoder pacing comment and original count, event, callback sequence",
+  "K":{"1":"consecutive writes on this loop advanced by one modulo 2^32","2":"nonunit step","4":"callback entry","8":"callback return"},
+  "limits":"Presence bits across sampling windows. No additional guest reads, writes or calls. No inference of decoder consumption or matched callback duration. No change to grace or input gates.",
+  "tests":{"visual":227,"staging":19,"masks":16,"asanUbsan":["first","wrap","repeat","jump","split callback","throw"]},
+  "mergeOrder":["2026-12-22-proxy-rollback.json#mergeOrder","2026-12-23-vblank.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/game/hooks.cpp":"28d58a42cd35782f854261aa63216488372988aa027f90a72641245a41bb2048"},
+  "expectedMatches":{"changed_packaging":34,"sdk_resource_witness":2},"sharedGameplayVerified":false
+}

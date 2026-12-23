@@ -539,7 +539,8 @@ def observe_late_scene(devices, before, progress, summary):
                         prior[side] = {key: film[key] for key in (
                             "status", "launches", "post_launch_samples", "playing_bink_intervals",
                             "playing_bink_scope_intervals", "playing_callback_intervals",
-                            "bink_binding_mask", "playing_source_intervals") if key in film}
+                            "bink_binding_mask", "playing_source_intervals",
+                            "playing_vblank_intervals") if key in film}
                 raise
             data = image.read_bytes()
             view = report.setdefault(role, {"changed_frames": 0, "pause_glyph": 0, "decode_errors": 0})

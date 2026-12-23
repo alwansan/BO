@@ -306,8 +306,15 @@ public class IsoResult {
             self.assertIn('HAS_BinkDoFrame | (HAS_BinkNextFrame << 1)',helper)
             self.assertIn('if (samples && source != lastSource) sourceChanges |= 1u;',helper)
             self.assertIn('if (!source) sourceChanges |= 2u;',helper)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u", '
-                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges);\n'
+            self.assertEqual(text.count('R32(kDevice + XDK_CDevice_VBlankCount)'),1)
+            self.assertEqual(text.count('CallGuest(ctx, callback, {info});'),1)
+            self.assertIn('roomBlankEvents.fetch_or(4u, std::memory_order_relaxed);\n'
+                          '            CallGuest(ctx, callback, {info});\n'
+                          '            roomBlankEvents.fetch_or(8u, std::memory_order_relaxed);',text)
+            self.assertIn('count == previousCount + 1u ? 1u : 2u',text)
+            self.assertEqual(helper.count('roomBlankEvents.exchange(0u, std::memory_order_relaxed)'),1)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u_K%u", '
+                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges, blanks);\n'
                           '            changes = 0;\n            sourceChanges = 0;',helper)
             self.assertIn('if (samples && index != lastIndex) changes |= 1u;',helper)
             self.assertIn('if (background || state != kFilmPlaying) changes |= 2u;',helper)
