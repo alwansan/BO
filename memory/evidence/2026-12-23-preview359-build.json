@@ -1,0 +1,18 @@
+{
+  "date":"2026-12-23","version":359,"build":51300520379,"attempt":1,"conclusion":"success",
+  "source":"6ddb3033bee11a49b082ce978279eab5b349af98","observer":158474133337,"candidate":158474540324,
+  "tests":[19,10,15,35],"metadata":17650425056,"metadataDigestVerified":true,
+  "metadataDigest":"sha256:c4ad4b5e81bfd4a7f81dc628e427925a7cad05ed03f2cf02414e238845176e1a",
+  "encryptedArtifact":17649338147,"encryptedDigestReported":"sha256:0d9b2f6a637603a42d11e6a6ed2596bcfd7858d6d87b3a012160e34a079125fd",
+  "apkSha256":"4eaf81281f824de21cec50fe39d34b7331e4f0591f20b4b210169c6612764b16","apkBytes":22373415,
+  "package":"org.bocoop.black.roomnet","wire":14,"profile":14,"debugSignatureVerified":true,
+  "packageAndActivityVerified":true,"jniExportVerified":true,"originalAssetsAbsent":true,"isoModified":false,
+  "candidateAndPreviousPinsVerified":true,"matchesExistingCompileImage":false,"runtimeCompatible":null,
+  "chain":"2026-12-23-reset-frame.json#mergeOrder","packagingMatches":37,"sdkMatches":2,"allLogMatches":138,
+  "restagedFromBuildCommit":true,"localManifest":"d65e713c3fa0990c8e179926689601075dd574516d160ab851a1c7676168cdbf",
+  "offline304":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "pair":{"run":51302747782,"job":158481673818,"workflowNumber":164,"attempt":1,"lab":"c6e330db149b2dd887ca4a98f987931d5814cc23","statusAtCheck":"in_progress"},
+  "labChecksPassed":[51300792361,51300792209,51300792250,51300792286],
+  "labOnly":{"chain":"2026-12-23-donor-input.json#mergeOrder","paths":138,"matches":39,"manifest":"1eeef537796964ad41e445a5c8f189974683981e2d57162d7493bf49013ef081"},
+  "sharedGameplayVerified":false
+}

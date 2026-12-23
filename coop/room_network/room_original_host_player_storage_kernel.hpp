@@ -359,27 +359,56 @@ template<class Presentation>class OriginalSetupKernelIO final {
     InputGeneration(donorInput_)==donorInputGeneration_&&ControllerGeneration(ctl)&&
     actor_.ExchangedWord(ctl+0xA8u);
   }
-  bool HasOriginalHumanRegistrationCapacity()const noexcept{
+   struct Registration {
+    uint32_t ai=0,rows=0,flags=0,count=0,slot=0,resource=0;
+    std::array<uint64_t,4> generations{};
+    bool operator==(const Registration&)const noexcept=default;
+    bool Live(const OriginalSetupKernelIO& io)const noexcept{
+     return generations==std::array<uint64_t,4>{io.lifetime_(ai,0x22D10u),
+      io.lifetime_(rows,count*4u),io.lifetime_(flags,count),io.lifetime_(resource,0x70u)};
+    }
+   };
+   bool RegistrationLive(const Registration& r,bool requireFree)const noexcept{
+    uint32_t current=0;
+    if(!r.Live(*this)||!Read32(0x2D1988u,current)||current!=r.ai||
+       !Read32(r.ai+0x22CD0u,current)||current!=r.rows||
+       !Read32(r.ai+0x22CD4u,current)||current!=r.flags||
+       !Read32(r.ai+0x22CD8u,current)||current!=r.count||
+       !Read32(r.resource,current)||current!=0x28F61Cu)return false;
+    for(uint32_t i=0;i<r.count;++i){
+     if(!Read32(r.rows+i*4u,current)||(current==r.resource)!=(i==r.slot))return false;
+     if(requireFree&&i<=r.slot){
+      uint8_t taken=1;
+      if(!storage_.Read8(r.flags+i,taken)||(!taken)!=(i==r.slot))return false;
+     }
+    }
+    if(requireFree&&(!Read32(r.resource+0x20u,current)||current))return false;
+    return r.Live(*this);
+   }
+   bool HasOriginalHumanRegistrationCapacity(Registration& pin)const noexcept{
    // 001E0E40 completes with two registrations. 001899F0 requires
    // a non-null preconstructed kind-2 resource in its own free slot.
    constexpr uint32_t root=0x2D1988u;
    uint32_t ai=0,targets=0,resources=0,occupancy=0,count=0;
-   if(!lifetime_||!Read32(root,ai)||!storage_.Span(ai,0x22CDCu)||
-      !Read32(ai+0xFA8u,targets)||targets==UINT32_MAX||
+    if(!lifetime_||!Read32(root,ai)||(ai&3u)||!storage_.Span(ai,0x22D10u))return false;
+    const auto aiGeneration=lifetime_(ai,0x22D10u);
+    if(!aiGeneration||!Read32(ai+0xFA8u,targets)||targets==UINT32_MAX||
       !Read32(ai+0x22CD0u,resources)||!Read32(ai+0x22CD4u,occupancy)||
       !Read32(ai+0x22CD8u,count)||!count||count>32u||
       !storage_.Span(resources,count*4u)||!storage_.Span(occupancy,count))return false;
-   const auto aiGeneration=lifetime_(ai,0x22D10u);
-   if(!aiGeneration)return false;
+    if(resources&3u)return false;
+    const auto rowGeneration=lifetime_(resources,count*4u);
+    const auto flagGeneration=lifetime_(occupancy,count);
+    if(!rowGeneration||!flagGeneration)return false;
    for(uint32_t slot=0;slot<count;++slot){
-    uint32_t resource=0,table=0,actor=0,current=0;uint8_t taken=1;
+     uint32_t resource=0;uint8_t taken=1;
     if(!storage_.Read8(occupancy+slot,taken))return false;
     if(taken)continue;
     // Native registration picks the first free flag and dereferences its row.
-    return Read32(resources+slot*4u,resource)&&storage_.Span(resource,0x70u)&&
-     lifetime_(resource,0x70u)&&Read32(resource,table)&&table==0x28F61Cu&&
-     Read32(resource+0x20u,actor)&&!actor&&Read32(root,current)&&current==ai&&
-     lifetime_(ai,0x22D10u)==aiGeneration;
+     if(!Read32(resources+slot*4u,resource)||(resource&3u)||!storage_.Span(resource,0x70u))return false;
+     pin={ai,resources,occupancy,count,slot,resource,
+          {aiGeneration,rowGeneration,flagGeneration,lifetime_(resource,0x70u)}};
+     return pin.generations[3]&&RegistrationLive(pin,true);
    }
    return false;
   }
@@ -471,16 +500,19 @@ public:
    // The known final phase 0x1C can register once; reject completed phase 0x37.
    const bool finalPhase=phase==0x1Cu;
    if(phase!=1u&&phase!=2u&&phase!=3u&&!finalPhase)return false;
-   if(finalPhase&&!HasOriginalHumanRegistrationCapacity())return false;
+    Registration pin{};
+    if(finalPhase&&!HasOriginalHumanRegistrationCapacity(pin))return false;
    if(!Read32(actor+0x320u,model)||model!=ownedModel||
       !storage_.Owns(view_.parts,0x630u)||!lifetime_||!lifetime_(binding_.npcs,0x8540u)||
       !storage_.CopyGuest(primaryModel,before.data(),before.size()))return false;
    OriginalSetupModelRoute route(finalPhase?actor:0u,primaryModel,ownedModel);
-   if(!route.Armed()||!activePlayer())return false;
+    Registration checked{};
+    if(!route.Armed()||!activePlayer()||
+       (finalPhase&&(!HasOriginalHumanRegistrationCapacity(checked)||checked!=pin)))return false;
    result=kernel::CallGuest(call,0x1E0E40u,{});
     const auto completion=result&255u;
     const bool completed=completion==1u;
-    return completion<=1u&&activePlayer()&&
+     return completion<=1u&&activePlayer()&&(!finalPhase||RegistrationLive(pin,!completed))&&
      (!completed||(finalPhase&&Read32(actor+0x8E4u,phase)&&phase==0x37u))&&
      route.UseCount()==unsigned(completed)&&
     Read32(actor+0x320u,model)&&model==ownedModel&&

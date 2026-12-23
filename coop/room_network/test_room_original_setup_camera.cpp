@@ -11,7 +11,7 @@ namespace {
 alignas(16) uint8_t memory[0x400000];
 std::map<uint32_t,uint32_t> sizes;
 std::map<uint32_t,uint64_t> generations;
-uint32_t nextAddress,retire;
+uint32_t nextAddress,retire,changeWord;
 unsigned calls;
 unsigned revokeCall;
 uint64_t generation(uint32_t p,uint32_t n)noexcept{
@@ -41,7 +41,8 @@ uint32_t CallGuest(X86Context& ctx,uint32_t fn,std::initializer_list<uint32_t> a
   if(!calls)assert(ctx.ecx==R32(0x100354)&&ctx.esi==0x100030&&!args.size());
   else assert(ctx.ecx==0x100030&&args.size()==1&&*args.begin()==123);
  }
- ++calls;
+  ++calls;
+  if(changeWord)G<uint32_t>(changeWord)=0;
  if(retire&&(!revokeCall||calls==revokeCall))++generations.at(retire);
  return 0;
 }
@@ -72,12 +73,12 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,18};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
   generations.clear();for(auto item:sizes)generations[item.first]=1;
-  nextAddress=0x300000;calls=retire=revokeCall=0;
+  nextAddress=0x300000;calls=retire=revokeCall=changeWord=0;
   X86Context ctx;
   OriginalPlayerStorageKernelIO storage(ctx,scene,generation);
   OriginalPlayerStorageScene b{7,0x100000,0x120000,0x140000,0x150000};
@@ -91,6 +92,27 @@ int main(){
   OriginalSetupKernelIO<Presentation> io(ctx,storage,b,v,generation,presentation);
   const uint32_t blocks[]={0,v.actor,v.input,v.weapons,v.parts,v.owner,b.core,b.owner,b.physics,b.npcs};
   const auto fault=index<10?blocks[index]:0;
+  if(phase==14){
+   constexpr uint32_t ai=0x180000,rows=0x210000,flags=0x220000,resource=0x230000;
+   const uint32_t bases[]={ai,rows,flags,resource},lengths[]={0x22D10,8,2,0x70};
+   for(unsigned i=0;i<4;++i){sizes[bases[i]]=lengths[i];generations[bases[i]]=1;}
+   const auto set=[](uint32_t p,uint32_t x){kernel::G<uint32_t>(p)=x;};
+   set(v.actor+0x8E4,0x1C);set(0x2D1988,ai);
+   set(ai+0x22CD0,rows);set(ai+0x22CD4,flags);set(ai+0x22CD8,2);
+   memory[flags]=1;set(rows+4,resource);set(resource,0x28F61C);
+   if(index>=1&&index<=4)retire=bases[index-1];
+   if(index>=5&&index<=8)generations[bases[index-5]]=0;
+   if(index==9)set(rows,resource); // occupied row already uses the free row's object
+   if(index==10)memory[flags]=0; // first free row is null; never skip it
+   const uint32_t changed[]={0x2D1988,ai+0x22CD0,ai+0x22CD4,ai+0x22CD8,rows+4,flags,resource};
+   if(index>=11)changeWord=changed[index-11];
+   assert(io.EnterOwnedOriginalContext(s));
+   uint32_t result=42;
+   assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0));
+   assert(calls==unsigned(index<5||index>=11));
+   assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
+   continue;
+  }
   if(phase>=5){
    const uint32_t ctl=phase==12?s.p1Actor+0x800:
     (phase<8||phase==11)?s.p1Actor+0x4F0:0x180000;

@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-23","base":"c6e330db149b2dd887ca4a98f987931d5814cc23",
+  "regression":"The synthetic final setup call returned an accepted pending result even when the root allocation generation changed during the call.",
+  "local":{"asanUbsanCases":265,"finalPhaseCases":18,"staging":19},
+  "mergeOrder":["2026-12-23-donor-input.json#mergeOrder","2026-12-23-registration-lifetime.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"b7cc889a74e11048ff01913b0afe309deb9c042c7eab813814044b90db4fabaa"},
+  "paths":138,"localManifest":"f753af439cbb0ef30fec4f2d9cd90dd35c21a4102f5406ebcd0cbaf73990b794",
+  "expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Synthetic pending setup only. Requires exact lifetime evidence for root, row array, occupancy array and first free object. No proof of actual suballocations, completed registration, ownership or teardown. No production activation or change to 359.",
+  "sharedGameplayVerified":false
+}
