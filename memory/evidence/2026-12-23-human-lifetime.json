@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-23","base":"180bef3a627941f7a004b86cd87451038ea47c1a",
+  "basePassed":[51251473574,51251473751,51251473685,51251473596],
+  "regression":"Changing the controller generation during presentation entry did not reject human context entry on the base.",
+  "local":{"staging":19,"asanUbsan":{"setup":50,"human":84,"humanControls":6,"humanCallbackRevocations":54,"humanDonorRevocations":24}},
+  "mergeOrder":["2026-12-23-camera-lifetime.json#mergeOrder","2026-12-23-human-lifetime.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"06f4aa7a05314cad09911f8d7a607248292a4851d1fe367ccdf28ed10f3fb62e"},
+  "localManifest":"a47cd3fa1fa86737671618c501411d5bc8af4013f9305bef92ce62c83b484d53",
+  "paths":138,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":2},
+  "limits":"Post-357. Synthetic embedded and external controllers, CPU context, dispatch, memory, presentation and generations only. Original game heap lifetime and actor ownership remain unverified.",
+  "sharedGameplayVerified":false
+}

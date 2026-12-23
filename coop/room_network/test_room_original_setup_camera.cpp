@@ -13,6 +13,7 @@ std::map<uint32_t,uint32_t> sizes;
 std::map<uint32_t,uint64_t> generations;
 uint32_t nextAddress,retire;
 unsigned calls;
+unsigned revokeCall;
 uint64_t generation(uint32_t p,uint32_t n)noexcept{
  return sizes.contains(p)&&sizes.at(p)==n?generations.at(p):0;
 }
@@ -32,15 +33,26 @@ namespace kernel {
 void* HostPtr(uint32_t p){assert(p<sizeof(memory));return memory+p;}
 template<class T>T& G(uint32_t p){return *static_cast<T*>(HostPtr(p));}
 uint32_t R32(uint32_t p){return G<uint32_t>(p);}
-uint32_t CallGuest(X86Context&,uint32_t fn,std::initializer_list<uint32_t>){
- assert(fn==0x1E0E40u);++calls;
- if(retire)++generations.at(retire);
+uint32_t CallGuest(X86Context& ctx,uint32_t fn,std::initializer_list<uint32_t> args){
+ if(fn==0x1E0E40u)assert(ctx.edx==0x100000&&!ctx.eax&&!args.size());
+ else{
+  const uint32_t expected[]={0x260000,0x260004,0x1E5FA0};
+  assert(calls<3&&fn==expected[calls]);
+  if(!calls)assert(ctx.ecx==R32(0x100354)&&ctx.esi==0x100030&&!args.size());
+  else assert(ctx.ecx==0x100030&&args.size()==1&&*args.begin()==123);
+ }
+ ++calls;
+ if(retire&&(!revokeCall||calls==revokeCall))++generations.at(retire);
  return 0;
 }
 }
 #include "room_original_host_player_storage_kernel.hpp"
 using namespace blackcoop;
 struct Presentation {
+ bool OriginalHumanInputActive(const OriginalSetupScene&,uint32_t frame,uint32_t ctl,uint32_t source){
+  return frame==4&&source==0x304000&&kernel::R32(ctl+0xA8)==source;
+ }
+ bool FinishOriginalHumanFrame(const OriginalSetupScene&,uint32_t){return calls==3;}
  uint32_t revoke=0,onRestore=0,onVerify=0;
  bool CanEnterOriginal(const OriginalSetupScene&){return true;}
  bool EnterOriginal(const OriginalSetupScene& s){
@@ -59,11 +71,11 @@ struct Presentation {
  }
 };
 int main(){
- for(unsigned phase=0;phase<5;++phase)for(unsigned index=0;index<10;++index){
+ for(unsigned phase=0;phase<11;++phase)for(unsigned index=0;index<(phase<5?10u:14u);++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
   generations.clear();for(auto item:sizes)generations[item.first]=1;
-  nextAddress=0x300000;calls=retire=0;
+  nextAddress=0x300000;calls=retire=revokeCall=0;
   X86Context ctx;
   OriginalPlayerStorageKernelIO storage(ctx,scene,generation);
   OriginalPlayerStorageScene b{7,0x100000,0x120000,0x140000,0x150000};
@@ -76,7 +88,47 @@ int main(){
   Presentation presentation;
   OriginalSetupKernelIO<Presentation> io(ctx,storage,b,v,generation,presentation);
   const uint32_t blocks[]={0,v.actor,v.input,v.weapons,v.parts,v.owner,b.core,b.owner,b.physics,b.npcs};
-  const auto fault=blocks[index];
+  const auto fault=index<10?blocks[index]:0;
+  if(phase>=5){
+   const uint32_t ctl=phase<8?s.p1Actor+0x4F0:0x180000;
+   constexpr uint32_t input=0x190000,manager=0x200000,records=0x210000;
+   sizes[ctl]=0xB0;sizes[input]=0x40;generations[ctl]=generations[input]=1;
+   const auto set=[](uint32_t p,uint32_t x){kernel::G<uint32_t>(p)=x;};
+   set(0x2D45E8,manager);
+   for(unsigned i=0;i<2;++i){
+    const auto pad=manager+0x98+0x120*i;
+    set(pad,0x28CE00);set(pad+0x118,records);set(pad+0x11C,i);
+    set(records+i*32,2);
+   }
+   set(v.input+12,manager+0x98);
+   set(b.core+0x1C,123);set(b.core+0x354,ctl);set(v.actor+0x324,ctl);
+   set(ctl,0x250000);set(ctl+0xA8,input);
+   if(phase<8){set(v.actor+0x4F0,0x250000);set(v.actor+0x598,input);}
+   set(0x250000,0x260000);set(v.actor,0x28CFE0);
+   set(0x28CFE0,0x260004);set(0x28CFF0,0x1E5FA0);
+   if(index>=10){
+    const auto revoked=index%2?input:ctl;
+    if(index<12){
+     presentation.revoke=revoked;
+     assert(!io.EnterOwnedOriginalHumanContext(s));
+    }else{
+     assert(io.EnterOwnedOriginalHumanContext(s));
+     ++generations.at(revoked);
+     assert(!io.CallOriginalHumanUpdate(s,4));
+    }
+    assert(!calls&&!io.RestoreOriginalP1(s)&&!io.FullP1Restored(s));
+    assert(kernel::R32(ctl+0xA8)==input);
+    continue;
+   }
+   assert(io.EnterOwnedOriginalHumanContext(s));
+   retire=fault;revokeCall=1+(phase-5)%3;
+   assert(io.CallOriginalHumanUpdate(s,4)==!fault);
+   assert(calls==(fault?revokeCall:3));
+   assert(io.RestoreOriginalP1(s)==!fault);
+   assert(io.FullP1Restored(s)==!fault);
+   if(!fault)assert(kernel::R32(ctl+0xA8)==input&&kernel::R32(0x2D12B8)==b.owner);
+   continue;
+  }
   if(phase==0)presentation.revoke=fault;
   const bool entered=io.EnterOwnedOriginalContext(s);
   assert(entered==(!fault||phase!=0));

@@ -255,7 +255,14 @@ template<class Presentation>class OriginalSetupKernelIO final {
   X86Context& ctx_;
   const std::thread::id thread_=std::this_thread::get_id();
   uint32_t donorController_=0,donorInput_=0;
-  uint64_t donorInputGeneration_=0;
+  uint64_t donorInputGeneration_=0,donorControllerGeneration_=0;
+ bool donorLive()const noexcept{
+  if(!donorControllerGeneration_)return true; // Setup has no input exchange.
+  uint32_t ctl=0;
+  return storage_.Read32(binding_.core+0x354u,ctl)&&ctl==donorController_&&
+   storage_.Span(ctl,0xB0u)&&lifetime_(ctl,0xB0u)==donorControllerGeneration_&&
+   (!donorInput_||InputGeneration(donorInput_)==donorInputGeneration_);
+ }
   bool attempted_=false,entered_=false,presentationAttempted_=false,
       restored_=false,poisoned_=false;
  struct Resource {uint32_t address,size;uint64_t generation=0;};
@@ -275,7 +282,7 @@ template<class Presentation>class OriginalSetupKernelIO final {
    if(!storage_.Span(r.address,r.size)||(i>=4&&!storage_.Owns(r.address,r.size))||
       lifetime_(r.address,r.size)!=r.generation)return false;
   }
-  return storage_.Scene()==binding_.scene;
+  return donorLive()&&storage_.Scene()==binding_.scene;
  }
  bool activePlayer()const noexcept{
   return owner()&&attempted_&&!poisoned_&&actor_.Entered()&&!actor_.Quarantined()&&
@@ -328,7 +335,8 @@ template<class Presentation>class OriginalSetupKernelIO final {
   }
   bool EnterControllerSource(const OriginalSetupScene& s,uint32_t ctl){
    uint32_t source=0;
-   if(!Read32(ctl+0xA8u,source))return false;
+   if(!donorControllerGeneration_||!donorLive()||!Read32(ctl+0xA8u,source))return false;
+   if(source!=view_.input&&source!=donorInput_)return false;
    if(source!=view_.input)return controllerSource_.Enter(*this,ctl,view_.input);
    // The normal pad controller is embedded in the actor. Its +A8 word
    // may already select the owned input after alias repair; restoring
@@ -384,16 +392,20 @@ private:
  bool EnterContext(const OriginalSetupScene& s,bool human){
   if(!match(s)||attempted_||poisoned_||!resourcesLive()||!actorIo_.Live())return false;
   attempted_=true;restored_=false;
+  donorControllerGeneration_=donorInputGeneration_=0;
+  donorController_=donorInput_=0;
   uint32_t ctl=0,source=0,firstPad=0,extraPad=0;
   if(!presentation_.CanEnterOriginal(s)||!resourcesLive()||!actorIo_.Live())return false;
   if(human){
    if(!Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,0xB0u)||
-      !Read32(ctl+0xA8u,source)||!padBinding_.Bind(*this,view_.input,s.peer)||
-       !padBinding_.Resolve(*this,view_.input,s.peer,firstPad,extraPad))return false;
+      !Read32(ctl+0xA8u,source))return false;
     donorController_=ctl;
+    donorControllerGeneration_=lifetime_(ctl,0xB0u);
     donorInput_=source;
     donorInputGeneration_=source?InputGeneration(source):0;
-    if(source&&(!donorInputGeneration_||source==view_.input))return false;
+    if(!donorControllerGeneration_||(source&&(!donorInputGeneration_||source==view_.input))||
+       !donorLive()||!padBinding_.Bind(*this,view_.input,s.peer)||
+       !padBinding_.Resolve(*this,view_.input,s.peer,firstPad,extraPad))return false;
   }
   if(!resourcesLive()||!actor_.Prepare(actorIo_,binding_,view_.actor)||!resourcesLive())return false;
   if(source){
