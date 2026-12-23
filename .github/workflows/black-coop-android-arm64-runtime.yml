@@ -6,6 +6,7 @@ on:
     paths:
       - 'coop/android_arm64_smoke/**'
       - 'coop/android_visual_lab/scene_gap_summary.py'
+      - 'coop/android_visual_lab/world_windows.py'
       - 'coop/android_visual_lab/test_scene_gap_summary.py'
       - 'coop/room_network/room_original_frame_continuity_contract.hpp'
       - 'coop/room_network/room_original_scene_lifetime_trace.hpp'
@@ -23,6 +24,7 @@ jobs:
           sparse-checkout: |
             /coop/android_arm64_smoke/
             /coop/android_visual_lab/scene_gap_summary.py
+            /coop/android_visual_lab/world_windows.py
             /coop/android_visual_lab/test_scene_gap_summary.py
             /coop/room_network/room_original_frame_continuity_contract.hpp
             /coop/room_network/room_original_scene_lifetime_trace.hpp
