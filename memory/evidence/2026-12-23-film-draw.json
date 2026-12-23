@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-23","base":"fcbc139f46b448030daef03e36b2297c2d84b6c1",
+  "snapshotChecksPassed":[51230340518,51230340304,51230340291],
+  "reference":"f3754d6985a8c35204e7df071546e586b10f1806 src/game/hud.cpp CurrentFilm, sub_001217C0 and sub_000D6C00",
+  "L":{"1":"shown entry","2":"shown return","4":"nonempty quad request while shown","8":"menu entry"},
+  "limits":"Process-wide presence bits between adjacent unpaused instrumented samples. Calls may straddle windows. No evidence of decoded frame change, presentation or film completion.",
+  "tests":{"visual":232,"staging":19,"mixedSchedules":2048,"asanUbsan":["menu","empty","shown","split","outside"]},
+  "mergeOrder":["2026-12-23-vblank.json#mergeOrder","2026-12-23-film-draw.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/game/hooks.cpp":"682cbff38e6cd9e6dc9852895fa089deef7f5078e35a4527b2005c8ea44cf4e2","src/game/hud.cpp":"401e6a1fb79880414eac1b1b083f3872612f41cc2118ef153a55dcfb09468417"},
+  "localManifest":"eb824bf36f926afdd931fa7106358cdb83992281d1135a2d4b69925b8ceafb19",
+  "paths":138,"expectedMatches":{"changed_packaging":35,"sdk_resource_witness":2},"sharedGameplayVerified":false
+}

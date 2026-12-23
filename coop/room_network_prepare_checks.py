@@ -313,8 +313,14 @@ public class IsoResult {
                           '            roomBlankEvents.fetch_or(8u, std::memory_order_relaxed);',text)
             self.assertIn('count == previousCount + 1u ? 1u : 2u',text)
             self.assertEqual(helper.count('roomBlankEvents.exchange(0u, std::memory_order_relaxed)'),1)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u_K%u", '
-                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges, blanks);\n'
+            self.assertEqual(helper.count('roomFilmDraw.exchange(0u, std::memory_order_relaxed)'),1)
+            hud=(root/'src/game/hud.cpp').read_text()
+            self.assertEqual(hud.count('roomFilmDraw.fetch_or('),3)
+            self.assertEqual(hud.count('g_film = CurrentFilm();'),1)
+            self.assertEqual(hud.count('__imp__sub_001217C0(ctx, base);'),1)
+            self.assertIn('if (quads && g_film == Film::Shown) roomFilmDraw.fetch_or(4u,',hud)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u_K%u_L%u", '
+                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges, blanks, draws);\n'
                           '            changes = 0;\n            sourceChanges = 0;',helper)
             self.assertIn('if (samples && index != lastIndex) changes |= 1u;',helper)
             self.assertIn('if (background || state != kFilmPlaying) changes |= 2u;',helper)
@@ -673,6 +679,7 @@ int main() {
                 ('native/audio.cpp','        p.render(p.mix.data(), kBlock);','        changed();'),
                 ('src/sound/streams.cpp','    v.packets.push_back(pk);','    changed();'),
                 ('src/sound/mixer.cpp','        Complete(v, pk, 0);','        changed();'),
+                ('src/game/hud.cpp','    g_film = CurrentFilm();','    changed();'),
                 ('native/input.cpp','    int bit, analog;', '    int bit=0, analog;'),
                 ('native/input.cpp','    touch::Apply(port, p);','    touch::Apply(0, p);')):
             with self.subTest(name=name,anchor=old), tempfile.TemporaryDirectory() as directory:

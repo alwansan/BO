@@ -582,6 +582,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     previous_source = False
     blank_counts, blank_tail = {}, []
     previous_blank = False
+    draw_counts, draw_tail = {}, []
+    previous_draw = False
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -617,6 +619,9 @@ def summarize_film_interval(before, after, *, include_last=False):
                 blank_counts.clear()
                 blank_tail.clear()
                 previous_blank = False
+                draw_counts.clear()
+                draw_tail.clear()
+                previous_draw = False
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -627,7 +632,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])"
                                      rb"(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7])(?:_S([0-9]|1[0-5])"
                                      rb"(?:_D([0-7])(?:_I([0-9]|1[0-5])(?:_H([0-3])_J([0-3])"
-                                     rb"(?:_K([0-9]|1[0-5]))?)?)?)?)?)?)?)?)?", payload)
+                                     rb"(?:_K([0-9]|1[0-5])(?:_L([0-9]|1[0-5]))?)?)?)?)?)?)?)?)?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
@@ -742,6 +747,18 @@ def summarize_film_interval(before, after, *, include_last=False):
                     else:
                         blank_tail.clear()
                     previous_blank = blank
+                    # Process-wide activity, independent of SDK Bink bindings.
+                    draw = unpaused and pulse[14] is not None
+                    if previous_draw and draw:
+                        mask = int(pulse[14])
+                        draw_tail.append(mask)
+                        for key, bit in (("shown-entry", 1), ("shown-return", 2),
+                                         ("shown-quads", 4), ("menu-entry", 8)):
+                            draw_counts[key] = draw_counts.get(key, 0) + int(bool(mask & bit))
+                        draw_counts["intervals"] = draw_counts.get("intervals", 0) + 1
+                    else:
+                        draw_tail.clear()
+                    previous_draw = draw
                     if previous_unpaused and unpaused:
                         # Keep the endpoint diagnostics, but don't credit a
                         # known interruption toward extra journal observation.
@@ -795,6 +812,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 **({"bink_binding_mask": bindings} if bindings is not None else {}),
                 **({"playing_vblank_intervals": blank_counts,
                     "playing_vblank_mask_tail": blank_tail[-8:]} if blank_counts else {}),
+                **({"playing_draw_intervals": draw_counts,
+                    "playing_draw_mask_tail": draw_tail[-8:]} if draw_counts else {}),
                 **({"playing_source_intervals": source_counts,
                     "playing_source_mask_tail": source_tail[-8:]} if source_counts else {}),
                 **({"playing_bink_scope_intervals": scope_counts,

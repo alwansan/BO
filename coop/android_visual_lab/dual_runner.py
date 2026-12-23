@@ -585,7 +585,7 @@ def observe_late_scene(devices, before, progress, summary):
                             "status", "launches", "post_launch_samples", "playing_bink_intervals",
                             "playing_bink_scope_intervals", "playing_callback_intervals",
                             "bink_binding_mask", "playing_source_intervals",
-                            "playing_vblank_intervals") if key in film}
+                            "playing_vblank_intervals", "playing_draw_intervals") if key in film}
                 raise
             data = image.read_bytes()
             # Commit both counters together. A failed guest read must not

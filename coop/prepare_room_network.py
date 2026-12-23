@@ -51,7 +51,7 @@ def observe_key_dispatch(text, name):
     return once(text, KEY_DISPATCH, observed + '\n\n' + helper, name)
 
 IMPORTER = 'app/src/main/java/com/racas/black/GameImporter.java'
-INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','src/d3d/render_thread.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','native/audio.cpp','src/sound/streams.cpp','src/sound/mixer.cpp','config/game.toml')
+INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/hud.cpp','src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','src/d3d/render_thread.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','native/audio.cpp','src/sound/streams.cpp','src/sound/mixer.cpp','config/game.toml')
 
 
 def profile_importer(text):
@@ -430,7 +430,7 @@ def observe_skip_video(text, name):
     callback = '            CallGuest(ctx, callback, {info});\n'
     text = once(text, callback, '            roomBlankEvents.fetch_or(4u, std::memory_order_relaxed);\n'
                 + callback + '            roomBlankEvents.fetch_or(8u, std::memory_order_relaxed);\n', name)
-    text = 'static std::atomic<unsigned> roomBlankEvents{};\n' + text
+    text = 'static std::atomic<unsigned> roomBlankEvents{};\nstd::atomic<unsigned> roomFilmDraw{};\n' + text
     text = '#include <atomic>\nstd::atomic<unsigned> roomBinkActivity{}, roomBinkInside[2]{};\nstd::atomic<unsigned> roomMixerActivity{};\nstd::atomic<unsigned> roomStreamActivity{};\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
@@ -485,7 +485,8 @@ def observe_skip_video(text, name):
             const unsigned streams = roomStreamActivity.exchange(0u, std::memory_order_relaxed);
             constexpr unsigned bindings = HAS_BinkDoFrame | (HAS_BinkNextFrame << 1);
             const unsigned blanks = roomBlankEvents.exchange(0u, std::memory_order_relaxed);
-            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u_K%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges, blanks);
+            const unsigned draws = roomFilmDraw.exchange(0u, std::memory_order_relaxed);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u_K%u_L%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges, blanks, draws);
             changes = 0;
             sourceChanges = 0;
         }
@@ -1101,6 +1102,21 @@ namespace audio {''',audio_file)
             source=once(source,anchor,anchor+'\n'+indent+
                         f'roomStreamActivity.fetch_or({bit}u, std::memory_order_relaxed);',filename)
         pending[filename]='#include <atomic>\nextern std::atomic<unsigned> roomStreamActivity;\n'+source
+    # Observe the stock film classification and existing quad count only.
+    # A draw request gives no evidence of a new decoded frame or presentation.
+    hud_file='src/game/hud.cpp'
+    hud=originals[hud_file].decode('utf-8').replace('\r\n','\n')
+    hud=once(hud,'using namespace kernel;', 'extern std::atomic<unsigned> roomFilmDraw;\nusing namespace kernel;',hud_file)
+    draw='    g_film = CurrentFilm();\n    __imp__sub_001217C0(ctx, base);\n    g_film = Film::None;'
+    hud=once(hud,draw,'''    g_film = CurrentFilm();
+    const bool shown = g_film == Film::Shown;
+    roomFilmDraw.fetch_or(shown ? 1u : 8u, std::memory_order_relaxed);
+    __imp__sub_001217C0(ctx, base);
+    if (shown) roomFilmDraw.fetch_or(2u, std::memory_order_relaxed);
+    g_film = Film::None;''',hud_file)
+    quad='X86_FUNC(sub_000D6C00) {\n    uint32_t quads = R32(ctx.esp + 8);'
+    pending[hud_file]=once(hud,quad,quad+'''
+    if (quads && g_film == Film::Shown) roomFilmDraw.fetch_or(4u, std::memory_order_relaxed);''',hud_file)
     vk_file='native/vulkan.cpp'
     vk=observe_body_samples(originals[vk_file].decode('utf-8').replace('\r\n','\n'),vk_file)
     vk=once(vk,'#include "host.h"', '#include "host.h"\n#include "coop/room_original_frame_continuity_contract.hpp"\n#include <SDL3/SDL_timer.h>',vk_file)

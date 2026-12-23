@@ -21,7 +21,7 @@ ANDROID_PIN = "f3754d6985a8c35204e7df071546e586b10f1806"
 SDK_PIN = "99078b119b5d5e0d1d6afb1390e29437c0c984c0"
 SDL_PIN = "fa2c02bb6e21974a89ea9824bc53c9932abe5f9c"  # release-3.4.16, baseline Gradle
 UNITS = (
-    "src/game/hooks.cpp", "src/d3d/d3d8.cpp", "src/game/cheats.cpp",
+    "src/game/hooks.cpp", "src/game/hud.cpp", "src/d3d/d3d8.cpp", "src/game/cheats.cpp",
     "src/game/options_menu.cpp", "src/game/exit_menu.cpp",
     "src/game/difficulty.cpp", "native/input.cpp", "native/audio.cpp",
     "src/sound/streams.cpp", "src/sound/mixer.cpp", "src/d3d/render_thread.cpp",
