@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-24","base":"483f7f1dd17dbdc379dc537e1c2ce8b8051ec959",
+  "basePassed":[51523018014,51523017979,51523018244,51523018078],
+  "pair360":{"run":51522838446,"job":159230468405,"source":"f69e756b25f6387ae51e9bf4a30da1288b7e2c5b","lastObserved":"in_progress"},
+  "local":{"setupAsanUbsan":278,"staging":19,"visual":238,"regressionExitBeforeFix":134},
+  "checks":"Pin all kind-2 row values and occupancy bytes. Reject loss of either neighbor, new occupancy beyond the selected slot and nonzero-to-nonzero changes to earlier flags. Accept the unchanged three-row control with only the selected slot claimed.",
+  "mergeOrder":["2026-12-23-registration-completion.json#mergeOrder","2026-12-24-registration-neighbors.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"8fac7c2d1ddb5d6c2a03c348f475b3936b35382f684d68abd0e00c2ccb4b219d"},
+  "paths":138,"localManifest":"f594e6abf054c128d53650d40e71e9c0648849d525fd39f4cd241db54cf03a56",
+  "limits":"Synthetic readback only. Stable row pointers do not establish neighboring object lifetimes, retained actor identity after restoration, or teardown. No engine writes enabled; absent from Preview360.",
+  "sharedGameplayVerified":false
+}

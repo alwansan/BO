@@ -365,6 +365,8 @@ template<class Presentation>class OriginalSetupKernelIO final {
     static uint32_t ArrayBytes(uint32_t n)noexcept{return (n+15u)&~15u;}
     uint32_t ai=0,rows=0,flags=0,count=0,slot=0,resource=0;
     std::array<uint64_t,4> generations{};
+    std::array<uint32_t,32> objects{};
+    std::array<uint8_t,32> occupancy{};
     bool operator==(const Registration&)const noexcept=default;
     bool Live(const OriginalSetupKernelIO& io)const noexcept{
      return generations==std::array<uint64_t,4>{io.lifetime_(ai,0x22D10u),
@@ -379,11 +381,13 @@ template<class Presentation>class OriginalSetupKernelIO final {
        !Read32(r.ai+0x22CD8u,current)||current!=r.count||
        !Read32(r.resource,current)||current!=0x28F61Cu)return false;
     for(uint32_t i=0;i<r.count;++i){
-     if(!Read32(r.rows+i*4u,current)||(current==r.resource)!=(i==r.slot))return false;
-      if(i<=r.slot){
-       uint8_t taken=1;
-       if(!storage_.Read8(r.flags+i,taken)||(!taken)!=(requireFree&&i==r.slot))return false;
-     }
+     uint8_t taken=0;
+     if(!Read32(r.rows+i*4u,current)||current!=r.objects[i]||
+        (current==r.resource)!=(i==r.slot)||!storage_.Read8(r.flags+i,taken))return false;
+     // Only the selected slot may transition, and only on completion.
+     if(i==r.slot){
+      if(r.occupancy[i]||(!taken)!=requireFree)return false;
+     }else if(taken!=r.occupancy[i]||(i<r.slot&&!taken))return false;
     }
      // At setup return the extra human still occupies the embedded actor.
      // This check confers no ownership after P1 restoration.
@@ -414,8 +418,12 @@ template<class Presentation>class OriginalSetupKernelIO final {
     if(taken)continue;
     // Native registration picks the first free flag and dereferences its row.
      if(!Read32(resources+slot*4u,resource)||(resource&3u)||!storage_.Span(resource,0x70u))return false;
-     pin={ai,resources,occupancy,count,slot,resource,
-          {aiGeneration,rowGeneration,flagGeneration,lifetime_(resource,0x70u)}};
+      pin={ai,resources,occupancy,count,slot,resource,
+           {aiGeneration,rowGeneration,flagGeneration,lifetime_(resource,0x70u)}};
+      for(uint32_t i=0;i<count;++i){
+       if(!Read32(resources+i*4u,pin.objects[i])||
+          !storage_.Read8(occupancy+i,pin.occupancy[i]))return false;
+      }
      return pin.generations[3]&&RegistrationLive(pin,true);
    }
    return false;

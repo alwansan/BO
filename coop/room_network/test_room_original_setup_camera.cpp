@@ -62,6 +62,10 @@ uint32_t completeSetup(X86Context& ctx){
  memory[0x220001]=completionCase!=22;
  kernel::G<uint32_t>(0x230020)=completionCase==23?0:completionCase==24?actor+4:actor;
  if(completionCase==25)memory[0x220000]=0;
+ if(completionCase==26)kernel::G<uint32_t>(0x210000)=0;
+ if(completionCase==27)kernel::G<uint32_t>(0x210008)=0;
+ if(completionCase==28)memory[0x220002]=1;
+ if(completionCase==29)memory[0x220000]=2;
  return 1;
 }
 }
@@ -89,7 +93,7 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,26};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,31};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
@@ -126,9 +130,12 @@ int main(){
    if(index==19)sizes[flags]=2;
    if(index==20)set(ai+0x22CD4,rows);
    if(index>=21)completionCase=index;
+   if(index>=26){
+    set(ai+0x22CD8,3);set(rows,0x240000);set(rows+8,0x250000);
+   }
    assert(io.EnterOwnedOriginalContext(s));
    uint32_t result=42;
-   assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0||index==21));
+   assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0||index==21||index==30));
    assert(calls==unsigned(index<5||(index>=11&&index<18)||index>=21));
    assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
    continue;
