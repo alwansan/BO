@@ -19,7 +19,21 @@ def patched(original):
     s=original
     s=exactly_once(s,'#include "kernel/exports.h"',
                    '#include "kernel/exports.h"\n#include "core/log.h"\n#include "kernel/coop_stage_resource_contract.hpp"')
-    s=exactly_once(s,'    LOG_FIRST(400, "open %s", name.c_str());\n    return kSuccess;\n}\n\n}  // namespace',
+    start="uint32_t OpenOnDisc("
+    end="\n}  // namespace\n\nstd::string ResolvePath("
+    if s.count(start)!=1 or s.count(end)!=1 or s.index(start)>=s.index(end):
+        raise ValueError("Pinned disc open scope changed")
+    disc=s[s.index(start):s.index(end)]
+    if disc.count("return ")!=4:
+        raise ValueError("Pinned disc return count changed")
+    updated=disc
+    for code,status in enumerate(("kSuccess","kObjectNameNotFound","kAccessDenied","kFileIsADirectory")):
+        indent="    " if code==0 else "        "
+        anchor=indent+"return "+status+";"
+        updated=exactly_once(updated,anchor,
+            indent+f"if (const int type = blackcoop::g_originalStageFileOpen.DiscOutcome(name,{code}); type >= 0)\n"+
+            indent+f'    LOGR("BO_STAGE_DISC_T%d_O{code}",type);\n'+anchor)
+    updated=exactly_once(updated,'    LOG_FIRST(400, "open %s", name.c_str());',
 '''    // Original XBE asked to OPEN an actual disc file; this is NOT stage loaded.
     blackcoop::OriginalStageResource seen;
     blackcoop::OriginalStageOpenDiagnostic diagnostic;
@@ -28,11 +42,8 @@ def patched(original):
         LOGR("BO_STAGE_RESOURCE_OPEN_LEVEL_%02d_TYPE_%d_NOT_SCENE",seen.folder,seen.resource);
     if(diagnostic.emit)
         LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u_G%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent),diagnostic.overrunBucket);
-    LOG_FIRST(400, "open %s", name.c_str());
-    return kSuccess;
-}
-
-}  // namespace''')
+    LOG_FIRST(400, "open %s", name.c_str());''')
+    s=exactly_once(s,disc,updated)
     # Disc path always uses OpenOnDisc above. Files on extracted host tree
     # use normal successful NtCreateFile/NtOpenFile paths instead.
     s=exactly_once(s,'''    f->delete_on_close = options & 0x1000;  // FILE_DELETE_ON_CLOSE

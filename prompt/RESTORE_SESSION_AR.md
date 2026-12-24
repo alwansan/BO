@@ -1,3 +1,5 @@
+## 2026-12-24 UTC — نجح فحصا 5929447. تحقق من CI [لرصد نتيجة فتح القرص](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-24-disc-outcomes.json) قبل بناء جديد. تطابق محليًا 139 مسارًا و37+3 مع files.cpp. لا تكرر 304–360. بقي سبب level-only وعمر الممثل وانتظار Vulkan غير محسوم. أبق مراقبة 294.
+
 ## 2026-12-24 UTC — حُلّل [زوج 360](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-24-preview360-dual.json): نجح المشغّلان و16 زوج صور. المضيف local-ready والضيف PREPARE مع level-only، بلا COMMIT أو حركة أو قياس Vulkan. نجحت فحوص 08a2def الأربعة. تحقق من CI لانتظار سجل الضيف المشروط، وتابع تفسير فتح الموارد وعمر الممثل. لا تكرر 304–360. أبق مراقبة 294.
 
 ## 2026-12-24 UTC — نجحت فحوص 483f7f1 الأربعة. [زوج 360](https://github.com/alwansan/BO/actions/runs/51522838446/job/159230468405) عند f69e756 قيد التنفيذ؛ حلّله عند اكتماله وقارن Vulkan مع 359. تحقق من CI [لثبات صفوف التسجيل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-24-registration-neighbors.json) منفصلًا. لا تكرر 304–360. لا تفعيل أو قبول لعب مشترك. أبق مراقبة 294.

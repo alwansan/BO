@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-24","base":"5929447da25a12768aa5da6b4604668c194af88b",
+  "basePassed":[51527296842,51527296911],
+  "local":{"visual":240,"sdk":2,"verifier":3,"asanUbsanOpenDiagnostics":true,"stagedFilesCppSyntax":true},
+  "mergeOrder":["2026-12-24-registration-neighbors.json#mergeOrder","2026-12-24-disc-outcomes.json#replaceOrAdd"],
+  "replaceOrAdd":{"runtime/kernel/files.cpp":"1046088ec0f4c995853f5d932fea8907eef2f557021040a7d8c3854f24758f80","runtime/kernel/coop_stage_resource_contract.hpp":"84289d91853d55b46023ae0ed88e359b6a86be6948a12f6d2cbf0d80d60d1e1a"},
+  "paths":139,"expectedMatches":{"changed_packaging":37,"sdk_resource_witness":3},
+  "localManifest":"7f7cf0385198375e0fcadfffc5e87097d4e901963f81206146029e61f799ef29",
+  "scope":"OpenOnDisc return branches only. Exact level/unit names classified locally. One marker per resource type and outcome per launch; no path, folder or handle. Successful open acceptance and deadlines unchanged. Hash files.cpp as well as the SDK contract and bink.cpp.",
+  "limits":"Not in Preview360. Missing marker does not establish absence of a request. Outcomes are not correlated by folder and cannot qualify a scene. No actor lifetime, Vulkan timing or shared gameplay established.",
+  "sharedGameplayVerified":false
+}

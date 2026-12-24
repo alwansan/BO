@@ -171,6 +171,7 @@ def _native_delta(before, after):
 
 
 STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-7])_W([0-7])_B([0-4])_E([01])(?:_G([0-5]))?")
+STAGE_DISC = re.compile(rb"BO_STAGE_DISC_T([01])_O([0-3])")
 
 
 RESOURCE_OPEN = re.compile(rb"BO_STAGE_RESOURCE_OPEN_LEVEL_(0[01345678])_TYPE_([01])_NOT_SCENE")
@@ -231,6 +232,7 @@ def summarize_stage_opens(before, after):
         return {"status": error}
     reasons = ("other", "accepted", "unclassified", "unarmed", "clock-rollback",
                "episode-timeout", "open-gap-timeout", "duplicate")
+    disc_count = 0
     events = []
     total = 0
     for row in rows:
@@ -238,6 +240,14 @@ def summarize_stage_opens(before, after):
         if not match or match[1] != after.identity[0]:
             return {"status": "invalid_snapshot"}
         payload = report_payload(match[2])
+        if payload.startswith(b"BO_STAGE_DISC"):
+            disc = STAGE_DISC.fullmatch(payload)
+            if not disc or disc_count >= 8:
+                return {"status": "invalid_open_trace"}
+            disc_count += 1
+            events.append({"event": "disc-outcome", "resource": ("level", "unit")[int(disc[1])],
+                           "outcome": ("success", "missing", "denied", "directory")[int(disc[2])]})
+            continue
         if not payload.startswith(b"BO_STAGE_OPEN_DIAG"):
             continue
         parsed = STAGE_OPEN.fullmatch(payload)

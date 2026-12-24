@@ -187,7 +187,8 @@ jobs:
           import hashlib,json,os
           header = pathlib.Path("reference/sdk") / changed[1]
           movie = "runtime/xdk/bink.cpp"
-          witness = {changed[1]: hashlib.sha256(header.read_text(encoding="utf-8").encode()).hexdigest(),
+          witness = {changed[0]: hashlib.sha256((pathlib.Path("reference/sdk") / changed[0]).read_text(encoding="utf-8").encode()).hexdigest(),
+                     changed[1]: hashlib.sha256(header.read_text(encoding="utf-8").encode()).hexdigest(),
                      movie: hashlib.sha256((pathlib.Path("reference/sdk") / movie).read_text(encoding="utf-8").encode()).hexdigest()}
           identity = pathlib.Path(os.environ["RUNNER_TEMP"]) / "candidate-identity.json"
           report = json.loads(identity.read_text())

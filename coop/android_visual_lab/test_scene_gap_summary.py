@@ -138,6 +138,21 @@ class SceneGapTests(unittest.TestCase):
         for invalid in (b"03", b"2", b"32", b"bad"):
             self.assertEqual(motion_window_hints(codes+[guest+invalid], "guest"), expected)
 
+    def test_disc_outcomes_are_not_accepted_opens(self):
+        from scene_gap_summary import resource_open_hint, summarize_stage_opens
+        markers = [b"BO_STAGE_DISC_T%d_O%d" % (t, o) for t in range(2) for o in range(4)]
+        def end(messages):
+            return snap(self.anchor, *(row(i+2, m) for i, m in enumerate(messages)))
+        events = summarize_stage_opens(self.before, end(markers))["events"]
+        self.assertEqual(events, [dict(event="disc-outcome", resource=r, outcome=o)
+                                  for r in ("level", "unit")
+                                  for o in ("success", "missing", "denied", "directory")])
+        self.assertEqual(resource_open_hint(self.before, end(markers)), "no-marker")
+        for bad in ([b"BO_STAGE_DISC_T2_O0"], [b"BO_STAGE_DISC_T1_O4"],
+                    [markers[0]+b" trailing"], markers+[markers[0]]):
+            self.assertEqual(summarize_stage_opens(self.before, end(bad)),
+                             {"status": "invalid_open_trace"})
+
     def test_stage_open_reason_trace_is_bounded_and_anchored(self):
         from scene_gap_summary import summarize_stage_opens
         marker = b"BO_STAGE_OPEN_DIAG_R2_C1_W6_B3_E1"

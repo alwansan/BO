@@ -18,6 +18,15 @@ class DiagnosticsTest(unittest.TestCase):
         result = prepare.patched(original)
         self.assertIn('#include "core/log.h"', result)
         self.assertEqual(result.count("ObserveSuccessfulOpen("), 3)
+        self.assertEqual(result.count("BO_STAGE_DISC_"), 4)
+        for code, status in enumerate(("kSuccess", "kObjectNameNotFound",
+                                       "kAccessDenied", "kFileIsADirectory")):
+            indent = "    " if not code else "        "
+            self.assertIn(f"DiscOutcome(name,{code}); type >= 0)\n"
+                          f'{indent}    LOGR("BO_STAGE_DISC_T%d_O{code}",type);\n'
+                          f"{indent}return {status};", result)
+        with self.assertRaises(ValueError):
+            prepare.patched(original.replace("return kFileIsADirectory;", "return kAccessDenied;"))
         schema = 'LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u_G%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent),diagnostic.overrunBucket);'
         self.assertEqual(result.count(schema), 3)
         for route in (1, 2, 3):

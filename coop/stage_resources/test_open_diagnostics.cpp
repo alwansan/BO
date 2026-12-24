@@ -7,6 +7,25 @@ int main(){
     OriginalStageResource a,b;
     OriginalStageOpenDiagnostic d;
     constexpr auto exact="D:\\levels\\level_00\\LevelDat.bin";
+    {
+        OriginalStageFileOpenOnce outcomes;
+        constexpr auto second="D:\\levels\\level_00\\Unit_01.bin";
+        assert(outcomes.DiscOutcome(second,1)==-1);
+        for(unsigned episode=1;episode<=2;++episode){
+            assert(outcomes.BeginOriginalLaunchAttempt(100)==episode);
+            assert(outcomes.ArmOriginalResourceCollection(episode,100));
+            assert(outcomes.DiscOutcome(second,4)==-1);
+            assert(outcomes.DiscOutcome("X:\\levels\\level_00\\Unit_01.bin",0)==-1);
+            for(unsigned code=0;code<4;++code){
+                assert(outcomes.DiscOutcome(exact,code)==0);
+                assert(outcomes.DiscOutcome(second,code)==1);
+                assert(outcomes.DiscOutcome(second,code)==-1);
+                assert(outcomes.DiscOutcome(exact,code)==-1);
+            }
+            assert(outcomes.ObserveSuccessfulOpen(exact,b,101,&d,1));
+            assert(outcomes.ObserveSuccessfulOpen(second,b,102,&d,1));
+        }
+    }
     assert(!watched.ObserveSuccessfulOpen(exact,b,1,&d,1));
     assert(d.emit&&!d.episodePresent&&d.reason==3&&d.classification==1);
     plain.BeginOriginalLaunchAttempt(100);

@@ -160,6 +160,7 @@ class OriginalStageFileOpenOnce final {
     uint64_t launchedAtMs_=0;
     bool collectionArmed_=false;
     unsigned diagnosticCount_=0,genericRoutes_=0;
+    unsigned discOutcomes_=0;
     uint32_t diagnosticEpisode_=0;
     uint32_t diagnosticKeys_[32]{};
     unsigned diagnosticKeyCount_=0;
@@ -206,10 +207,23 @@ public:
     uint32_t BeginOriginalLaunchAttempt(uint64_t atMs=NowMs())noexcept{
         std::lock_guard<std::mutex> guard(lock_);
         if(++episode_==0)episode_=1;
+        discOutcomes_=0;
         launchedAtMs_=atMs;startedAtMs_=atMs;lastFileAtMs_=atMs;
         collectionArmed_=false;
         folder_=-1;resources_=0; // Do not carry a previous level's opens
         return episode_;
+    }
+    // Independent of successful-open acceptance. Report each exact resource
+    // and outcome at most once per launch, even after the collection cutoff.
+    int DiscOutcome(std::string_view path,unsigned outcome){
+        if(outcome>3)return -1;
+        const int type=ClassifyOriginalStageResource(path).resource;
+        if(type<0)return -1;
+        std::lock_guard<std::mutex> guard(lock_);
+        const unsigned bit=1u<<(4u*unsigned(type)+outcome);
+        if(!episode_||(discOutcomes_&bit))return -1;
+        discOutcomes_|=bit;
+        return type;
     }
     // Frontend launch precedes the story film. Start the unchanged bounded
     // collection window at original streaming entry, before its loader call;
