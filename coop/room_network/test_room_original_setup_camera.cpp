@@ -14,6 +14,8 @@ std::map<uint32_t,uint64_t> generations;
 uint32_t nextAddress,retire,changeWord;
 unsigned calls;
 unsigned revokeCall;
+unsigned completionCase;
+uint32_t completeSetup(X86Context&);
 uint64_t generation(uint32_t p,uint32_t n)noexcept{
  return sizes.contains(p)&&sizes.at(p)==n?generations.at(p):0;
 }
@@ -44,11 +46,25 @@ uint32_t CallGuest(X86Context& ctx,uint32_t fn,std::initializer_list<uint32_t> a
   ++calls;
   if(changeWord)G<uint32_t>(changeWord)=0;
  if(retire&&(!revokeCall||calls==revokeCall))++generations.at(retire);
+ if(completionCase)return completeSetup(ctx);
  return 0;
 }
 }
 #include "room_original_host_player_storage_kernel.hpp"
 using namespace blackcoop;
+namespace {
+uint32_t completeSetup(X86Context& ctx){
+ const auto actor=ctx.edx+0x30u;
+ ctx.ebx=actor;ctx.ecx=0x150000+0x7A20;
+ OriginalSetupModelRoute::AtModelSelection(ctx);
+ assert(ctx.ecx==kernel::R32(actor+0x320));
+ kernel::G<uint32_t>(actor+0x8E4)=0x37;
+ memory[0x220001]=completionCase!=22;
+ kernel::G<uint32_t>(0x230020)=completionCase==23?0:completionCase==24?actor+4:actor;
+ if(completionCase==25)memory[0x220000]=0;
+ return 1;
+}
+}
 struct Presentation {
  uint32_t expectedSource=0x304000;
  bool OriginalHumanInputActive(const OriginalSetupScene&,uint32_t frame,uint32_t ctl,uint32_t source){
@@ -73,12 +89,12 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,21};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,26};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
   generations.clear();for(auto item:sizes)generations[item.first]=1;
-  nextAddress=0x300000;calls=retire=revokeCall=changeWord=0;
+   nextAddress=0x300000;calls=retire=revokeCall=changeWord=completionCase=0;
   X86Context ctx;
   OriginalPlayerStorageKernelIO storage(ctx,scene,generation);
   OriginalPlayerStorageScene b{7,0x100000,0x120000,0x140000,0x150000};
@@ -109,10 +125,11 @@ int main(){
    if(index==18)sizes[rows]=8;
    if(index==19)sizes[flags]=2;
    if(index==20)set(ai+0x22CD4,rows);
+   if(index>=21)completionCase=index;
    assert(io.EnterOwnedOriginalContext(s));
    uint32_t result=42;
-   assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0));
-   assert(calls==unsigned(index<5||(index>=11&&index<18)));
+   assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0||index==21));
+   assert(calls==unsigned(index<5||(index>=11&&index<18)||index>=21));
    assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
    continue;
   }

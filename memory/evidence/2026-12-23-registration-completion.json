@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-23","base":"f69e756b25f6387ae51e9bf4a30da1288b7e2c5b",
+  "basePassed":[51309621593,51309621654,51309621646,51309621666,51309621684,51309621574],
+  "preview360":{"run":51426516173,"attempt":1,"source":"f69e756b25f6387ae51e9bf4a30da1288b7e2c5b","observerPassed":158908151287,"candidate":158908678653,"lastObserved":"in_progress","certificateContinuity":true,"chain":"2026-12-23-wait-api.json#mergeOrder","paths":138,"matches":39,"localManifest":"20bf81204d99184d79bdd1f77ed43215bef1227c885fd0deed29bcfbe1ed7c1b"},
+  "offlineCalibration":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "laterFixture":{"baseAccepted":5,"fixedAccepted":1,"rejected":["selected flag free","null backlink","different actor","earlier occupied flag cleared"],"asanUbsanSetupCases":273,"staging":19},
+  "mergeOrder":["2026-12-23-wait-api.json#mergeOrder","2026-12-23-registration-completion.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"165cffdf17402f0d52d3a0bd1e3c4830d9f3c769e1c5d5ee11d9a838114db6a0"},
+  "paths":138,"localManifest":"52c83eae946dcb47f00d3eee8e0bee8c2baccb0bc3e7e7cc7ba09ed231e12778",
+  "limits":"Synthetic completion at setup return only. Embedded actor backlink is a conservative requirement while swapped. No proof of retention after P1 restoration, exclusive ownership, native teardown or live activation. This change is absent from Preview360.",
+  "sharedGameplayVerified":false
+}

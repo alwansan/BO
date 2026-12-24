@@ -380,12 +380,15 @@ template<class Presentation>class OriginalSetupKernelIO final {
        !Read32(r.resource,current)||current!=0x28F61Cu)return false;
     for(uint32_t i=0;i<r.count;++i){
      if(!Read32(r.rows+i*4u,current)||(current==r.resource)!=(i==r.slot))return false;
-     if(requireFree&&i<=r.slot){
-      uint8_t taken=1;
-      if(!storage_.Read8(r.flags+i,taken)||(!taken)!=(i==r.slot))return false;
+      if(i<=r.slot){
+       uint8_t taken=1;
+       if(!storage_.Read8(r.flags+i,taken)||(!taken)!=(requireFree&&i==r.slot))return false;
      }
     }
-    if(requireFree&&(!Read32(r.resource+0x20u,current)||current))return false;
+     // At setup return the extra human still occupies the embedded actor.
+     // This check confers no ownership after P1 restoration.
+     const auto expectedActor=requireFree?0u:binding_.core+0x30u;
+     if(!Read32(r.resource+0x20u,current)||current!=expectedActor)return false;
     return r.Live(*this);
    }
    bool HasOriginalHumanRegistrationCapacity(Registration& pin)const noexcept{

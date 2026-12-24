@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-24","source":"f69e756b25f6387ae51e9bf4a30da1288b7e2c5b",
+  "build":51426516173,"attempt":1,"conclusion":"success","observer":158908151287,"candidate":158908678653,"tests":[19,10,15,35],
+  "metadata":17704205239,"verifiedDigest":"sha256:f4037dee46cf7c8771fade4abffd570b9eeee9f4336b6c5da5f3668797b106c9",
+  "encrypted":17703572424,"reportedDigest":"sha256:194ffc786b28242517fe34888310f102bb76df2964e8fc5145934caa7edce435",
+  "apk_sha256":"f84782214c008351aca169eb8b1f5849713c491fe4703dec9ed89533aa60888e","apk_bytes":22374223,
+  "room14IdentityVerified":true,"chain":"2026-12-23-wait-api.json#mergeOrder",
+  "localManifest":"20bf81204d99184d79bdd1f77ed43215bef1227c885fd0deed29bcfbe1ed7c1b","packagingMatches":37,"sdkMatches":2,"allLogMatches":138,
+  "calibration":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "pair":{"run":51522838446,"number":165,"attempt":1,"job":159230468405,"lastObserved":"queued","lab":"f69e756b25f6387ae51e9bf4a30da1288b7e2c5b"},
+  "limits":"Reconstructed from git archive at build source. Later registration completion checks excluded. Pending paired measurements; compare API subphases with Preview359 V288 only on qualifying samples.",
+  "sharedGameplayVerified":false
+}
