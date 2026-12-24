@@ -1670,6 +1670,45 @@ class SceneGraceTests(unittest.TestCase):
             self.assertNotIn("extra_journal_samples", grace)
             self.assertEqual(capture.call_count, 32)
 
+    def test_guest_film_after_host_ready_observes_journals_only(self):
+        from dual_runner import observe_late_scene, motion_allowed
+        from unittest.mock import Mock
+        normal = dict(status="observed", observedChecklist=["prepare"],
+                      diagnostics=["menu-confirm", "difficulty-normal"])
+        both = dict(host=normal, guest=normal)
+        pending = dict(host=dict(normal, observedChecklist=[
+            "prepare", "local-scene-qualified", "local-ready"]), guest=normal)
+        revoked = dict(pending, host=dict(pending["host"], diagnostics=["local-scene-revoked"]))
+        film = dict(status="observed", post_launch_samples=28, sample_tail=["playing-state"]*2,
+                    launches=1, continuous_playing=1, last_sample_paced=True,
+                    pacing_tail=[dict(focus="no-pause-seen")])
+        fresh = dict(film, post_launch_samples=29)
+        for first, last, final, extra in (
+                (pending, fresh, pending, 12), (pending, fresh, revoked, 1),
+                (pending, fresh, both, 1), (both, fresh, pending, 0),
+                (pending, film, pending, 0), (pending, dict(fresh, launches=2), pending, 0),
+                (pending, dict(fresh, continuous_playing=0), pending, 0),
+                (pending, dict(fresh, last_sample_paced=False), pending, 0),
+                (pending, dict(fresh, pacing_tail=[dict(focus="paused")]), pending, 0)):
+            devices = (Mock(), Mock())
+            for device in devices:
+                device.capture.return_value = (Mock(), None)
+            report = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
+                 patch("dual_runner.capture_scene_snapshot") as snapshot, \
+                 patch("dual_runner.summarize_film_interval", side_effect=[film, last]), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[both]*14+[first, pending]+[final]*extra):
+                result = observe_late_scene(devices, [None, None], both, report)
+            self.assertEqual(result, final if extra else pending)
+            self.assertFalse(motion_allowed(result))
+            grace = report["scene_grace"]
+            self.assertEqual(grace.get("extra_journal_samples", 0), extra)
+            self.assertEqual(grace.get("extra_waiting_role"), "guest" if extra else None)
+            self.assertEqual(snapshot.call_count, 32+2*extra)
+            for device in devices:
+                self.assertEqual(device.capture.call_count, 16)
+                device.adb.assert_not_called()
+
     def test_private_pull_timeout_keeps_incomplete_summary(self):
         from dual_runner import run
         from pathlib import Path

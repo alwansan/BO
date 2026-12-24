@@ -1,0 +1,15 @@
+{
+  "date":"2026-12-24","build":51426516173,"run":51522838446,"number":165,"attempt":1,"job":159230468405,"conclusion":"success",
+  "sourceAndLab":"f69e756b25f6387ae51e9bf4a30da1288b7e2c5b","encryptedArtifact":17743387594,"reportedDigest":"sha256:abee2f18a03c2d5cd80bfcb549a415f122d1adab089310d49861f35e4d17c2bf",
+  "matchingInstalls":true,"renderPercent":[67,67],"bothLauncherSettle":"observed_twice","bothFirstAfterChooser":"picker","launcherWaits":0,"chooserFallbacks":0,"bothNativeImages":true,
+  "discovery":["single"],"join":["HOSTING","JOINED"],"counts":[2,2],"retry":false,"hostStartPressed":true,"postStartSamples":24,"cinematicSkips":[0,0],
+  "grace":{"pairs":16,"changedFrames":[11,15],"pauseGlyph":[16,16],"decodeErrors":[0,0],"extraJournalSamples":0,"bothFinalSameProcessNativeAndJournal":true},
+  "film":{"postLaunchSamples":[31,29],"continuousH0D0J0K1L7":[30,28],"lastActive":[false,true],"limits":"Frame byte differences and draw requests cannot prove decoder progress."},
+  "host":{"resources":"both-types-same-folder","checklist":["prepare","local-scene-qualified","local-ready"],"firstUnobserved":"peer-ready"},
+  "guest":{"resources":"level-only","checklist":["prepare"],"firstUnobserved":"local-scene-qualified","sceneGateReports":0},
+  "pairedCommit":false,"pads":[false,false],"motionGate":"journal-blocked","gestures":[],"hostAction":false,"clips":[0,0],
+  "comparison":{"preview359Host":{"slow":21,"q8":20,"r4v288":20,"deferred":19},"preview360":{"windows":{},"replay":[null,null],"vulkan":[null,null],"movementRequests":[null,null]},"limits":"No comparable samples. Neither the wait API nor a performance change can be inferred. No evidence of a specific guest loading failure."},
+  "laterSource":"08a2def80a24516da73def265c0c4d8ecefbf8d8","passed":[51526572278,51526572179,51526572222,51526572335],
+  "laterLab":{"visualTests":239,"guestOnlyScenarios":9,"limits":"Read-only journal extension requires host local READY and advancing guest film at both late checks. No evidence that 360 would have qualified. No new APK staging changes."},
+  "sharedGameplayVerified":false
+}

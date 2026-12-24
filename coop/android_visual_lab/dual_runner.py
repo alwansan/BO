@@ -549,6 +549,15 @@ def waiting_for_scene(progress):
                 and host in (["prepare"], ["prepare", "peer-ready"])))
 
 
+def guest_film_pending(progress):
+    # Called only after waiting_for_scene has verified both journals.
+    return (progress["host"]["observedChecklist"] ==
+            ["prepare", "local-scene-qualified", "local-ready"] and
+            progress["guest"]["observedChecklist"] == ["prepare"] and
+            {"menu-confirm", "difficulty-normal"}.issubset(
+                progress["guest"].get("diagnostics", ())))
+
+
 def observe_late_scene(devices, before, progress, summary):
     if not waiting_for_scene(progress):
         return progress
@@ -609,8 +618,17 @@ def observe_late_scene(devices, before, progress, summary):
         if both_loading and report["samples"] >= limit - 1:
             # 308: both remained at PREPARE with film callbacks at the
             # observation cutoff. Check for new samples, never skip the film.
-            counts = []
+            # Preview360: the host reached local READY before the guest
+            # finished loading. Only observe a stable pair of late samples;
+            # never carry film counts across a change of waiting roles.
+            guest_only = guest_film_pending(progress)
+            waiters = ("guest",) if guest_only else ("host", "guest")
+            if prior_counts and tuple(prior_counts) != waiters:
+                return progress
+            counts = {}
             for i, role in enumerate(("host", "guest")):
+                if role not in waiters:
+                    continue
                 view = report[role]
                 if (progress[role]["observedChecklist"] != ["prepare"]
                         or view["decode_errors"] or view["pause_glyph"] != report["samples"]):
@@ -624,11 +642,11 @@ def observe_late_scene(devices, before, progress, summary):
                         or not film.get("pacing_tail")
                         or film["pacing_tail"][-1]["focus"] != "no-pause-seen"):
                     break
-                counts.append(film["post_launch_samples"])
-                view.setdefault("film_counts", []).append(counts[-1])
+                counts[role] = film["post_launch_samples"]
+                view.setdefault("film_counts", []).append(counts[role])
                 # A pause or missing pacing row between checks must not be
                 # hidden by later playing samples or a second launch.
-                required = counts[-1] - prior_counts[i] if prior_counts else 1
+                required = counts[role] - prior_counts[role] if prior_counts else 1
                 if (film.get("launches") != 1 or required < 1 or
                         film.get("continuous_playing", 0) < required):
                     # Both snapshots already exist. Retain the other side's
@@ -637,11 +655,13 @@ def observe_late_scene(devices, before, progress, summary):
                     report.setdefault("film_discontinuities", []).append(role)
             if "film_discontinuity" in report:
                 return progress
-            if len(counts) != 2:
+            if len(counts) != len(waiters):
                 continue
-            if prior_counts and all(n > old for n, old in zip(counts, prior_counts)):
+            if prior_counts and all(counts[r] > prior_counts[r] for r in waiters):
                 # Journal only; keep the original READY/COMMIT and pad gates.
                 report["extra_journal_samples"] = 0
+                if guest_only:
+                    report["extra_waiting_role"] = "guest"
                 cutoff = time.monotonic() + 300
                 for _ in range(12):
                     if time.monotonic() + 20 > cutoff:
@@ -651,6 +671,8 @@ def observe_late_scene(devices, before, progress, summary):
                     report["extra_journal_samples"] += 1
                     progress = summarize_story_pair(before[0], host, before[1], guest)
                     if not waiting_for_scene(progress):
+                        break
+                    if guest_only and not guest_film_pending(progress):
                         break
                 return progress
             prior_counts = counts
