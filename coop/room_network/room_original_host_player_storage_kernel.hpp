@@ -396,7 +396,7 @@ template<class Presentation>class OriginalSetupKernelIO final {
     }
    };
    Registration completedRegistration_{};
-   enum class SlotState { Pending, Retained, Detached, Lost };
+   enum class SlotState { Pending, Retained, Detached, DetachedLost, Lost };
    SlotState slotState_=SlotState::Pending;
    bool RegistrationLive(const Registration& r,uint32_t expectedActor)const noexcept{
     uint32_t current=0;
@@ -421,7 +421,7 @@ template<class Presentation>class OriginalSetupKernelIO final {
    // a backlink to the restored P1 actor cannot authorize another frame.
    bool retainedRegistrationLive()noexcept{
     if(!completedRegistration_.resource)return true;
-    if(slotState_==SlotState::Lost||slotState_==SlotState::Detached)return false;
+    if(slotState_!=SlotState::Pending&&slotState_!=SlotState::Retained)return false;
     if(RegistrationLive(completedRegistration_,view_.actor))return true;
     // Once a discontinuity is seen, matching addresses cannot establish
     // continuity again. Keep P1 recovery independent of this terminal state.
@@ -680,7 +680,7 @@ public:
  // Historical observation only. A free flag and null backlink do not
  // prove target, motion or proxy retirement and never authorize a free.
  bool ObservedRegistrationDetach(const OriginalSetupScene s)const noexcept{
-  return match(s)&&slotState_==SlotState::Detached;
+  return match(s)&&(slotState_==SlotState::Detached||slotState_==SlotState::DetachedLost);
  }
  // Work48 found an actor backlink in an inactive target row. Inspect every
  // target and proxy backlink regardless of occupancy. This bounded survey
@@ -689,10 +689,14 @@ public:
   bool observed=false;
   unsigned targets=0,proxies=0;
  };
- DetachedActorLinks InspectDetachedActorLinks(const OriginalSetupScene s)const noexcept{
+ DetachedActorLinks InspectDetachedActorLinks(const OriginalSetupScene s)noexcept{
+  if(!match(s)||slotState_!=SlotState::Detached)return {};
   const auto current=[&]{
-   return ObservedRegistrationDetach(s)&&restored_&&!attempted_&&!poisoned_&&
-    resourcesLive()&&actorIo_.Live()&&RegistrationLive(completedRegistration_,0);
+   if(restored_&&!attempted_&&!poisoned_&&resourcesLive()&&actorIo_.Live()&&
+      RegistrationLive(completedRegistration_,0))return true;
+   // Preserve the historical detach but never resume its survey after reuse.
+   slotState_=SlotState::DetachedLost;
+   return false;
   };
   if(!current())return {};
   std::array<uint32_t,52> first{};
@@ -702,9 +706,9 @@ public:
     const auto address=i<32?completedRegistration_.ai+0xFACu+i*12u+8u:
      binding_.physics+0x2320u+(i-32u)*0x50u+0x30u;
     uint32_t value=0;
-    if(!Read32(address,value))return {};
+    if(!Read32(address,value)){current();return {};}
     if(pass){
-     if(first[i]!=value)return {};
+     if(first[i]!=value){current();return {};}
     }else{
      first[i]=value;
      if(value>=view_.actor&&value-view_.actor<0x900u){

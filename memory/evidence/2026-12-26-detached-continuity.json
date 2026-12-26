@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-26","base":"28aff9fdfc005a69d0c280e5cf9706b95aeac452",
+  "basePassed":[51977863404,51977863341,51977863317,51977863326],
+  "before":"After a survey saw the registration reoccupied, clearing it again let the old detached actor survey resume.",
+  "local":{"setupCameraAsanUbsan":334,"staging":20,"verifier":4,"reoccupiedThenFree":true,"physicsRootRestored":true,"physicsGenerationRestored":true},
+  "mergeOrder":["2026-12-26-detached-links.json#mergeOrder","2026-12-26-detached-continuity.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"15242caba072a10d710650a3f825a0d656d65c7e70b66cc1ec2035e72db84021"},
+  "paths":139,"localManifest":"69d377c7e524991be82a0b536ca15817423f58f35d73d8a4b8a85b1fcf678490",
+  "limits":"Synthetic only, outside APK 363. An observed scope break permanently ends the survey. A historical detach remains recorded. No detection of unseen reuse between reads or authorization for storage release.",
+  "sharedGameplayVerified":false
+}

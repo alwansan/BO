@@ -1,0 +1,15 @@
+{
+  "date":"2026-12-26","source":"a4a9adc9bd94cd975ce9ee11c947382aa3d8f071",
+  "build":51976374767,"attempt":1,"conclusion":"success","observer":160702565038,"candidate":160702761828,
+  "tests":[20,10,15,36],"testExecutions":81,
+  "countCorrection":"Expected 80. Compared with 362 [19,10,15,35], test_paired_timeline_reset_waits_for_exact_slot passed once more in each of the Linux observer and Windows candidate. No removed named OK rows in the comparison. Counts include repeated tests.",
+  "metadata":17922644408,"verifiedDigest":"sha256:ff9601ef8c2828f0e93dd5ce67302844bb122d9168bad7d9d5da3b1170498bb1",
+  "encrypted":17923746044,"reportedDigest":"sha256:379f1382743993c4d7ae0cb4688140e7e560ffaaa2d5e8d54a79c5b5fd731196",
+  "apk_sha256":"d60aa30cdc54516a1886f67e90f13706804cc57caca7f0597869d192e3607d37","apk_bytes":22376263,
+  "room14IdentityVerified":true,"chain":"2026-12-26-paired-timeline.json#mergeOrder",
+  "localManifest":"ac17365ad3f9306c45cd42e987913299e17203f89731c0306d77b7d307a24c50","packagingMatches":37,"sdkMatches":3,"allLogMatches":139,
+  "calibration":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "pair":{"run":51978064217,"number":168,"attempt":1,"job":160707916244,"lastObserved":"in_progress","lab":"28aff9fdfc005a69d0c280e5cf9706b95aeac452","workflowAndLabDiffEmpty":true},
+  "limits":"Metadata and staged source verified. APK excludes the later registration isolation and detached link survey. No performance or gameplay result yet.",
+  "sharedGameplayVerified":false
+}

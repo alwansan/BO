@@ -228,6 +228,14 @@ int main(){
       if(entry)assert(io.RestoreOriginalP1(s));
       assert(io.ReadyForOriginalHumanUpdate(s,6)==presentation.keepSlot);
       assert(io.ObservedRegistrationDetach(s)==(index<58));
+      if(index<58){
+       memory[flags+1]=0;set(resource+0x20,0);
+       assert(io.InspectDetachedActorLinks(s).observed);
+       ++generations.at(b.physics);
+       assert(!io.InspectDetachedActorLinks(s).observed);
+       --generations.at(b.physics);
+       assert(!io.InspectDetachedActorLinks(s).observed&&io.ObservedRegistrationDetach(s));
+      }
       assert(calls==1);
       continue;
      }
@@ -267,6 +275,7 @@ int main(){
        set(0x2D45F4,0);
        assert(!io.InspectDetachedActorLinks(s).observed);
        set(0x2D45F4,b.physics);
+       assert(!io.InspectDetachedActorLinks(s).observed&&io.ObservedRegistrationDetach(s));
        ++generations.at(b.physics);
        assert(!io.InspectDetachedActorLinks(s).observed);
       }else assert(!io.InspectDetachedActorLinks(s).observed);
@@ -329,6 +338,9 @@ int main(){
       assert(io.InspectDetachedActorLinks(s).observed);
       memory[0x220001]=1;set(0x230020,v.actor);
       assert(!io.InspectDetachedActorLinks(s).observed);
+      memory[0x220001]=0;set(0x230020,0);
+      assert(!io.InspectDetachedActorLinks(s).observed);
+      assert(io.ObservedRegistrationDetach(s));
     }
     continue;
    }
