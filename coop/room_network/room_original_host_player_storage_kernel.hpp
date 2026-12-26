@@ -682,5 +682,41 @@ public:
  bool ObservedRegistrationDetach(const OriginalSetupScene s)const noexcept{
   return match(s)&&slotState_==SlotState::Detached;
  }
+ // Work48 found an actor backlink in an inactive target row. Inspect every
+ // target and proxy backlink regardless of occupancy. This bounded survey
+ // cannot see solver, motion or other references and grants no release rights.
+ struct DetachedActorLinks {
+  bool observed=false;
+  unsigned targets=0,proxies=0;
+ };
+ DetachedActorLinks InspectDetachedActorLinks(const OriginalSetupScene s)const noexcept{
+  const auto current=[&]{
+   return ObservedRegistrationDetach(s)&&restored_&&!attempted_&&!poisoned_&&
+    resourcesLive()&&actorIo_.Live()&&RegistrationLive(completedRegistration_,0);
+  };
+  if(!current())return {};
+  std::array<uint32_t,52> first{};
+  DetachedActorLinks result;
+  for(unsigned pass=0;pass<2;++pass){
+   for(unsigned i=0;i<first.size();++i){
+    const auto address=i<32?completedRegistration_.ai+0xFACu+i*12u+8u:
+     binding_.physics+0x2320u+(i-32u)*0x50u+0x30u;
+    uint32_t value=0;
+    if(!Read32(address,value))return {};
+    if(pass){
+     if(first[i]!=value)return {};
+    }else{
+     first[i]=value;
+     if(value>=view_.actor&&value-view_.actor<0x900u){
+      if(i<32)++result.targets;
+      else ++result.proxies;
+     }
+    }
+   }
+   if(!current())return {};
+  }
+  result.observed=true;
+  return result;
+ }
 };
 }

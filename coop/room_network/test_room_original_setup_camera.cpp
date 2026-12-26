@@ -34,7 +34,12 @@ void FreeSystem(uint32_t){assert(false);}
 namespace kernel {
 void* HostPtr(uint32_t p){assert(p<sizeof(memory));return memory+p;}
 template<class T>T& G(uint32_t p){return *static_cast<T*>(HostPtr(p));}
-uint32_t R32(uint32_t p){return G<uint32_t>(p);}
+uint32_t changeAfterRead=0;
+uint32_t R32(uint32_t p){
+ const auto value=G<uint32_t>(p);
+ if(p&&p==changeAfterRead){G<uint32_t>(p)=0;changeAfterRead=0;}
+ return value;
+}
 uint32_t CallGuest(X86Context& ctx,uint32_t fn,std::initializer_list<uint32_t> args){
  if(fn==0x1E0E40u)assert(ctx.edx==0x100000&&!ctx.eax&&!args.size());
  else{
@@ -205,7 +210,8 @@ int main(){
    }else if(index>=31){
     // Synthetic independent owner only. The adapter must never repair the backlink.
     set(resource+0x20,v.actor);
-    assert(io.FullP1Restored(s)&&io.ReadyForOriginalHumanUpdate(s,index>=51?4:5));
+     assert(io.FullP1Restored(s)&&io.ReadyForOriginalHumanUpdate(s,index>=51?4:5));
+     assert(!io.InspectDetachedActorLinks(s).observed);
      if(index==31)continue;
      if(index>=55){
       presentation.detachOn=1+(index-55)%3;
@@ -237,10 +243,36 @@ int main(){
      if(index==50)set(0x2D1988,0);
      assert(!io.FullP1Restored(s));
      assert(io.ObservedRegistrationDetach(s)==(index==43));
-     auto other=s;++other.signedEpoch;
-     assert(!io.ObservedRegistrationDetach(other));
+      auto other=s;++other.signedEpoch;
+      assert(!io.ObservedRegistrationDetach(other));
+      assert(!io.InspectDetachedActorLinks(other).observed);
+      if(index==43){
+       const auto target=ai+0xFACu+31u*12u,proxy=b.physics+0x2320u+19u*0x50u;
+       set(target+4,5);set(target+8,v.actor);
+       set(ai+0xFAC+8,v.actor+0x8FF);
+       set(proxy+0x30,v.actor+4);set(b.physics+0x2320+0x30,v.actor+0x900);
+       const auto live=io.InspectDetachedActorLinks(s);
+       assert(live.observed&&live.targets==2&&live.proxies==1);
+       bool foreign=true;
+       std::thread observer([&]{foreign=io.InspectDetachedActorLinks(s).observed;});
+       observer.join();assert(!foreign);
+       for(const auto field:{target+8,proxy+0x30}){
+        kernel::changeAfterRead=field;
+        const auto unstable=io.InspectDetachedActorLinks(s);
+        assert(!unstable.observed&&!unstable.targets&&!unstable.proxies&&!kernel::changeAfterRead);
+       }
+       set(target+8,s.p1Actor);set(ai+0xFAC+8,0);set(proxy+0x30,0);
+       const auto changed=io.InspectDetachedActorLinks(s);
+       assert(changed.observed&&!changed.targets&&!changed.proxies);
+       set(0x2D45F4,0);
+       assert(!io.InspectDetachedActorLinks(s).observed);
+       set(0x2D45F4,b.physics);
+       ++generations.at(b.physics);
+       assert(!io.InspectDetachedActorLinks(s).observed);
+      }else assert(!io.InspectDetachedActorLinks(s).observed);
      memory[flags+1]=1;set(resource+0x20,v.actor);
-     set(rows+8,0x250000);memory[flags]=1;set(0x2D1988,ai);
+      set(rows+8,0x250000);memory[flags]=1;set(0x2D1988,ai);
+      assert(!io.InspectDetachedActorLinks(s).observed);
      assert(!io.ReadyForOriginalHumanUpdate(s,6));
      assert(calls==1);
      continue;
@@ -293,7 +325,10 @@ int main(){
      assert(kernel::R32(ctl+0xA8)==input&&kernel::R32(0x2D12B8)==b.owner);
      memory[0x220001]=0;
      set(0x230020,0);
-     assert(!io.ReadyForOriginalHumanUpdate(s,6)&&io.ObservedRegistrationDetach(s));
+      assert(!io.ReadyForOriginalHumanUpdate(s,6)&&io.ObservedRegistrationDetach(s));
+      assert(io.InspectDetachedActorLinks(s).observed);
+      memory[0x220001]=1;set(0x230020,v.actor);
+      assert(!io.InspectDetachedActorLinks(s).observed);
     }
     continue;
    }

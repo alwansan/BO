@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-26","base":"5d82f746caf0352676add1f3046fba343e7d8c17",
+  "basePassed":[51976988070,51976988012,51976988062,51976988046],
+  "build363":{"source":"a4a9adc9bd94cd975ce9ee11c947382aa3d8f071","run":51976374767,"candidate":160702761828,"lastObserved":"in_progress"},
+  "references":["WORK_BATCH48_ANDROID_OBJECTIVE_SOURCE.json#originalAndroidPostMovementStorageReferenceTrial","WORK_BATCH48_ANDROID_OBJECTIVE_SOURCE.json#originalAndroidNaturalReuseExtendedActorReferenceSurvey","room_original_ai_target_witness.hpp","room_original_host_proxy_engine.hpp"],
+  "local":{"setupCameraAsanUbsan":334,"staging":20,"targetRows":32,"proxySlots":20,"passes":2,"syntheticMatches":{"targets":2,"proxies":1},"unstableReadsRejected":2},
+  "mergeOrder":["2026-12-26-registration-spans.json#mergeOrder","2026-12-26-detached-links.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"f5ffa2a0ba57d5e63a8042777f1d8550ac1af097a8aa618a7024205e2901c66f"},
+  "paths":139,"localManifest":"c25a54a265f2462e1c5eeeb2f47d285ff2267c58a0df63e8506e8300e54aa3b6",
+  "limits":"Synthetic read-only survey after observed detachment, no production caller. Zero observed matches is limited to the two backlink fields across the pinned tables; no proof of solver, body, motion or collider retirement, destruction or safe release. Outside build 363.",
+  "sharedGameplayVerified":false
+}
