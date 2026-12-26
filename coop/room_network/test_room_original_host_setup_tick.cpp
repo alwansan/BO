@@ -47,6 +47,43 @@ static OriginalSetupScene scoped(uint8_t peer){
  return {99,17,0x300000,0x300030,0x400000,a,a+0x10000u,peer};
 }
 int main(){
+ for(unsigned stage=0;stage<6;++stage){
+  struct Adapter:MockEngine {
+   unsigned ready=0,updates=0;
+   bool ReadyForOriginalHumanUpdate(const OriginalSetupScene&,uint32_t){++ready;return true;}
+   bool CallOriginalHumanUpdate(const OriginalSetupScene&,uint32_t){++updates;return true;}
+   Adapter* operator&(){return nullptr;}
+  } e;
+  auto s=scoped(2);e.actor=s.ownedActor;e.owner=s.ownedOwner;e.completeAt=1;
+  auto substitute=e;
+  OriginalHumanSetupTick lane;
+  assert(lane.Bind(e,s));
+  if(stage==0){
+   assert(!lane.Bind(substitute,s)&&lane.Quarantined());
+   assert(lane.AfterVerifiedEngineTeardown(true)&&lane.Bind(substitute,s));
+  }else if(stage==1){
+   assert(lane.Tick(substitute,1)==OriginalSetupState::Quarantined);
+  }else if(stage==2){
+   assert(lane.Tick(e,1)==OriginalSetupState::SetupFinished);
+   assert(!lane.ReadyForPhysicsNow(substitute)&&lane.Quarantined());
+  }else if(stage==3){
+   OriginalHumanUpdateTick tick;
+   assert(tick.Tick(e,s,1)==OriginalHumanUpdateStatus::Updated);
+   assert(tick.Tick(substitute,s,2)==OriginalHumanUpdateStatus::Quarantined);
+  }else{
+   OriginalSetupFrameScheduler scheduler;
+   assert(scheduler.Bind(e,s,3));
+   std::array<Adapter*,3> io{std::addressof(substitute),nullptr,nullptr};
+   if(stage==4)assert(scheduler.Tick(io,1)==OriginalSetupState::Quarantined);
+   else{
+    assert(scheduler.Tick<Adapter>({std::addressof(e),nullptr,nullptr},1)==OriginalSetupState::SetupFinished);
+    assert(scheduler.TickHumans(io,2)==OriginalHumanUpdateStatus::Quarantined);
+   }
+   assert(scheduler.Quarantined());
+  }
+  assert(!substitute.entered&&!substitute.ready&&!substitute.updates&&!substitute.left);
+ }
+ std::cout<<"Adapter substitution: 6 synthetic cases passed\n";
  {
   struct Nested:MockEngine {
    std::function<void()> callback;

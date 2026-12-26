@@ -6,6 +6,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <thread>
 namespace blackcoop {
 struct OriginalSetupScene {
@@ -29,6 +30,8 @@ class OriginalHumanSetupTick final {
  bool active_=false;
  const std::thread::id owner_=std::this_thread::get_id();
  OriginalSetupScene scope_{};
+ // The caller must keep this exact adapter alive until verified teardown.
+ const void* adapter_=nullptr;
  uint32_t lastFrame_=0,attempts_=0;
  bool bound_=false,finished_=false,poisoned_=false;
  bool onOwner()const noexcept{return owner_==std::this_thread::get_id();}
@@ -40,7 +43,7 @@ class OriginalHumanSetupTick final {
  }
  template<class IO>bool live(IO& io)const{
   uint32_t world=0,owner=0,vt=0,kind=0;
-  return io.OriginalScene()==scope_.nativeScene&&
+  return adapter_==std::addressof(io)&&io.OriginalScene()==scope_.nativeScene&&
    io.OwnsMaterializedActor(scope_.ownedActor,0x900u)&&
    io.OwnsOriginalCamera(scope_.ownedOwner,0x16C0u)&&
    io.Read32(0x2D45D4u,world)&&world==scope_.world&&
@@ -66,11 +69,12 @@ public:
      s.p1Actor==s.ownedActor||s.p1Owner==s.ownedOwner||
      s.ownedActor==s.ownedOwner)return false;
   if(bound_){
-   if(!same(scope_,s)){poisoned_=true;return false;}
+   if(adapter_!=std::addressof(io)||!same(scope_,s)){poisoned_=true;return false;}
    return true;
   }
   OriginalHumanCallScope call(active_);
-  scope_=s;if(!live(io)){scope_={};return false;}
+  scope_=s;adapter_=std::addressof(io);
+  if(!live(io)){scope_={};adapter_=nullptr;return false;}
   bound_=true;return true;
  }
  template<class IO>OriginalSetupState Tick(IO& io,uint32_t originalFrame){
@@ -124,7 +128,7 @@ public:
  // original engine teardown. No guest allocation is freed here.
  bool AfterVerifiedEngineTeardown(bool verified)noexcept{
   if(!onOwner()||active_||!verified)return false;
-  scope_={};lastFrame_=attempts_=0;
+  scope_={};adapter_=nullptr;lastFrame_=attempts_=0;
   bound_=finished_=poisoned_=false;return true;
  }
 };
@@ -283,6 +287,7 @@ class OriginalHumanUpdateTick final {
  bool active_=false;
  const std::thread::id thread_=std::this_thread::get_id();
  OriginalSetupScene binding_{};
+ const void* adapter_=nullptr;
  uint32_t lastFrame_=0;
  bool bound_=false,poisoned_=false;
  bool owner()const noexcept{return thread_==std::this_thread::get_id();}
@@ -297,13 +302,15 @@ public:
   if(!owner()||active_||!frame||frame<=lastFrame_||!scope.nativeScene||
      !scope.signedEpoch||scope.peer<2||scope.peer>4)return OriginalHumanUpdateStatus::Rejected;
   if(poisoned_)return OriginalHumanUpdateStatus::Quarantined;
-  if(bound_&&!same(binding_,scope)){poisoned_=true;return OriginalHumanUpdateStatus::Quarantined;}
+  if(bound_&&(adapter_!=std::addressof(io)||!same(binding_,scope))){
+   poisoned_=true;return OriginalHumanUpdateStatus::Quarantined;
+  }
   // No mutation before the original per-human setup, physical proxy,
   // exact frame input and full restored P1 context are all proven.
   OriginalHumanCallScope call(active_);
   try{if(!io.ReadyForOriginalHumanUpdate(scope,frame))return OriginalHumanUpdateStatus::Rejected;}
   catch(...){return OriginalHumanUpdateStatus::Rejected;}
-  binding_=scope;bound_=true;lastFrame_=frame;
+  binding_=scope;adapter_=std::addressof(io);bound_=true;lastFrame_=frame;
   bool ok=false,restored=false,attempted=false,restoreAttempted=false;
   try{
    attempted=true;

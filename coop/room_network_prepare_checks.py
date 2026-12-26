@@ -1157,6 +1157,13 @@ int main() {
                    'FinishPreview(sample)','ResetMark(1, SDL_GetTicks())','for (Image& im : f.images)', 'vkResetDescriptorPool(']
             self.assertEqual(sorted(order,key=reset.index),order)
             self.assertEqual(reset.count('WaitValue('),1)
+            completed=(root/'native/vulkan.cpp').read_text().split('uint64_t VulkanBackend::Completed()',1)[1].split('\n}',1)[0]
+            order=['ProbeMark(false, 0', 'lock(fence_lock_)','ProbeMark(false, 1','PollFences()',
+                   'ProbeMark(false, 2','return fenced_', 'ProbeMark(true, 0','counter_value_(',
+                   'ProbeMark(true, 1','return v;']
+            self.assertEqual(sorted(order,key=completed.index),order)
+            for token in order:
+                self.assertEqual(completed.count(token),1)
             wait=(root/'native/vulkan.cpp').read_text().split('void VulkanBackend::WaitValue(',1)[1].split('\n}',1)[0]
             order=['Completed()', 'WaitMark(1, false', 'vkWaitForFences(', 'WaitMark(1, true',
                    'PollFences()', 'WaitMark(2, false', 'wait_semaphores_(', 'WaitMark(2, true']

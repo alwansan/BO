@@ -1,3 +1,5 @@
+## 2026-12-26 — حُلّل [زوج 361](../memory/evidence/2026-12-26-preview361-dual.json). فتح الطرفان الموردين ووصلا للتحكم. غاب الجسمان بعد حركة الضيف. نجحت فحوص 93431a2 الأربعة. تحقق من CI [لفحص التسجيل وCompleted](../memory/evidence/2026-12-26-completion-probe.json) قبل بناء 362 وفق 2026-12-26-completion-probe.json#mergeOrder و139 مسارًا و37+3. لا تكرر 304–361. رصد 294 متوقف.
+
 ## 2026-12-26 UTC — استؤنف التطوير. تحقق [بناء 361](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-26-preview361-build.json) عند fb30036. بدأ [الزوج 361](https://github.com/alwansan/BO/actions/runs/51965612570/job/160668565220) مرة واحدة عند المصدر نفسه. افحص نتائج الموارد والحركة وVulkan وفحوص ربط الممثل اللاحقة. لا تكرر 304–361. رصد 294 متوقف.
 
 ## 2026-12-24 UTC — نجحت فحوص fb30036 الستة والشهادة. بدأ [بناء 361](https://github.com/alwansan/BO/actions/runs/51531179410) مرة واحدة. تحقق من الهوية و139 مسارًا و37+3 وفق 2026-12-24-disc-outcomes.json#mergeOrder قبل الزوج. تحقق من CI [لربط الممثل باللاعب والجولة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-24-setup-lane.json) خارج البناء. لا تكرر 304–360. أبق مراقبة 294.

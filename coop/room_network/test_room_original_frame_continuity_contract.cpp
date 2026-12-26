@@ -11,6 +11,21 @@ static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool 
     return c.ObserveCompletedFrame(p,p,fresh);
 }
 int main(){
+    for(bool timeline:{false,true})for(unsigned mask=0;mask<4;++mask){
+        OriginalPresentReplay r{9,100,120,120};
+        for(unsigned i=0;i<5;++i)r.vk.Mark(i,120);
+        r.vk.ProbeMark(timeline,0,120);
+        r.vk.ProbeMark(timeline,1,470+(mask&1));
+        if(!timeline)r.vk.ProbeMark(false,2,820+(mask&1)+(mask>>1));
+        r.returned=900;
+        r.vk.ResetMark(0,900);r.vk.ResetMark(1,900);r.vk.Mark(5,900);
+        const unsigned bits=timeline?((mask&1)*4):mask;
+        assert(r.VulkanOverlap(9,120,900)==(131360u|(bits<<18)));
+        assert(r.VulkanOverlap(9,121,900)==(131360u|((bits&2u)<<18)));
+        auto bad=r;bad.vk.probeCount--;assert(bad.VulkanOverlap(9,120,900)==131360u);
+        bad=r;bad.vk.probe[1]=119;assert(bad.VulkanOverlap(9,120,900)==131360u);
+        bad=r;bad.vk.probe[1]=901;assert(bad.VulkanOverlap(9,120,900)==131360u);
+    }
     for(unsigned kind:{1u,2u})for(unsigned mask=0;mask<8;++mask){
         OriginalPresentReplay r{9,100,120,120};
         for(unsigned i=0;i<5;++i)r.vk.Mark(i,120);
@@ -69,11 +84,12 @@ int main(){
         r.present=c+1;assert(!r.Overlap(7,100,end));
         r.present=a-1;assert(!r.Overlap(7,100,end));
     }
-    for(unsigned api=0;api<=64;++api)for(unsigned reset=0;reset<10;++reset){
+    for(unsigned api=0;api<=512;++api)for(unsigned reset=0;reset<10;++reset){
         const unsigned v=(api<<12)|(reset<<8)|32u;
         const bool valid=(!api&&reset<=8)||
             ((reset==1||reset==3||reset==5||reset==7)&&
-             ((api<16&&api!=6&&api!=7&&api!=14&&api!=15)||api==16||api==32));
+             ((api<16&&api!=6&&api!=7&&api!=14&&api!=15)||api==16||api==32||
+              api==96||api==160||api==224||api==288));
         OriginalFrameGapTrace t;
         const auto scene=P(1).scene;
         t.Eye(scene,100);t.Returned(110);t.Post(scene);t.Finished(120);

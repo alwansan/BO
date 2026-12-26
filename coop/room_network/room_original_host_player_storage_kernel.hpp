@@ -377,7 +377,8 @@ template<class Presentation>class OriginalSetupKernelIO final {
        io.lifetime_(rows,ArrayBytes(count*4u)),io.lifetime_(flags,ArrayBytes(count)),io.lifetime_(resource,0x70u)};
     }
    };
-   bool RegistrationLive(const Registration& r,bool requireFree)const noexcept{
+   Registration completedRegistration_{};
+   bool RegistrationLive(const Registration& r,uint32_t expectedActor)const noexcept{
     uint32_t current=0;
     if(!r.Live(*this)||!Read32(0x2D1988u,current)||current!=r.ai||
        !Read32(r.ai+0x22CD0u,current)||current!=r.rows||
@@ -390,14 +391,16 @@ template<class Presentation>class OriginalSetupKernelIO final {
         (current==r.resource)!=(i==r.slot)||!storage_.Read8(r.flags+i,taken))return false;
      // Only the selected slot may transition, and only on completion.
      if(i==r.slot){
-      if(r.occupancy[i]||(!taken)!=requireFree)return false;
+      if(r.occupancy[i]||bool(taken)!=bool(expectedActor))return false;
      }else if(taken!=r.occupancy[i]||(i<r.slot&&!taken))return false;
     }
-     // At setup return the extra human still occupies the embedded actor.
-     // This check confers no ownership after P1 restoration.
-     const auto expectedActor=requireFree?0u:binding_.core+0x30u;
      if(!Read32(r.resource+0x20u,current)||current!=expectedActor)return false;
     return r.Live(*this);
+   }
+   // Before completion there is no retained slot. Once setup succeeds,
+   // a backlink to the restored P1 actor cannot authorize another frame.
+   bool retainedRegistrationLive()const noexcept{
+    return !completedRegistration_.resource||RegistrationLive(completedRegistration_,view_.actor);
    }
    bool HasOriginalHumanRegistrationCapacity(Registration& pin)const noexcept{
    // 001E0E40 completes with two registrations. 001899F0 requires
@@ -428,7 +431,7 @@ template<class Presentation>class OriginalSetupKernelIO final {
        if(!Read32(resources+i*4u,pin.objects[i])||
           !storage_.Read8(occupancy+i,pin.occupancy[i]))return false;
       }
-     return pin.generations[3]&&RegistrationLive(pin,true);
+     return pin.generations[3]&&RegistrationLive(pin,0);
    }
    return false;
   }
@@ -473,6 +476,7 @@ private:
  }
  bool EnterContext(const OriginalSetupScene s,bool human){
   if(!match(s)||attempted_||poisoned_||!resourcesLive()||!actorIo_.Live())return false;
+  if((!human&&completedRegistration_.resource)||!retainedRegistrationLive())return false;
   // One materialized actor per signed lane for this adapter's lifetime.
   // Pin before provider callbacks, including those requiring partial recovery.
   boundEpoch_=s.signedEpoch;boundPeer_=s.peer;
@@ -480,7 +484,8 @@ private:
   donorControllerGeneration_=donorInputGeneration_=0;
   donorController_=donorInput_=0;
   uint32_t ctl=0,source=0,firstPad=0,extraPad=0;
-  if(!presentation_.CanEnterOriginal(s)||!resourcesLive()||!actorIo_.Live())return false;
+  if(!presentation_.CanEnterOriginal(s)||!resourcesLive()||!actorIo_.Live()||
+     !retainedRegistrationLive())return false;
   if(human){
    if(!Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,controllerBytes(ctl))||
        !Read32(ctl+0xA8u,source)||!independentDonorInput(source,ctl))return false;
@@ -535,11 +540,13 @@ public:
    result=kernel::CallGuest(call,0x1E0E40u,{});
     const auto completion=result&255u;
     const bool completed=completion==1u;
-     return completion<=1u&&activePlayer()&&(!finalPhase||RegistrationLive(pin,!completed))&&
+     const bool valid=completion<=1u&&activePlayer()&&(!finalPhase||RegistrationLive(pin,completed?actor:0u))&&
      (!completed||(finalPhase&&Read32(actor+0x8E4u,phase)&&phase==0x37u))&&
      route.UseCount()==unsigned(completed)&&
     Read32(actor+0x320u,model)&&model==ownedModel&&
     storage_.CopyGuest(primaryModel,after.data(),after.size())&&before==after&&activePlayer();
+   if(valid&&completed)completedRegistration_=pin;
+   return valid;
  }
  // Original human-only update ABI from pinned PC black_p2_update.
  // No world/AI step. A real provider must prove input and interaction
@@ -547,7 +554,7 @@ public:
  bool ReadyForOriginalHumanUpdate(const OriginalSetupScene s,uint32_t frame){
   return match(s)&&frame&&FullP1Restored(s)&&
     presentation_.ReadyForHumanFrame(s,frame)&&resourcesLive()&&actorIo_.Live()&&
-    restored_&&!attempted_&&!poisoned_;
+    restored_&&!attempted_&&!poisoned_&&retainedRegistrationLive();
  }
   bool CallOriginalHumanUpdate(const OriginalSetupScene s,uint32_t frame){
    uint32_t ctl=0,source=0,dt=0,cv=0,av=0,cf=0,af=0,post=0;
@@ -625,7 +632,8 @@ public:
  bool FullP1Restored(const OriginalSetupScene s){
   return match(s)&&restored_&&!poisoned_&&!controllerSource_.Entered()&&
     !controllerSource_.Quarantined()&&resourcesLive()&&actorIo_.Live()&&
-    presentation_.OriginalP1Restored(s)&&resourcesLive()&&actorIo_.Live();
+    retainedRegistrationLive()&&presentation_.OriginalP1Restored(s)&&
+    resourcesLive()&&actorIo_.Live()&&retainedRegistrationLive();
  }
 };
 }

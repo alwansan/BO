@@ -1,0 +1,17 @@
+{
+  "date":"2026-12-26","base":"93431a262364011fe15d06ae1b7ac61a99883178",
+  "basePassed":[51965839080,51965839147,51965839059,51965838986],
+  "before":["Equivalent substitute adapter accepted by lane.Bind","FullP1Restored accepted completed registration pointing at P1"],
+  "tests":{"setupCameraSanitized":296,"adapterSubstitution":6,"frameSanitized":true,"maskForwarding":5130,"parserMasks":5120,"visual":241,"staging":19},
+  "probe":"Only V131360 family: V>>18 = 1 lock, 2 PollFences, 3 both, 4 timeline counter query. Strictly over 350ms clipped to prior wait. Zero detail is inconclusive.",
+  "mergeOrder":["2026-12-24-setup-lane.json#mergeOrder","2026-12-26-completion-probe.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_original_frame_continuity_contract.hpp":"9c6d86b7accfd1dc273cb76b8c7925a0803ca62f6d876d05cb0e3c520405b5f2",
+    "src/coop/room_original_host_setup_tick.hpp":"169589b97b59e43d4749fca6107666ed4d5e12db12ac9df36df4d5fd29c437d5",
+    "src/coop/room_original_host_player_storage_kernel.hpp":"e64fecf36b6c116c21a60b71e71c529f6c48189480c4b0eb2c7e6fdfdcf8d9fe",
+    "native/vulkan.cpp":"c7053e35d2d6eb945c99457b7c385b5e799892751f3ea0eb88c9783e324cf429"
+  },
+  "paths":139,"localManifest":"0836abec3960c4d735b20ff3e385c1c83bf3974b87ae5932a5954bc2ecfdc532",
+  "limits":"Adapter must outlive lane; same-address reconstruction indistinguishable. Independent backlink supplied in synthetic fixture only. No live relocation, registration, teardown or gameplay writes enabled.",
+  "sharedGameplayVerified":false
+}

@@ -1133,6 +1133,13 @@ namespace audio {''',audio_file)
         indent=call[:len(call)-len(call.lstrip())]
         mark=indent+f'blackcoop::LocalVulkanMarks().WaitMark({kind}, '
         vk=once(vk,call,mark+'false, SDL_GetTicks());\n'+call+'\n'+mark+'true, SDL_GetTicks());',vk_file)
+    for timeline, calls in (('false', ('        std::lock_guard lock(fence_lock_);', '        PollFences();')),
+                            ('true', ('    counter_value_(dev_, timeline_, &v);',))):
+        anchor='\n'.join(calls)
+        indent=calls[0][:len(calls[0])-len(calls[0].lstrip())]
+        def probe(i):
+            return indent+f'blackcoop::LocalVulkanMarks().ProbeMark({timeline}, {i}, SDL_GetTicks());'
+        vk=once(vk,anchor,'\n'.join([probe(0)]+[call+'\n'+probe(i+1) for i,call in enumerate(calls)]),vk_file)
     pending[vk_file]=vk
     touch_file='native/touch.cpp'
     touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')

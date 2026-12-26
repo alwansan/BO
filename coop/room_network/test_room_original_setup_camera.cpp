@@ -98,7 +98,7 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,31,8};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,41,8};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
@@ -163,9 +163,26 @@ int main(){
    }
    assert(io.EnterOwnedOriginalContext(s));
    uint32_t result=42;
-   assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0||index==21||index==30));
+   assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0||index==21||index>=30));
    assert(calls==unsigned(index<5||(index>=11&&index<18)||index>=21));
-   assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
+   assert(io.RestoreOriginalP1(s));
+   if(index==21||index==30){
+    assert(kernel::R32(resource+0x20)==s.p1Actor);
+    assert(!io.FullP1Restored(s)&&!io.ReadyForOriginalHumanUpdate(s,5));
+   }else if(index>=31){
+    // Synthetic independent owner only. The adapter must never repair the backlink.
+    set(resource+0x20,v.actor);
+    assert(io.FullP1Restored(s)&&io.ReadyForOriginalHumanUpdate(s,5));
+    if(index==31)continue;
+    if(index<=35)++generations.at(bases[index-32]);
+    if(index==36)memory[flags+1]=0;
+    if(index==37)set(rows+8,0);
+    if(index==38)set(resource+0x20,s.p1Actor);
+    if(index==39)presentation.onVerify=resource;
+    if(index==40)presentation.revokeReady=resource;
+    assert(!io.ReadyForOriginalHumanUpdate(s,6));
+    assert(!io.FullP1Restored(s));
+   }else assert(io.FullP1Restored(s));
    continue;
   }
   if(phase>=5){

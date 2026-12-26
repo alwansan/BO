@@ -67,10 +67,10 @@ class SceneGapTests(unittest.TestCase):
     def test_wait_api_requires_wait_value_and_one_backend(self):
         from scene_gap_summary import eye_gap_interval
         from world_windows import valid_vulkan_mask
-        for api in range(1, 65):
+        for api in range(1, 513):
             for detail in range(10):
                 n = (api << 12) | (detail << 8) | 32
-                valid = detail in (1, 3, 5, 7) and api in (1,2,3,4,5,8,9,10,11,12,13,16,32)
+                valid = detail in (1, 3, 5, 7) and api in (1,2,3,4,5,8,9,10,11,12,13,16,32,96,160,224,288)
                 after = snap(self.anchor, row(2, b"BO_EYE_GAP_S4_G8_W32_P2_Q8_R4_V%d" % n))
                 self.assertEqual(valid_vulkan_mask(n), valid)
                 self.assertEqual(eye_gap_interval(self.before, after), [[4,8,32,2,8,4,n]] if valid else None)

@@ -1,0 +1,18 @@
+{
+  "date":"2026-12-26","buildEvidence":"2026-12-26-preview361-build.json",
+  "build":51531179410,"source":"fb30036e4260cbf43561dcedef76713d03ecf731",
+  "run":51965612570,"number":166,"attempt":1,"job":160668565220,"conclusion":"success",
+  "encrypted":17920246788,"reportedDigest":"sha256:347aa4d33d19e959d0b94e0e719ad09178ca8faf57334ad1fac914e34e5368cd",
+  "both":{"launcher":"observed_twice","picker":"direct","installedPairMatchesInput":true,"renderPercent":67,"nativeImages":true,"skipAttempts":0,"acceptedResourceBuckets":[1,2],"disc":{"level":"success","unit":"success"},"resourceHint":"both-types-same-folder","orderedCommit":true,"padAfterPrepare":true,"heading90":true,"finalSnapshot":"observed, same process"},
+  "room":{"discovery":"single","joined":true,"start":1,"postStartSamples":24,"controlSamples":14,"sceneGraceReported":false,"extraWaitingRoleReported":false},
+  "filmBoth":{"samples":19,"continuous":18,"H":0,"D":0,"J":0,"Ktail":1,"Ltail":7},
+  "positioning":["forward","forward2","forward3","turn1","turn2","turn3","turn4"],
+  "movement":{"order":["host","guest"],"viewOrder":["host","guest"],
+    "host":{"baselinePairs":3,"before":["shape-mismatch","absent"],"after":["silhouette","silhouette"],"inside":[2,3]},
+    "guest":{"baselinePairs":1,"before":["silhouette","silhouette"],"after":["absent","absent"],"inside":[3,4]},
+    "passiveBoth":"missing-pose; background unknown; no comparable shift","hostFire":false},
+  "windows":{"count":9,"sourceReceiptRepeat":9,"noRequestTotal":{"host":[3,12],"guest":[26,41]}},
+  "slow":{"host":{"samples":19,"Q8":13,"R16":3,"R4V131360":10,"R4V131360Deferred":7},"guest":{"samples":18,"Q8":0}},
+  "limits":"359 had 20 V288 samples without API detail. All ten qualifying 361 samples have V288 plus no marked blocking API. Completed(), zero value, scheduling and other work remain unresolved. No proof of GPU duration or endpoint cause. Neither the 360 stall nor extended grace was reproduced.",
+  "sharedGameplayVerified":false
+}

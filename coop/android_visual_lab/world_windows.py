@@ -19,12 +19,15 @@ VULKAN_PARTS = ("before-acquire", "acquire-image", "prepare-frame", "vulkan-subm
                 "submit-to-reset", "reset-frame", "after-reset", "vulkan-distributed",
                 "reset-wait-value", "reset-queries", "reset-cleanup", "reset-distributed",
                 "before-wait-api", "wait-fence", "wait-timeline", "after-wait-api",
-                "wait-api-distributed", "no-wait-api")
+                "wait-api-distributed", "no-wait-api", "completion-lock",
+                "completion-poll", "completion-counter")
 
 
 def valid_vulkan_mask(mask):
     phases = mask & 255
-    reset, api = (mask >> 8) & 15, mask >> 12
+    reset, api, probe = (mask >> 8) & 15, (mask >> 12) & 63, mask >> 18
+    if probe and not (api == 32 and 1 <= probe <= 4):
+        return False
     if api and not (reset & 1 and (api in (16, 32) or (0 < api < 16 and api & 6 != 6))):
         return False
     return 0 <= mask <= 128 or (1 <= reset <= 8 and phases < 128 and bool(phases & 32))
