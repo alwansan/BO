@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-26","base":"a4a9adc9bd94cd975ce9ee11c947382aa3d8f071",
+  "basePassed":[51975791505,51975791595,51975791519,51975791489],
+  "build363":{"run":51976374767,"attempt":1,"observer":160702565038,"observerConclusion":"success","candidate":160702761828,"lastObserved":"in_progress","calibration304":156177589449,"chain":"2026-12-26-paired-timeline.json#mergeOrder"},
+  "before":"A neighboring row offset by 0x6C from the selected 0x70 resource reached setup despite four bytes of overlap.",
+  "local":{"setupCameraAsanUbsan":334,"overlappingRows":4,"adjacentRows":4,"overlappingStorage":7,"staging":20},
+  "mergeOrder":["2026-12-26-paired-timeline.json#mergeOrder","2026-12-26-registration-spans.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"7ba9109311508f64273f4fddeafe65f2a18d6bfd377c82be266a545bb67297b7"},
+  "paths":139,"localManifest":"072de18782b73ff9e03462eb21ef6da20bf32985f3f5eaaf1b375c562b7182ec",
+  "limits":"Later source only, excluded from build 363. Disjoint checked spans do not prove native resource construction, removal of solver and target references or safe storage release.",
+  "sharedGameplayVerified":false
+}

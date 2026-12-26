@@ -368,6 +368,23 @@ template<class Presentation>class OriginalSetupKernelIO final {
     // The independent SDK arrays use AllocSystem's 16-byte size rounding.
     // Keep the logical count separate for indexing and topology checks.
     static uint32_t ArrayBytes(uint32_t n)noexcept{return (n+15u)&~15u;}
+    static bool overlaps(uint32_t a,uint32_t n,uint32_t b,uint32_t m)noexcept{
+     return a<uint64_t(b)+m&&b<uint64_t(a)+n;
+    }
+    bool isolated(const OriginalSetupKernelIO& io)const noexcept{
+     // Generation witnesses do not establish that two spans are disjoint.
+     const uint32_t starts[]={ai,rows,flags,resource};
+     const uint32_t sizes[]={0x22D10u,ArrayBytes(count*4u),ArrayBytes(count),0x70u};
+     for(unsigned i=0;i<4;++i){
+      for(unsigned j=0;j<i;++j)
+       if(overlaps(starts[i],sizes[i],starts[j],sizes[j]))return false;
+      for(const auto& block:io.resources_)
+       if(overlaps(starts[i],sizes[i],block.address,block.size))return false;
+     }
+     for(unsigned i=0;i<count;++i)
+      if(i!=slot&&objects[i]&&overlaps(objects[i],0x70u,resource,0x70u))return false;
+     return true;
+    }
     uint32_t ai=0,rows=0,flags=0,count=0,slot=0,resource=0;
     std::array<uint64_t,4> generations{};
     std::array<uint32_t,32> objects{};
@@ -456,7 +473,7 @@ template<class Presentation>class OriginalSetupKernelIO final {
        if(!Read32(resources+i*4u,pin.objects[i])||
           !storage_.Read8(occupancy+i,pin.occupancy[i]))return false;
       }
-     return pin.generations[3]&&RegistrationLive(pin,0);
+      return pin.generations[3]&&pin.isolated(*this)&&RegistrationLive(pin,0);
    }
    return false;
   }

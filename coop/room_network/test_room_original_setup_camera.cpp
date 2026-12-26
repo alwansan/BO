@@ -106,7 +106,7 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,64,8};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,79,8};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
@@ -166,9 +166,34 @@ int main(){
    if(index==19)sizes[flags]=2;
    if(index==20)set(ai+0x22CD4,rows);
    if(index>=21)completionCase=index;
-   if(index>=26){
-    set(ai+0x22CD8,3);set(rows,0x240000);set(rows+8,0x250000);
-   }
+    if(index>=26){
+     set(ai+0x22CD8,3);set(rows,0x240000);set(rows+8,0x250000);
+    }
+    if(index>=72){
+     // Synthetic independent generation claims for overlapping storage.
+     const uint32_t aliases[]={ai+0x100,rows-0x60,flags-0x60,v.parts+0x100,
+                               b.physics+0x100,b.npcs+0x100,v.weapons-0x60};
+     const auto alias=aliases[index-72];
+     sizes[alias]=0x70;generations[alias]=1;
+     set(rows+4,alias);set(alias,0x28F61C);set(alias+0x20,0);
+     assert(io.EnterOwnedOriginalContext(s));
+     uint32_t result=42;
+     assert(!io.GuestSetup1E0E40(b.core,0,result)&&!calls);
+     assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
+     continue;
+    }
+    if(index>=64){
+     const auto distance=index>=68?0x70u:0x6Cu;
+     set(rows+(index&2?8:0),index&1?resource-distance:resource+distance);
+     assert(io.EnterOwnedOriginalContext(s));
+     uint32_t result=42;
+     assert(io.GuestSetup1E0E40(b.core,0,result)==(index>=68));
+     assert(calls==unsigned(index>=68));
+     assert(io.RestoreOriginalP1(s));
+     if(index>=68)set(resource+0x20,v.actor);
+     assert(io.FullP1Restored(s));
+     continue;
+    }
    assert(io.EnterOwnedOriginalContext(s));
    uint32_t result=42;
    assert(io.GuestSetup1E0E40(b.core,0,result)==(index==0||index==21||index>=30));
