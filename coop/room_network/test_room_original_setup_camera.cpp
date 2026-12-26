@@ -70,10 +70,18 @@ uint32_t completeSetup(X86Context& ctx){
 }
 }
 struct Presentation {
+ unsigned detachOn=0;
+ bool throws=false,keepSlot=false;
+ bool checked(unsigned phase){
+  if(detachOn!=phase)return true;
+  if(!keepSlot){memory[0x220001]=0;kernel::G<uint32_t>(0x230020)=0;}
+  if(throws)throw phase;
+  return false;
+ }
  uint32_t revokeReady=0;
  bool ReadyForHumanFrame(const OriginalSetupScene&,uint32_t){
-  if(revokeReady)++generations.at(revokeReady);
-  return true;
+   if(revokeReady)++generations.at(revokeReady);
+   return checked(1);
  }
  uint32_t expectedSource=0x304000;
  bool OriginalHumanInputActive(const OriginalSetupScene&,uint32_t frame,uint32_t ctl,uint32_t source){
@@ -81,7 +89,7 @@ struct Presentation {
  }
  bool FinishOriginalHumanFrame(const OriginalSetupScene&,uint32_t){return calls==3;}
  uint32_t revoke=0,onRestore=0,onVerify=0;
- bool CanEnterOriginal(const OriginalSetupScene&){return true;}
+  bool CanEnterOriginal(const OriginalSetupScene&){return checked(3);}
  bool EnterOriginal(const OriginalSetupScene& s){
   assert(kernel::R32(0x2D12B8)==s.ownedOwner);
   if(revoke)++generations.at(revoke);
@@ -93,12 +101,12 @@ struct Presentation {
   return true;
  }
  bool OriginalP1Restored(const OriginalSetupScene&){
-  if(onVerify)++generations.at(onVerify);
-  return true;
+   if(onVerify)++generations.at(onVerify);
+   return checked(2);
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,55,8};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,64,8};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
@@ -173,7 +181,25 @@ int main(){
     // Synthetic independent owner only. The adapter must never repair the backlink.
     set(resource+0x20,v.actor);
     assert(io.FullP1Restored(s)&&io.ReadyForOriginalHumanUpdate(s,index>=51?4:5));
-    if(index==31)continue;
+     if(index==31)continue;
+     if(index>=55){
+      presentation.detachOn=1+(index-55)%3;
+      presentation.throws=index>=58&&index<61;
+      presentation.keepSlot=index>=61;
+      const bool entry=presentation.detachOn==3;
+      try{
+       if(entry)assert(!io.EnterOwnedOriginalHumanContext(s));
+       else assert(!io.ReadyForOriginalHumanUpdate(s,5));
+       assert(!presentation.throws);
+      }catch(unsigned stage){assert(presentation.throws&&stage==presentation.detachOn);}
+      presentation.detachOn=0;
+      memory[flags+1]=1;set(resource+0x20,v.actor);
+      if(entry)assert(io.RestoreOriginalP1(s));
+      assert(io.ReadyForOriginalHumanUpdate(s,6)==presentation.keepSlot);
+      assert(io.ObservedRegistrationDetach(s)==(index<58));
+      assert(calls==1);
+      continue;
+     }
     if(index>=51){
      completionCase=calls=0; // continue into a separate human frame below
     }else if(index>=41){

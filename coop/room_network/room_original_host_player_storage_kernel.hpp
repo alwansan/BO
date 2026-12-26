@@ -412,6 +412,21 @@ template<class Presentation>class OriginalSetupKernelIO final {
       ?SlotState::Detached:SlotState::Lost;
     return false;
    }
+   // A provider can detach a retained slot even when it declines the frame.
+   // Check after the callback before considering its return value.
+   template<class F>bool checkPresentation(F callback){
+    bool accepted=false;
+    try{accepted=callback();}
+    catch(...){
+     if(completedRegistration_.resource)slotState_=SlotState::Lost;
+     throw;
+    }
+    if(!resourcesLive()||!actorIo_.Live()){
+     if(completedRegistration_.resource)slotState_=SlotState::Lost;
+     return false;
+    }
+    return retainedRegistrationLive()&&accepted;
+   }
    bool HasOriginalHumanRegistrationCapacity(Registration& pin)const noexcept{
    // 001E0E40 completes with two registrations. 001899F0 requires
    // a non-null preconstructed kind-2 resource in its own free slot.
@@ -494,8 +509,7 @@ private:
   donorControllerGeneration_=donorInputGeneration_=0;
   donorController_=donorInput_=0;
   uint32_t ctl=0,source=0,firstPad=0,extraPad=0;
-  if(!presentation_.CanEnterOriginal(s)||!resourcesLive()||!actorIo_.Live()||
-     !retainedRegistrationLive())return false;
+   if(!checkPresentation([&]{return presentation_.CanEnterOriginal(s);}))return false;
   if(human){
    if(!Read32(binding_.core+0x354u,ctl)||!storage_.Span(ctl,controllerBytes(ctl))||
        !Read32(ctl+0xA8u,source)||!independentDonorInput(source,ctl))return false;
@@ -562,9 +576,9 @@ public:
  // No world/AI step. A real provider must prove input and interaction
  // ownership, physics proxy and complete scene context before calls.
  bool ReadyForOriginalHumanUpdate(const OriginalSetupScene s,uint32_t frame){
-  return match(s)&&frame&&FullP1Restored(s)&&
-    presentation_.ReadyForHumanFrame(s,frame)&&resourcesLive()&&actorIo_.Live()&&
-    restored_&&!attempted_&&!poisoned_&&retainedRegistrationLive();
+   return match(s)&&frame&&FullP1Restored(s)&&
+     checkPresentation([&]{return presentation_.ReadyForHumanFrame(s,frame);})&&
+     restored_&&!attempted_&&!poisoned_;
  }
   bool CallOriginalHumanUpdate(const OriginalSetupScene s,uint32_t frame){
    uint32_t ctl=0,source=0,dt=0,cv=0,av=0,cf=0,af=0,post=0;
@@ -642,8 +656,7 @@ public:
  bool FullP1Restored(const OriginalSetupScene s){
   const bool ok=match(s)&&restored_&&!poisoned_&&!controllerSource_.Entered()&&
     !controllerSource_.Quarantined()&&resourcesLive()&&actorIo_.Live()&&
-    retainedRegistrationLive()&&presentation_.OriginalP1Restored(s)&&
-    resourcesLive()&&actorIo_.Live()&&retainedRegistrationLive();
+     retainedRegistrationLive()&&checkPresentation([&]{return presentation_.OriginalP1Restored(s);});
   if(ok&&completedRegistration_.resource)slotState_=SlotState::Retained;
   return ok;
  }

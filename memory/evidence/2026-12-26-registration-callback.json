@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-26","base":"7f3d8045f35c9eac308c74d1cf3825d69f8c20d5",
+  "basePassed":[51973808516,51973808598,51973808562,51973808500],
+  "before":"Readiness revived after a provider cleared occupancy and backlink, declined the frame and the fixture recycled the slot before the next check.",
+  "local":{"setupCameraAsanUbsan":319,"declinedWithDetach":3,"exception":3,"declinedWithIntactSlot":3,"staging":19},
+  "mergeOrder":["2026-12-26-peer-motion.json#mergeOrder","2026-12-26-registration-callback.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"2e83080a4a60a4f8ad69ae2f125029af46a8527278808ae25e2a6751261778d5"},
+  "paths":139,"localManifest":"846df0a16ca6c8b37063bb3b11ea18d1b322ce629229eb98e20aa350e27716ae",
+  "limits":"Pre-entry, readiness and P1 verification only. An exception marks continuity lost without claiming detach. Same-address reuse between observations remains invisible. No live teardown, activation or changes to Preview362.",
+  "sharedGameplayVerified":false
+}
