@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-26","base":"d2377cdfe8494c767531d1322e93bcd588db1dbb",
+  "basePassed":[51980020404,51980020390,51980020421,51980020457],
+  "prior":"e9d5718b90059a5cbdebedab96c5adf3b093f463","priorPassed":[51979528012,51979528046,51979527978,51979527948],
+  "before":"Changing the scene during the final generation query suppressed the sample but left the ledger reusable.",
+  "local":{"proxyAsanUbsan":true,"surveyCases":22,"added":["scene change in final generation query","actor reattachment during final query","throwing generation provider","throwing motion read"],"setupCameraAsanUbsan":334,"staging":20,"verifier":4},
+  "mergeOrder":["2026-12-26-collider-readback.json#mergeOrder","2026-12-26-collider-provider.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_proxy_engine.hpp":"b79fdbb83be4067cd28fa66409c7fbed993ed7c97e73fc86c1b586377907718d"},
+  "paths":139,"localManifest":"5ab6ea6ef2b961b12e28adbac20efb796c8eb5385e04e8b84fc3277455ef70d0",
+  "limits":"Synthetic IO only. Survey exceptions and contradictory detachment evidence quarantine the scene. No Android generation provider for solver suballocations, complete reference coverage or storage release. Excluded from APK 363.",
+  "sharedGameplayVerified":false
+}

@@ -59,11 +59,16 @@ int main(){
  using namespace blackcoop;OriginalHostProxyBinding b{7,Engine::world,Engine::physics,Engine::actor,9,Engine::collider,true};
  struct SurveyEngine:Engine {
   unsigned fault=0,reads=0;
-  uint64_t WindowGeneration(uint32_t p,uint32_t size)const noexcept{
+  uint64_t WindowGeneration(uint32_t p,uint32_t size){
    const unsigned which=p==0x100100?1:p==0x100200?2:3;
    assert((which==1&&size==0x5C)||(which==2&&size==0xB0)||
           (p==collider&&size==0x60));
    if(fault==which)return 0;
+   if(reads==2&&which==3){
+    if(fault==18)++scene;
+    if(fault==19)words[actor+0xB4]=physics+0x2320;
+    if(fault==20)throw std::runtime_error("generation unavailable");
+   }
    return calls.size()==2&&fault==which+3?2:1;
   }
   bool Read32(uint32_t p,uint32_t& value){
@@ -75,11 +80,12 @@ int main(){
     if(fault==15){words[actor+0xB4]=physics+0x2320;return false;}
     if(fault==16&&reads==2){words[actor+0xB4]=physics+0x2320;words[p]=0;}
     if(fault==17)words[world+0x30+0xB4]=0;
+    if(fault==21)throw std::runtime_error("motion unavailable");
    }
    return Engine::Read32(p,value);
   }
  };
- for(unsigned i=0;i<18;++i){
+ for(unsigned i=0;i<22;++i){
   SurveyEngine e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger);
   for(unsigned j=0;j<0x5C;j+=4)e.words.try_emplace(0x100100+j,0);
   for(unsigned j=0;j<0xB0;j+=4)e.words[0x100200+j]=0;
@@ -103,6 +109,7 @@ int main(){
   }else if(i==9||i>=15){
    assert(result==OriginalProxyStatus::OwnershipLost&&ledger.Quarantined()&&!sample.observed);
    assert(a.RequiresEngineCleanup()&&e.calls.size()==2);
+   assert(a.Release(e)==OriginalProxyStatus::Rejected&&e.calls.size()==2);
   }else if(i==10){
    assert(result==OriginalProxyStatus::RollbackFailed&&ledger.Quarantined()&&!sample.observed);
   }else{

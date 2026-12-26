@@ -315,7 +315,7 @@ public:
  }
  // Opt-in only: the caller must supply a real lifetime for each readable
  // window, including after release. Page commitment is insufficient.
- template<class IO>OriginalProxyStatus ReleaseWithSurvey(IO& io,OriginalRetiredColliderSurvey& out){
+ template<class IO>OriginalProxyStatus ReleaseWithSurvey(IO& io,OriginalRetiredColliderSurvey& out)try{
   out={};
   if(!owner()||uncertain_||!handle_.proxy)return OriginalProxyStatus::Rejected;
   const auto h=handle_;
@@ -334,14 +334,20 @@ public:
   if(!pins[0]||!pins[1]||!pins[2])return OriginalProxyStatus::Rejected;
   const auto status=Release(io);
   if(status!=OriginalProxyStatus::Released)return status;
-  const auto current=[&]{
+  const auto detachedNow=[&]{
    uint32_t proxy=0,back=0;uint8_t flag=1;
    const bool detached=!ledger_.Quarantined()&&!handle_.proxy&&!uncertain_&&scope(io,b)&&actor(io,b)&&
     io.Read32(b.actor+0xB4u,proxy)&&!proxy&&io.Read32(h.proxy+0x30u,back)&&!back&&
     io.Read8(b.physics+0x2960u+(h.proxy-b.physics-0x2320u)/0x50u,flag)&&!flag&&
     localLinksCurrent(io,b,local)&&scope(io,b)&&actor(io,b);
    if(!detached){ledger_.Poison();uncertain_=true;return false;}
-   return generations()==pins&&io.Scene()==b.scene;
+   return true;
+  };
+  const auto current=[&]{
+   if(!detachedNow())return false;
+   const bool live=generations()==pins;
+   // Even a declining provider may have changed the scene or actor links.
+   return detachedNow()&&live;
   };
   OriginalRetiredColliderSurvey sample;
   // A failed sample can coincide with a lost backlink. Check both outcomes.
@@ -368,6 +374,10 @@ public:
   }
   if(current()){sample.observed=true;out=sample;}
   return uncertain_?OriginalProxyStatus::OwnershipLost:status;
+ }catch(...){
+  // The native release may already have completed. Never repeat it.
+  out={};ledger_.Poison();uncertain_=true;
+  return OriginalProxyStatus::OwnershipLost;
  }
 };
 }
