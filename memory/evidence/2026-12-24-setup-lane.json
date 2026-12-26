@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-24","base":"fb30036e4260cbf43561dcedef76713d03ecf731",
+  "basePassed":[51530556588,51530556549,51530556474,51530556555,51530556556,51530556483],
+  "preview361":{"run":51531179410,"attempt":1,"observerPassed":159257655817,"candidate":159257885878,"lastObserved":"in_progress","certificateContinuity":true,"chain":"2026-12-24-disc-outcomes.json#mergeOrder","paths":139,"packaging":37,"sdk":3,"localManifest":"7f7cf0385198375e0fcadfffc5e87097d4e901963f81206146029e61f799ef29"},
+  "offlineCalibration":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "local":{"before":"Wrong signed epoch accepted by RestoreOriginalP1; negative assertion exited 134.","after":{"setupAsanUbsan":286,"staging":19,"newCases":8}},
+  "mergeOrder":["2026-12-24-disc-outcomes.json#mergeOrder","2026-12-24-setup-lane.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"42111553a8fbd320fc932fd3988e61a0cada7f0392c55696f138e51d19afa9ce"},
+  "paths":139,"localManifest":"e99d38ed90726470ebcbe188ffefd1c39a6113287b91464ff7f45c61ceb06ace",
+  "limits":"Later adapter-only checks. The caller must authenticate the initial scope. No proof of retained registration lifetime after restoration or physical player readiness. No Vulkan samples from 361 yet.",
+  "sharedGameplayVerified":false
+}

@@ -253,8 +253,10 @@ template<class Presentation>class OriginalSetupKernelIO final {
  OriginalHumanPadBinding padBinding_;
  uint64_t(*lifetime_)(uint32_t,uint32_t)noexcept;
   X86Context& ctx_;
-  const std::thread::id thread_=std::this_thread::get_id();
-  uint32_t donorController_=0,donorInput_=0;
+   const std::thread::id thread_=std::this_thread::get_id();
+   uint32_t boundEpoch_=0;
+   uint8_t boundPeer_=0;
+   uint32_t donorController_=0,donorInput_=0;
   uint64_t donorInputGeneration_=0,donorControllerGeneration_=0;
  // PC black_p2_update copies 0xE0 bytes at actor+800, including the
  // scripted ready flag at actor+8D1 beyond the 0xB0 method window.
@@ -321,7 +323,9 @@ template<class Presentation>class OriginalSetupKernelIO final {
   pinned_=resourcesLive()&&actorIo_.Live();
  }
  bool match(const OriginalSetupScene& s)const noexcept{
-  return owner()&&s.nativeScene==binding_.scene&&s.world==binding_.core&&
+  return owner()&&s.signedEpoch&&
+   (!boundEpoch_||(s.signedEpoch==boundEpoch_&&s.peer==boundPeer_))&&
+   s.nativeScene==binding_.scene&&s.world==binding_.core&&
    s.p1Actor==binding_.core+0x30u&&s.p1Owner==binding_.owner&&
    s.ownedActor==view_.actor&&s.ownedOwner==view_.owner&&s.peer>=2&&s.peer<=4;
  }
@@ -467,8 +471,11 @@ private:
    if(ctl<uint64_t(r.address)+r.size&&r.address<uint64_t(ctl)+0xB0u)return false;
   return true;
  }
- bool EnterContext(const OriginalSetupScene& s,bool human){
+ bool EnterContext(const OriginalSetupScene s,bool human){
   if(!match(s)||attempted_||poisoned_||!resourcesLive()||!actorIo_.Live())return false;
+  // One materialized actor per signed lane for this adapter's lifetime.
+  // Pin before provider callbacks, including those requiring partial recovery.
+  boundEpoch_=s.signedEpoch;boundPeer_=s.peer;
   attempted_=true;restored_=false;
   donorControllerGeneration_=donorInputGeneration_=0;
   donorController_=donorInput_=0;
@@ -537,11 +544,12 @@ public:
  // Original human-only update ABI from pinned PC black_p2_update.
  // No world/AI step. A real provider must prove input and interaction
  // ownership, physics proxy and complete scene context before calls.
- bool ReadyForOriginalHumanUpdate(const OriginalSetupScene& s,uint32_t frame){
+ bool ReadyForOriginalHumanUpdate(const OriginalSetupScene s,uint32_t frame){
   return match(s)&&frame&&FullP1Restored(s)&&
-    presentation_.ReadyForHumanFrame(s,frame);
+    presentation_.ReadyForHumanFrame(s,frame)&&resourcesLive()&&actorIo_.Live()&&
+    restored_&&!attempted_&&!poisoned_;
  }
-  bool CallOriginalHumanUpdate(const OriginalSetupScene& s,uint32_t frame){
+  bool CallOriginalHumanUpdate(const OriginalSetupScene s,uint32_t frame){
    uint32_t ctl=0,source=0,dt=0,cv=0,av=0,cf=0,af=0,post=0;
    if(!match(s)||!frame||poisoned_||OriginalHumanUpdateDispatch::activeActor_||
       !entered_||!activePlayer()||
@@ -593,7 +601,7 @@ public:
   // not new bot AI logic. Do not mark a human frame complete without them.
    return current()&&presentation_.FinishOriginalHumanFrame(s,frame)&&current();
  }
- bool RestoreOriginalP1(const OriginalSetupScene& s){
+ bool RestoreOriginalP1(const OriginalSetupScene s){
   if(!match(s)||!attempted_||poisoned_)return false;
   // Loss of any allocation forbids success. Still run each independently
   // guarded recovery once so an intact P1 camera can be restored.
@@ -614,7 +622,7 @@ public:
     resourcesLive()&&actorIo_.Live()&&!actor_.Entered()&&!camera_.Entered();
   poisoned_=!restored_;return restored_;
  }
- bool FullP1Restored(const OriginalSetupScene& s){
+ bool FullP1Restored(const OriginalSetupScene s){
   return match(s)&&restored_&&!poisoned_&&!controllerSource_.Entered()&&
     !controllerSource_.Quarantined()&&resourcesLive()&&actorIo_.Live()&&
     presentation_.OriginalP1Restored(s)&&resourcesLive()&&actorIo_.Live();

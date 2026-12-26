@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-26","source":"fb30036e4260cbf43561dcedef76713d03ecf731",
+  "build":51531179410,"attempt":1,"conclusion":"success","observer":159257655817,"candidate":159257885878,"tests":[19,10,15,35],
+  "metadata":17746520800,"verifiedDigest":"sha256:fc07fa3cee6b33d77e30430226ccb158dfb1940963e01e3d60260c1e38dddd2b",
+  "encrypted":17745737558,"reportedDigest":"sha256:b4960a7e69af999114511767c61f3ec5e48c80df2263382affe43f53cd5ddd57",
+  "apk_sha256":"20dd03efddd00d236fb3b54d47856d25711883468a9ce2bcdc5421f44773f13d","apk_bytes":22374991,
+  "room14IdentityVerified":true,"chain":"2026-12-24-disc-outcomes.json#mergeOrder",
+  "localManifest":"7f7cf0385198375e0fcadfffc5e87097d4e901963f81206146029e61f799ef29","packagingMatches":37,"sdkMatches":3,"allLogMatches":139,
+  "calibration":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "pair":{"run":51965612570,"number":166,"attempt":1,"job":160668565220,"lastObserved":"in_progress","lab":"fb30036e4260cbf43561dcedef76713d03ecf731"},
+  "limits":"Metadata and log verified against git archive. Later setup adapter changes excluded. Paired results pending.",
+  "sharedGameplayVerified":false
+}

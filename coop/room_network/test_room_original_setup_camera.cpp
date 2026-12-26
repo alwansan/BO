@@ -70,6 +70,11 @@ uint32_t completeSetup(X86Context& ctx){
 }
 }
 struct Presentation {
+ uint32_t revokeReady=0;
+ bool ReadyForHumanFrame(const OriginalSetupScene&,uint32_t){
+  if(revokeReady)++generations.at(revokeReady);
+  return true;
+ }
  uint32_t expectedSource=0x304000;
  bool OriginalHumanInputActive(const OriginalSetupScene&,uint32_t frame,uint32_t ctl,uint32_t source){
   return frame==4&&source==expectedSource&&kernel::R32(ctl+0xA8)==source;
@@ -93,7 +98,7 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,31};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,31,8};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
@@ -111,7 +116,30 @@ int main(){
   Presentation presentation;
   OriginalSetupKernelIO<Presentation> io(ctx,storage,b,v,generation,presentation);
   const uint32_t blocks[]={0,v.actor,v.input,v.weapons,v.parts,v.owner,b.core,b.owner,b.physics,b.npcs};
-  const auto fault=index<10?blocks[index]:0;
+   const auto fault=index<10?blocks[index]:0;
+   if(phase==15){
+    auto other=s;
+    if(index%2)++other.peer;
+    else ++other.signedEpoch;
+    if(index==6){
+     other.signedEpoch=0;
+     assert(!io.EnterOwnedOriginalContext(other));
+    }
+    assert(io.EnterOwnedOriginalContext(s));
+    if(index<2)assert(!io.RestoreOriginalP1(other));
+    assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
+    if(index==2||index==3)assert(!io.FullP1Restored(other));
+    if(index==4||index==5)assert(!io.EnterOwnedOriginalContext(other));
+    if(index==7){
+     presentation.revokeReady=v.actor;
+     assert(!io.ReadyForOriginalHumanUpdate(s,5));
+    }else{
+     assert(io.EnterOwnedOriginalContext(s));
+     assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
+    }
+    assert(!calls);
+    continue;
+   }
   if(phase==14){
    constexpr uint32_t ai=0x180000,rows=0x210000,flags=0x220000,resource=0x230000;
    const uint32_t bases[]={ai,rows,flags,resource},lengths[]={0x22D10,16,16,0x70};
