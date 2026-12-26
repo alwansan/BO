@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-26","base":"d8490b42118f3e10467a6681b7e57ecab3f8cbc7",
+  "basePassed":[51972070018,51972069995,51972069998,51972070002,51972069992],
+  "pair362":{"run":51971874817,"job":160688449637,"lab":"77f2310f169e0b01bc48bfdfe4b15e89ec4e400d","lastObserved":"in_progress"},
+  "references":["portingpete/Black-2006-Recomp@b2512fafd3:src/recomp_manual.c:black_proxy_motion","WORK_BATCH48_ANDROID_OBJECTIVE_SOURCE.json#originalP2NativeMovementWithSustainedTargetAndAuxiliaryRegistration","WORK_BATCH48_ANDROID_OBJECTIVE_SOURCE.json#originalAndroidPostMovementStorageReferenceTrial","WORK_BATCH48_ANDROID_OBJECTIVE_SOURCE.json#originalAndroidNaturalReuseExtendedActorReferenceSurvey"],
+  "historicalOnly":{"registeredUpdates":104,"feetAndMotionTravelMm":5992,"markerPrefix":"b0ab9339","laterRetainedReferencePrefix":"b26210fd"},
+  "before":"Missing P1 wrapper did not reject acquisition before engine call; negative assertion failed.",
+  "local":{"proxyAsanUbsan":true,"newCases":21,"staging":19},
+  "mergeOrder":["2026-12-26-registration-detach.json#mergeOrder","2026-12-26-proxy-motion.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_proxy_engine.hpp":"335a3e0aeb3b1c1aaf9acc1ab7b0e0060b9f344ad928892c5f17259c75648086"},
+  "paths":139,"localManifest":"fbec26140533fde0805e968584c82182e2b15ed27f69cf9e3c92741df2e417b0",
+  "limits":"Read windows and pinned links only. Peer comparisons use the ledger's captured links. No proof of same-address suballocation lifetime, absent solver references or release safety for actor/collider storage. No activation. Not included in 362.",
+  "sharedGameplayVerified":false
+}

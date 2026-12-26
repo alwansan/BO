@@ -15,6 +15,22 @@ struct OriginalHostProxyBinding {
 struct OriginalHostProxyHandle {
  OriginalHostProxyBinding binding{};uint32_t proxy=0;
 };
+// Pinned black_proxy_motion read windows. Matching links are necessary,
+// never proof of allocation generations or solver retirement.
+struct OriginalProxyMotion {
+ std::array<uint32_t,3> links{};
+ static constexpr std::array<uint32_t,3> bytes{0x10,0x5C,0xB0};
+ bool operator==(const OriginalProxyMotion&)const noexcept=default;
+ bool overlaps(uint32_t p,uint32_t size)const noexcept{
+  for(unsigned i=0;i<3;i++)
+   if(uint64_t(links[i])<uint64_t(p)+size&&uint64_t(p)<uint64_t(links[i])+bytes[i])return true;
+  return false;
+ }
+ bool distinct(const OriginalProxyMotion& other)const noexcept{
+  for(unsigned i=0;i<3;i++)if(overlaps(other.links[i],bytes[i]))return false;
+  return true;
+ }
+};
 inline uint32_t OriginalProxySlotBit(uint32_t physics,uint32_t proxy)noexcept{
  const uint64_t first=uint64_t(physics)+0x2320u;
  if(proxy<first||proxy>=first+20u*0x50u||(proxy-first)%0x50u)return 0;
@@ -33,7 +49,7 @@ enum class OriginalProxyStatus {Rejected,Owned,Released,RolledBack,RollbackFaile
 // No arbitrary Clear/Reset method: a new ledger requires PROVEN engine scene
 // teardown, never only a network room/epoch change.
 class OriginalProxySceneLedger {
- struct Entry {uint32_t actor=0, proxy=0;};
+ struct Entry {uint32_t actor=0, proxy=0;OriginalProxyMotion motion{};};
  enum class Pending {None,Acquire,Release};
  const std::thread::id thread_=std::this_thread::get_id();
  std::array<Entry,3> entries_{};
@@ -80,13 +96,18 @@ public:
   actor_=b.actor;proxy_=0;pending_=Pending::Acquire;
   return true;
  }
- bool ConfirmAcquire(const OriginalHostProxyBinding& b,uint32_t proxy)noexcept{
+ bool IndependentMotion(const OriginalProxyMotion& motion)const noexcept{
+  if(!owner()||poisoned_||pending_!=Pending::Acquire)return false;
+  for(const auto& e:entries_)if(e.actor&&!motion.distinct(e.motion))return false;
+  return true;
+ }
+ bool ConfirmAcquire(const OriginalHostProxyBinding& b,uint32_t proxy,const OriginalProxyMotion& motion)noexcept{
   if(!owner()||poisoned_||pending_!=Pending::Acquire||!same(b)||
-     actor_!=b.actor||!OriginalProxySlotBit(physics_,proxy))return false;
+     actor_!=b.actor||!OriginalProxySlotBit(physics_,proxy)||!IndependentMotion(motion))return false;
   for(const auto& e:entries_)
    if(e.actor==b.actor||(e.proxy&&e.proxy==proxy))return false;
   for(auto& e:entries_)if(!e.actor){
-   e={b.actor,proxy};pending_=Pending::None;actor_=proxy_=0;return true;
+   e={b.actor,proxy,motion};pending_=Pending::None;actor_=proxy_=0;return true;
   }
   return false;
  }
@@ -115,6 +136,7 @@ class OriginalHostProxyEngine {
  // Keep this allocating IO alive through release, including rollback.
  const void* allocatingIO_=nullptr;
  uint32_t localProxy_=0;
+ OriginalProxyMotion localMotion_{},extraMotion_{};
  // A native call can have side effects even if it throws/returns false.
  // Once uncertain, never retry acquire/release without independently proven
  // engine cleanup. A new object instance is NOT proof the scene was cleaned.
@@ -144,21 +166,41 @@ class OriginalHostProxyEngine {
    io.Read32(b.actor+0x374,serial)&&serial==b.serial&&
    io.Read32(b.actor+0x354,collider)&&collider==b.collider&&range(collider,0x60)&&io.Span(collider,0x60);
  }
+ template<class IO>static bool readMotion(IO& io,const OriginalHostProxyBinding& b,
+                                         uint32_t proxy,OriginalProxyMotion& result){
+  if(!io.Span(proxy,0x50))return false;
+  constexpr uint32_t offsets[]={0x34,0xC,0x58};
+  uint32_t p=proxy;OriginalProxyMotion chain;
+  for(unsigned i=0;i<3;i++){
+   uint32_t link=0;
+   const auto size=chain.bytes[i];
+   if(!io.Read32(p+offsets[i],link)||(link&3u)||!range(link,size)||
+      !io.Span(link,size)||chain.overlaps(link,size))return false;
+   chain.links[i]=p=link;
+  }
+  if(chain.overlaps(b.physics+0x2320u,20u*0x50u+20u)||
+     chain.overlaps(b.actor,0x900u)||chain.overlaps(b.world+0x30u,0x900u))return false;
+  result=chain;return true;
+ }
  template<class IO>bool localCurrent(IO& io,const OriginalHostProxyBinding& b)const{
   uint32_t current=0;uint8_t taken=0;
+  OriginalProxyMotion motion;
   return allocatingIO_==std::addressof(io)&&OriginalProxySlotBit(b.physics,localProxy_)&&
    io.Read32(b.world+0x30+0xB4,current)&&current==localProxy_&&
-   io.Read8(b.physics+0x2960u+(current-b.physics-0x2320u)/0x50u,taken)&&taken;
+   io.Read8(b.physics+0x2960u+(current-b.physics-0x2320u)/0x50u,taken)&&taken&&
+   readMotion(io,b,current,motion)&&motion==localMotion_;
  }
  template<class IO>bool owned(IO& io,const OriginalHostProxyHandle& h)const{
   const auto& b=h.binding;
   if(!OriginalProxySlotBit(b.physics,h.proxy)||!io.Span(h.proxy,0x50))return false;
   uint8_t flag=0;uint32_t back=0,proxy=0;
+  OriginalProxyMotion motion;
   const uint32_t slot=(h.proxy-b.physics-0x2320u)/0x50u;
   return io.Read8(b.physics+0x2960u+slot,flag)&&flag!=0&&
    io.Read32(h.proxy+0x30,back)&&back==b.actor&&
    io.Read32(b.actor+0xB4,proxy)&&proxy==h.proxy&&
    localProxy_!=h.proxy&&localCurrent(io,b)&&
+   readMotion(io,b,h.proxy,motion)&&motion==extraMotion_&&
    scope(io,b)&&io.OwnsActor(b.actor,0x900)&&io.Scene()==b.scene;
  }
  template<class IO>bool release(IO& io){
@@ -193,6 +235,7 @@ public:
    !io.Read32(b.actor+0xB4,previous)||previous||
    !io.Read32(b.world+0x30+0xB4,local)||!OriginalProxySlotBit(b.physics,local)||
    (freeSlots&OriginalProxySlotBit(b.physics,local))||
+   !readMotion(io,b,local,localMotion_)||
    !scope(io,b)||!io.OwnsActor(b.actor,0x900)||io.Scene()!=b.scene)return OriginalProxyStatus::Rejected;
   // DF400 has no exhaustion guard. The free scan and call must run on the
   // original engine thread without yielding or concurrent engine allocation.
@@ -210,10 +253,11 @@ public:
   if(!actor(io,b)||!io.Read32(b.actor+0xB4,proxy))return OriginalProxyStatus::OwnershipLost;
   OriginalHostProxyHandle candidate{b,proxy};
   // A changed backlink alone cannot authorize destruction of an existing slot.
-  if(proxy!=expected||!owned(io,candidate))return OriginalProxyStatus::OwnershipLost;
+  if(proxy!=expected||!readMotion(io,b,proxy,extraMotion_)||!localMotion_.distinct(extraMotion_)||
+     !ledger_.IndependentMotion(extraMotion_)||!owned(io,candidate))return OriginalProxyStatus::OwnershipLost;
   handle_=candidate;
   if(called&&(result&255u)==1u){
-   if(!ledger_.ConfirmAcquire(b,proxy)){ledger_.Poison();return OriginalProxyStatus::OwnershipLost;}
+   if(!ledger_.ConfirmAcquire(b,proxy,extraMotion_)){ledger_.Poison();return OriginalProxyStatus::OwnershipLost;}
    uncertain_=false;return OriginalProxyStatus::Owned;
   }
   // Even a failed result may have acquired a native object. Release only an

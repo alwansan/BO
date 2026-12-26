@@ -18,6 +18,12 @@ struct Engine {
   words[actor]=0x28CFE0;words[actor+0xC4]=2;words[actor+0x354]=collider;words[actor+0x374]=9;words[actor+0xB4]=0;
   words[world+0x30+0xB4]=physics+0x2320+19*0x50;
   for(unsigned i=0;i<20;i++)flags[physics+0x2960+i]=0;
+  for(unsigned i=0;i<20;i++){
+   const uint32_t wrapper=0x100000+i*0x1000;
+   words[physics+0x2320+i*0x50+0x34]=wrapper;
+   words[wrapper+0xC]=wrapper+0x100;
+   words[wrapper+0x158]=wrapper+0x200;
+  }
   flags[physics+0x2960+19]=1;
   for(const auto& [a,serial,col]:{std::tuple<uint32_t,uint32_t,uint32_t>{actor2,10,0x81000},
                                 {actor3,11,0x82000},{actor4,12,0x83000}}){
@@ -51,6 +57,47 @@ struct Engine {
 };
 int main(){
  using namespace blackcoop;OriginalHostProxyBinding b{7,Engine::world,Engine::physics,Engine::actor,9,Engine::collider,true};
+ for(unsigned i=0;i<9;++i){
+  Engine e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger),other(ledger);
+  if(i<7){
+   const uint32_t bad[]={0x1131FC,0x100154,0x100001,0x3FFF80,e.actor+4,
+                         e.world+0x30,e.physics+0x2320+0x50};
+   e.words[0x100158]=bad[i];
+   assert(a.Acquire(e,b)==OriginalProxyStatus::OwnershipLost);
+   assert(e.calls.size()==1);
+  }else{
+   assert(a.Acquire(e,b)==OriginalProxyStatus::Owned);
+   auto next=b;next.actor=e.actor2;next.serial=10;next.collider=0x81000;
+   e.words[0x101158]=0x100204;e.badReturn=i==8;
+   assert(other.Acquire(e,next)==OriginalProxyStatus::OwnershipLost);
+   assert(e.calls.size()==2&&ledger.ActiveCount()==1);
+  }
+  assert(ledger.Quarantined());
+ }
+ for(unsigned i=0;i<12;i++){
+  Engine e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger);
+  constexpr auto first=Engine::physics+0x2320,local=first+19*0x50;
+  const uint32_t p1[]={local+0x34,0x11300C,0x113158};
+  const uint32_t p2[]={first+0x34,0x10000C,0x100158};
+  if(i<3){
+   e.words[p1[i]]=0;
+   assert(a.Acquire(e,b)==OriginalProxyStatus::Rejected&&e.calls.empty());
+   continue;
+  }
+  if(i<6){
+   e.words[p2[i-3]]=e.words[p1[i-3]];
+   e.badReturn=i==4;
+   assert(a.Acquire(e,b)==OriginalProxyStatus::OwnershipLost);
+  }else{
+   assert(a.Acquire(e,b)==OriginalProxyStatus::Owned);
+   const auto word=i<9?p1[i-6]:p2[i-9];
+   const auto old=e.words[word];
+   if(i%3!=2)e.words[old+0x300+(i%3?0x58:0xC)]=e.words[old+(i%3?0x58:0xC)];
+   e.words[word]=old+0x300;
+   assert(a.Release(e)==OriginalProxyStatus::OwnershipLost);
+  }
+  assert(ledger.Quarantined()&&a.RequiresEngineCleanup()&&e.calls.size()==1);
+ }
  for(unsigned i=0;i<6;++i){
   struct Changed:Engine {
    uint32_t changeAt=0;
