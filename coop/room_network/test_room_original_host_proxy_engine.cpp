@@ -57,6 +57,44 @@ struct Engine {
 };
 int main(){
  using namespace blackcoop;OriginalHostProxyBinding b{7,Engine::world,Engine::physics,Engine::actor,9,Engine::collider,true};
+ struct RebindDuringCall:Engine {
+  unsigned mutateOn=0;
+  bool Call(uint32_t fn,uint32_t ebx,uint32_t arg,uint32_t& result){
+   const bool ok=Engine::Call(fn,ebx,arg,result);
+   if(calls.size()==mutateOn)words[0x100158]=0x101200;
+   return ok;
+  }
+ };
+ for(unsigned i=0;i<4;++i){
+  RebindDuringCall e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger),other(ledger);
+  auto next=b;next.actor=e.actor2;next.serial=10;next.collider=0x81000;
+  assert(a.Acquire(e,b)==OriginalProxyStatus::Owned);
+  e.mutateOn=i<2?2:3;e.badReturn=i%2;
+  const auto result=other.Acquire(e,next);
+  if(i<2)assert(result==OriginalProxyStatus::OwnershipLost);
+  else if(i==2){
+   assert(result==OriginalProxyStatus::Owned);
+   assert(other.Release(e)==OriginalProxyStatus::RollbackFailed);
+  }else assert(result==OriginalProxyStatus::RollbackFailed);
+  assert(ledger.Quarantined()&&other.RequiresEngineCleanup()&&e.calls.size()==e.mutateOn);
+  assert(a.Release(e)==OriginalProxyStatus::OwnershipLost&&e.calls.size()==e.mutateOn);
+ }
+ for(unsigned i=0;i<8;++i){
+  Engine e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger),other(ledger);
+  auto next=b;next.actor=e.actor2;next.serial=10;next.collider=0x81000;
+  assert(a.Acquire(e,b)==OriginalProxyStatus::Owned);
+  if(i>=4)assert(other.Acquire(e,next)==OriginalProxyStatus::Owned);
+  const auto proxy=a.Handle().proxy;
+  switch(i%4){
+   case 0:e.words[0x100158]=0x101200;break; // peer now aliases the other motion
+   case 1:e.words[proxy+0x30]=e.actor2;break;
+   case 2:e.words[e.actor+0xB4]=0;break;
+   case 3:e.flags[e.physics+0x2960]=0;break;
+  }
+  if(i<4)assert(other.Acquire(e,next)==OriginalProxyStatus::Rejected);
+  else assert(other.Release(e)==OriginalProxyStatus::OwnershipLost);
+  assert(ledger.Quarantined()&&e.calls.size()==(i<4?1u:2u));
+ }
  for(unsigned i=0;i<9;++i){
   Engine e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger),other(ledger);
   if(i<7){

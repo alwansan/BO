@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-26","base":"d1c99fbe9994b5c87c21cf1436300e305bbe7683",
+  "basePassed":[51973236374,51973236333,51973236354,51973236359],
+  "before":"A retained peer could change motion row with occupancy intact. The next acquire reached DF400 in the fixture.",
+  "local":{"proxyAsanUbsan":true,"beforeCall":8,"duringCall":4,"staging":19,"verifier":4},
+  "mergeOrder":["2026-12-26-proxy-motion.json#mergeOrder","2026-12-26-peer-motion.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_proxy_engine.hpp":"584c8d56b3c3b12fa887a140f91582d7587eb4ddfea4b2e72b8b778f625a93c8"},
+  "paths":139,"localManifest":"39aa81ee0d204be12bbf3675fbf8563ad1250694e4985ef6b0f0e366d880c4f7",
+  "limits":"Peer checks compare live slot, backlinks and motion links to captured values around native calls. No peer allocation generation proof, no actor retirement or activation. Outside Preview362.",
+  "sharedGameplayVerified":false
+}

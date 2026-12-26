@@ -49,6 +49,7 @@ enum class OriginalProxyStatus {Rejected,Owned,Released,RolledBack,RollbackFaile
 // No arbitrary Clear/Reset method: a new ledger requires PROVEN engine scene
 // teardown, never only a network room/epoch change.
 class OriginalProxySceneLedger {
+ friend class OriginalHostProxyEngine;
  struct Entry {uint32_t actor=0, proxy=0;OriginalProxyMotion motion{};};
  enum class Pending {None,Acquire,Release};
  const std::thread::id thread_=std::this_thread::get_id();
@@ -182,13 +183,28 @@ class OriginalHostProxyEngine {
      chain.overlaps(b.actor,0x900u)||chain.overlaps(b.world+0x30u,0x900u))return false;
   result=chain;return true;
  }
+ // A retained row can be rebound even when its occupied byte never clears.
+ // Only read links here: another player's allocator belongs to its own IO.
+ template<class IO>bool peersCurrent(IO& io,const OriginalHostProxyBinding& b)const{
+  if(!ledger_.owner()||ledger_.poisoned_||!ledger_.same(b))return false;
+  for(const auto& e:ledger_.entries_){
+   if(!e.actor||e.actor==b.actor)continue;
+   uint8_t occupied=0;uint32_t back=0,proxy=0;OriginalProxyMotion motion;
+   if(!OriginalProxySlotBit(b.physics,e.proxy)||e.proxy==localProxy_||
+      !io.Read8(b.physics+0x2960u+(e.proxy-b.physics-0x2320u)/0x50u,occupied)||!occupied||
+      !io.Read32(e.proxy+0x30u,back)||back!=e.actor||
+      !io.Read32(e.actor+0xB4u,proxy)||proxy!=e.proxy||
+      !readMotion(io,b,proxy,motion)||motion!=e.motion||!motion.distinct(localMotion_))return false;
+  }
+  return true;
+ }
  template<class IO>bool localCurrent(IO& io,const OriginalHostProxyBinding& b)const{
   uint32_t current=0;uint8_t taken=0;
   OriginalProxyMotion motion;
   return allocatingIO_==std::addressof(io)&&OriginalProxySlotBit(b.physics,localProxy_)&&
    io.Read32(b.world+0x30+0xB4,current)&&current==localProxy_&&
    io.Read8(b.physics+0x2960u+(current-b.physics-0x2320u)/0x50u,taken)&&taken&&
-   readMotion(io,b,current,motion)&&motion==localMotion_;
+   readMotion(io,b,current,motion)&&motion==localMotion_&&peersCurrent(io,b);
  }
  template<class IO>bool owned(IO& io,const OriginalHostProxyHandle& h)const{
   const auto& b=h.binding;
@@ -243,7 +259,10 @@ public:
   // Quarantine immediately before touching the engine; later failures must
   // not permit another DF400 against the possibly occupied slot.
   if(!ledger_.BeginAcquire(b,freeSlots,local))return OriginalProxyStatus::Rejected;
-  allocatingIO_=std::addressof(io);localProxy_=local;
+   allocatingIO_=std::addressof(io);localProxy_=local;
+   if(!localCurrent(io,b)||!scope(io,b)||!actor(io,b)||io.Scene()!=b.scene){
+    ledger_.Poison();return OriginalProxyStatus::Rejected;
+   }
   uncertain_=true;
   uint32_t result=0;bool called=false;
   try{called=io.Call(0xDF400,b.physics,b.actor,result);}
