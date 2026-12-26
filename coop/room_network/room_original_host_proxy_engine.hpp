@@ -37,6 +37,13 @@ inline uint32_t OriginalProxySlotBit(uint32_t physics,uint32_t proxy)noexcept{
  return 1u<<((proxy-first)/0x50u);
 }
 enum class OriginalProxyStatus {Rejected,Owned,Released,RolledBack,RollbackFailed,ScopeLost,OwnershipLost};
+// Work48: DBBE0 can leave references in both body (+0, +0x54) and motion.
+// Count aligned words pointing into the known 0x60 collider window only.
+// This is a read-only observation, never a storage release condition.
+struct OriginalRetiredColliderSurvey {
+ bool observed=false;
+ unsigned body=0,motion=0;
+};
 // IO contract: safe Read32/Read8/Span; Scene returns the LIVE independent
 // committed host scene token; Call executes the real entry synchronously on
 // this game thread, returning the C++ CallGuest result, NOT restored ctx.eax.
@@ -302,6 +309,55 @@ public:
   uncertain_=true;
   if(release(io)&&ledger_.ConfirmRelease(binding,proxy))return OriginalProxyStatus::Released;
   ledger_.Poison();uncertain_=true;return OriginalProxyStatus::RollbackFailed;
+ }
+ // Opt-in only: the caller must supply a real lifetime for each readable
+ // window, including after release. Page commitment is insufficient.
+ template<class IO>OriginalProxyStatus ReleaseWithSurvey(IO& io,OriginalRetiredColliderSurvey& out){
+  out={};
+  if(!owner()||uncertain_||!handle_.proxy)return OriginalProxyStatus::Rejected;
+  const auto h=handle_;
+  const auto& b=h.binding;
+  const auto chain=extraMotion_;
+  if(allocatingIO_!=std::addressof(io)||!ledger_.HasOwned(b,h.proxy)||
+     !scope(io,b)||!actor(io,b)||!owned(io,h)||chain.overlaps(b.collider,0x60u)){
+   ledger_.Poison();uncertain_=true;return OriginalProxyStatus::OwnershipLost;
+  }
+  const auto generations=[&]{
+   return std::array<uint64_t,3>{io.WindowGeneration(chain.links[1],chain.bytes[1]),
+    io.WindowGeneration(chain.links[2],chain.bytes[2]),io.WindowGeneration(b.collider,0x60u)};
+  };
+  const auto pins=generations();
+  if(!pins[0]||!pins[1]||!pins[2])return OriginalProxyStatus::Rejected;
+  const auto status=Release(io);
+  if(status!=OriginalProxyStatus::Released)return status;
+  const auto current=[&]{
+   uint32_t proxy=0,back=0;uint8_t flag=1;
+   const bool detached=!ledger_.Quarantined()&&!handle_.proxy&&!uncertain_&&scope(io,b)&&actor(io,b)&&
+    io.Read32(b.actor+0xB4u,proxy)&&!proxy&&io.Read32(h.proxy+0x30u,back)&&!back&&
+    io.Read8(b.physics+0x2960u+(h.proxy-b.physics-0x2320u)/0x50u,flag)&&!flag;
+   if(!detached){ledger_.Poison();uncertain_=true;return false;}
+   return generations()==pins&&io.Scene()==b.scene;
+  };
+  OriginalRetiredColliderSurvey sample;
+  std::array<uint32_t,(0x5Cu+0xB0u)/4u> first{};
+  for(unsigned pass=0;pass<2;++pass){
+   if(!current())return uncertain_?OriginalProxyStatus::OwnershipLost:status;
+   unsigned n=0;
+   for(unsigned i=1;i<=2;++i){
+    if(!io.Span(chain.links[i],chain.bytes[i]))return status;
+    for(uint32_t offset=0;offset<chain.bytes[i];offset+=4u,++n){
+     uint32_t word=0;
+     if(!io.Read32(chain.links[i]+offset,word))return status;
+     if(pass){if(word!=first[n])return status;}
+     else{
+      first[n]=word;
+      if(word>=b.collider&&word-b.collider<0x60u)++(i==1?sample.body:sample.motion);
+     }
+    }
+   }
+  }
+  if(current()){sample.observed=true;out=sample;}
+  return uncertain_?OriginalProxyStatus::OwnershipLost:status;
  }
 };
 }

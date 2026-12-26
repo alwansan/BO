@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-26","base":"06f6a3c74750118abd0e3fc21ac5425cceb94122",
+  "basePassed":[51978599138,51978599180,51978599072,51978599076],
+  "pair363":{"run":51978064217,"job":160707916244,"lab":"28aff9fdfc005a69d0c280e5cf9706b95aeac452","lastObserved":"in_progress"},
+  "references":["WORK_BATCH48_ANDROID_OBJECTIVE_SOURCE.json#originalAndroidPostRestartRetiredBodyColliderFieldsTrial","WORK_BATCH48_ANDROID_OBJECTIVE_SOURCE.json#originalAndroidRetiredBodyAndMotionNativeReuseTrial"],
+  "local":{"proxyAsanUbsan":true,"newCases":15,"setupCameraAsanUbsan":334,"staging":20,"bodyBytes":92,"motionBytes":176,"colliderWindowBytes":96,"passes":2},
+  "mergeOrder":["2026-12-26-detached-continuity.json#mergeOrder","2026-12-26-retired-collider.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_proxy_engine.hpp":"a3137dce32ec79e3b54aaf50f61e00cfc70f76fc234f264404deb33179be4a6f"},
+  "paths":139,"localManifest":"019a7505765c96da665c5664ba2bb625b20435c5ce103dbb735ec77881e0badf",
+  "limits":"Synthetic WindowGeneration provider only. Opt-in ReleaseWithSurvey uses existing slot release, never frees storage. Two stable reads of aligned words detect candidate references into the 0x60 window only. No arena, destructor or complete solver coverage; no Android activation. Outside 363.",
+  "sharedGameplayVerified":false
+}

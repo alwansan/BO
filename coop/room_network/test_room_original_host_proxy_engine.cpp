@@ -57,6 +57,58 @@ struct Engine {
 };
 int main(){
  using namespace blackcoop;OriginalHostProxyBinding b{7,Engine::world,Engine::physics,Engine::actor,9,Engine::collider,true};
+ struct SurveyEngine:Engine {
+  unsigned fault=0,reads=0;
+  uint64_t WindowGeneration(uint32_t p,uint32_t size)const noexcept{
+   const unsigned which=p==0x100100?1:p==0x100200?2:3;
+   assert((which==1&&size==0x5C)||(which==2&&size==0xB0)||
+          (p==collider&&size==0x60));
+   if(fault==which)return 0;
+   return calls.size()==2&&fault==which+3?2:1;
+  }
+  bool Read32(uint32_t p,uint32_t& value){
+   if(calls.size()==2&&p==0x1002AC){
+    ++reads;
+    if(fault==7)return false;
+    if(fault==8&&reads==2)words[p]=collider+1;
+    if(fault==9)words[actor+0xB4]=physics+0x2320;
+   }
+   return Engine::Read32(p,value);
+  }
+ };
+ for(unsigned i=0;i<15;++i){
+  SurveyEngine e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger);
+  for(unsigned j=0;j<0x5C;j+=4)e.words.try_emplace(0x100100+j,0);
+  for(unsigned j=0;j<0xB0;j+=4)e.words[0x100200+j]=0;
+  e.words[0x100104]=e.collider+0x60;
+  e.words[0x100200]=e.collider-1;
+  if(i!=11&&i!=13){e.words[0x100100]=e.collider;e.words[0x100154]=e.collider+0x5F;}
+  if(i!=12&&i!=13)e.words[0x1002AC]=e.collider+4;
+  e.fault=i;e.failRelease=i==10;
+  assert(a.Acquire(e,b)==OriginalProxyStatus::Owned);
+  OriginalRetiredColliderSurvey sample{true,99,99};
+  if(i==14){
+   auto copy=e;
+   assert(a.ReleaseWithSurvey(copy,sample)==OriginalProxyStatus::OwnershipLost);
+   assert(ledger.Quarantined()&&!sample.observed&&copy.calls.size()==1);
+   continue;
+  }
+  const auto result=a.ReleaseWithSurvey(e,sample);
+  if(i>=1&&i<=3){
+   assert(result==OriginalProxyStatus::Rejected&&e.calls.size()==1&&!sample.observed);
+   assert(a.Release(e)==OriginalProxyStatus::Released);
+  }else if(i==9){
+   assert(result==OriginalProxyStatus::OwnershipLost&&ledger.Quarantined()&&!sample.observed);
+   assert(a.RequiresEngineCleanup()&&e.calls.size()==2);
+  }else if(i==10){
+   assert(result==OriginalProxyStatus::RollbackFailed&&ledger.Quarantined()&&!sample.observed);
+  }else{
+   assert(result==OriginalProxyStatus::Released&&e.calls.size()==2);
+   assert(sample.observed==(i==0||i>=11));
+   assert(sample.body==unsigned(i==0||i==12)*2&&sample.motion==unsigned(i==0||i==11));
+   assert(a.Release(e)==OriginalProxyStatus::Rejected&&e.calls.size()==2);
+  }
+ }
  struct RebindDuringCall:Engine {
   unsigned mutateOn=0;
   bool Call(uint32_t fn,uint32_t ebx,uint32_t arg,uint32_t& result){
