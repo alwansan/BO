@@ -623,6 +623,60 @@ int main() {
                             str(path),'-o',str(binary)],check=True)
             subprocess.run([str(binary)],check=True)
 
+    def test_paired_timeline_reset_waits_for_exact_slot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            prepare(root)
+            text=(root/'native/vulkan.cpp').read_text()
+            self.assertIn('void ResetFrame(Frame& f, bool pairedPresent = false);',text)
+            self.assertEqual(text.count('ResetFrame(next, pairTracking_);'),1)
+            self.assertEqual(text.count('ResetFrame(f);'),1)
+            body=text.split('void VulkanBackend::ResetFrame(Frame& f, bool pairedPresent) {',1)[1]
+            body=body.split('blackcoop::LocalVulkanMarks().ResetMark(0,',1)[0]
+            path=root/'slot.cpp'
+            path.write_text('''
+#include <cassert>
+#include <cstdint>
+constexpr int VK_SUCCESS=0,VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO_KHR=3;
+struct VkSemaphoreWaitInfoKHR {
+ int type, semaphoreCount=0;
+ const int* pSemaphores=nullptr;
+ const uint64_t* pValues=nullptr;
+};
+unsigned marks=0;
+struct Marks {
+ void WaitMark(int kind,bool end,int){assert(kind==2&&end==(marks==1));++marks;}
+};
+namespace blackcoop { Marks LocalVulkanMarks(){return {};} }
+int SDL_GetTicks(){return 0;}
+struct Frame {uint64_t value;};
+int main(){
+ for(unsigned mask=0;mask<16;++mask){
+  const bool pairedPresent=mask&1,timeline_ok_=mask&2,fail=mask&8;
+  const uint64_t expected=mask&4?0x1000000A5ULL:0;
+  Frame f{expected};
+  int dev_=1,timeline_=2;
+  unsigned direct=0,stock=0;
+  marks=0;
+  auto wait_semaphores_=[&](int dev,const VkSemaphoreWaitInfoKHR* wi,uint64_t timeout){
+   assert(dev==dev_&&wi->type==3&&wi->semaphoreCount==1&&timeout==UINT64_MAX);
+   assert(wi->pSemaphores==&timeline_&&*wi->pValues==expected&&marks==1);
+   ++direct;return fail?-1:VK_SUCCESS;
+  };
+  auto WaitValue=[&](uint64_t v){assert(v==expected&&marks==2*direct);++stock;};
+''' + body + '''
+  const bool eligible=pairedPresent&&timeline_ok_&&expected;
+  assert(direct==unsigned(eligible)&&stock==unsigned(!eligible||fail));
+  assert(f.value==expected&&marks==2*direct);
+ }
+}
+''')
+            binary=root/('slot.exe' if os.name=='nt' else 'slot')
+            subprocess.run([os.environ.get('CXX','g++'),'-std=c++20','-Wall','-Wextra','-Werror',
+                            str(path),'-o',str(binary)],check=True)
+            subprocess.run([str(binary)],check=True)
+
     def test_touch_look_budget_and_original_sampling(self):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory)
@@ -1150,10 +1204,13 @@ int main() {
             vk=(root/'native/vulkan.cpp').read_text().split('void VulkanBackend::Present(',1)[1].split('\n}',1)[0]
             marks=[f'LocalVulkanMarks().Mark({i}, SDL_GetTicks())' for i in range(6)]
             order=[marks[0],'AcquireImage(index)',marks[1],'DrawFrame(t, index)',marks[2],
-                   'Submit(false, shown)',marks[3],'vkQueuePresentKHR(',marks[4],'ResetFrame(next)',marks[5]]
+                   'Submit(false, shown)',marks[3],'vkQueuePresentKHR(',marks[4],'ResetFrame(next, pairTracking_)',marks[5]]
             self.assertEqual(sorted(order,key=vk.index),order)
             reset=(root/'native/vulkan.cpp').read_text().split('void VulkanBackend::ResetFrame(',1)[1].split('\n}',1)[0]
-            order=['WaitValue(f.value);','ResetMark(0, SDL_GetTicks())','if (f.bodyQuery)',
+            order=['if (pairedPresent && timeline_ok_ && f.value)', 'const uint64_t target = f.value;',
+                   'wi.pSemaphores = &timeline_;','wi.pValues = &target;', 'WaitMark(2, false',
+                   'satisfied = wait_semaphores_(dev_, &wi, UINT64_MAX) == VK_SUCCESS;',
+                   'WaitMark(2, true', 'if (!satisfied) WaitValue(f.value);','ResetMark(0, SDL_GetTicks())','if (f.bodyQuery)',
                    'FinishPreview(sample)','ResetMark(1, SDL_GetTicks())','for (Image& im : f.images)', 'vkResetDescriptorPool(']
             self.assertEqual(sorted(order,key=reset.index),order)
             self.assertEqual(reset.count('WaitValue('),1)

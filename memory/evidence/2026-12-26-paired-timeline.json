@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-26","base":"101db772aae8d012fc6d3a2e19fd5356d11992b1",
+  "basePassed":[51974929425,51974929414,51974929427,51974929434],
+  "motivation":"2026-12-26-preview362-dual.json",
+  "local":{"staging":20,"stagedWaitCases":16,"visual":241},
+  "mergeOrder":["2026-12-26-registration-callback.json#mergeOrder","2026-12-26-paired-timeline.json#replaceOrAdd"],
+  "replaceOrAdd":{"native/vulkan.cpp":"aead7c4abb919d5f49594198150d24e19505779c108ca3e80bf281ea0c02e7e5"},
+  "paths":139,"localManifest":"ac17365ad3f9306c45cd42e987913299e17203f89731c0306d77b7d307a24c50",
+  "limits":"Only Present after paired QEMU tracking starts. Direct timeline wait uses the same nonzero slot target and infinite timeout. Stock WaitValue on error, fences, zero, synchronous Submit and unmarked devices. No observed performance benefit yet. Compare wait-semaphores vs counter, overall Q8, expiry and actual motion endpoints.",
+  "sharedGameplayVerified":false
+}

@@ -1140,6 +1140,26 @@ namespace audio {''',audio_file)
         def probe(i):
             return indent+f'blackcoop::LocalVulkanMarks().ProbeMark({timeline}, {i}, SDL_GetTicks());'
         vk=once(vk,anchor,'\n'.join([probe(0)]+[call+'\n'+probe(i+1) for i,call in enumerate(calls)]),vk_file)
+    # Preview362: the timeline counter read itself stalled the replay worker.
+    # Only a paired QEMU Present may wait directly for the identical slot value.
+    # Other resets (including synchronous Submit) keep the stock path.
+    vk=once(vk,'    void ResetFrame(Frame& f);',
+            '    void ResetFrame(Frame& f, bool pairedPresent = false);',vk_file)
+    vk=once(vk,'    ResetFrame(next);','    ResetFrame(next, pairTracking_);',vk_file)
+    vk=once(vk,'void VulkanBackend::ResetFrame(Frame& f) {\n    WaitValue(f.value);',
+            '''void VulkanBackend::ResetFrame(Frame& f, bool pairedPresent) {
+    bool satisfied = false;
+    if (pairedPresent && timeline_ok_ && f.value) {
+        const uint64_t target = f.value;
+        VkSemaphoreWaitInfoKHR wi{VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO_KHR};
+        wi.semaphoreCount = 1;
+        wi.pSemaphores = &timeline_;
+        wi.pValues = &target;
+        blackcoop::LocalVulkanMarks().WaitMark(2, false, SDL_GetTicks());
+        satisfied = wait_semaphores_(dev_, &wi, UINT64_MAX) == VK_SUCCESS;
+        blackcoop::LocalVulkanMarks().WaitMark(2, true, SDL_GetTicks());
+    }
+    if (!satisfied) WaitValue(f.value);''',vk_file)
     pending[vk_file]=vk
     touch_file='native/touch.cpp'
     touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')

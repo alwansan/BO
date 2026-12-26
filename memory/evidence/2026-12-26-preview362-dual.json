@@ -1,0 +1,19 @@
+{
+  "date":"2026-12-26","buildEvidence":"2026-12-26-preview362-build.json",
+  "build":51970261721,"source":"77f2310f169e0b01bc48bfdfe4b15e89ec4e400d",
+  "run":51971874817,"number":167,"attempt":1,"job":160688449637,"conclusion":"success",
+  "encrypted":17922353001,"reportedDigest":"sha256:b4f284bf9c3795b6e91d8a75db00f59b92aa0c323cd3ec6d706909a516a9f5a0",
+  "both":{"launcher":"observed_twice","picker":"direct","installedPairMatchesInput":true,"renderPercent":67,"nativeImages":true,"skipAttempts":0,"acceptedResourceBuckets":[1,2],"disc":{"level":"success","unit":"success"},"orderedCommit":true,"padAfterPrepare":true,"heading90":true,"finalSnapshot":"observed, same process"},
+  "room":{"discovery":"single","joined":true,"retry":false,"start":1,"postStartSamples":24,"controlSamples":13,"sceneGraceReported":false,"extraWaitingRoleReported":false},
+  "filmBoth":{"samples":19,"continuous":18,"H":0,"D":0,"J":0,"Ktail":1,"Ltail":7},
+  "positioning":["forward","forward2","forward3","turn1","turn2","turn3","turn4"],
+  "movement":{"order":["host","guest"],"viewOrder":["host","guest"],
+    "host":{"baselinePairs":3,"before":["edge-or-incomplete","silhouette"],"after":["shape-mismatch","absent"],"inside":[4,3]},
+    "guest":{"baselinePairs":3,"before":["silhouette","absent"],"after":["shape-mismatch","absent"],"inside":[3,3]},
+    "settle":[["silhouette","silhouette"],["silhouette","absent"],["silhouette","absent"]],
+    "passiveBoth":"missing-pose; background unknown; no comparable shift","hostFire":false},
+  "windows":{"count":11,"sourceReceiptRepeat":11,"noRequestTotal":{"host":[0,12],"guest":[21,35]}},
+  "slow":{"host":{"samples":21,"Q8":14,"R16":1,"R4V1179936":13,"R4V1179936Deferred":11,"R4V131360Exact":0},"guest":{"samples":13,"Q8":2,"R16":2}},
+  "limits":"All 13 host R4 overlaps have V131360 plus completion-counter bit 20. Preview361 had ten V131360 without that instrumentation. Worker wall time includes scheduling. No retroactive attribution, GPU duration or screenshot-specific causation. First settle cannot replace actual endpoints.",
+  "sharedGameplayVerified":false
+}
