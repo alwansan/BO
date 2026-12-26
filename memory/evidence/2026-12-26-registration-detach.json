@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-26","base":"77f2310f169e0b01bc48bfdfe4b15e89ec4e400d",
+  "basePassed":[51969677912,51969677992,51969677933,51969677994,51969678012,51969678337],
+  "preview362":{"build":51970261721,"attempt":1,"observerPassed":160683307500,"candidate":160683507235,"certificateContinuity":true,"calibration304":156177589449,"independentArchivePaths":139,"expectedHashes":40,"chain":"2026-12-26-completion-probe.json#mergeOrder"},
+  "before":"Readiness returned true after observed loss of the occupied flag and subsequent reuse of the unchanged object; assertion exited 134.",
+  "local":{"setupCameraAsanUbsan":310,"lossAndReuse":10,"setupThroughHumanFrame":4,"staging":19,"verifier":4,"restagedCommits":["77f2310","fb30036"],"proxyAsanUbsan":true,"newProxyCases":6},
+  "proxy":"A copied adapter previously released the slot in its own copy. Require the acquiring IO instance and stable occupied P1 proxy across acquisition, rollback and release. Caller retains IO lifetime.",
+  "additionalChecks":{"visual":241,"sdkStaging":2,"sanitized":["player_storage","physics_proxy_contract","setup_tick","player_link_exchange"],"archive361AcceptedOwnManifest":true,"archive361RejectedNewerManifests":2},
+  "mergeOrder":["2026-12-26-completion-probe.json#mergeOrder","2026-12-26-registration-detach.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_player_storage_kernel.hpp":"0a0c25a6948ee5ce97f0a709bee130a6e08020d07bb2b91c384644722e2284c1","src/coop/room_original_host_proxy_engine.hpp":"fc7256de5dbb39f48a47569d9737e9adb2638af0862b1f5a93f16c6487ca576e"},
+  "paths":139,"localManifest":"4f552378667e4d60753c8fa36ae636996910320d173ff42fb8509bd087c59f64",
+  "limits":"Later source only. Observing a free flag and null backlink after a retained registration proves neither original unregister execution nor release of any actor references. No generation change or flag transition between observations can be ruled out. Synthetic independent backlink only.",
+  "sharedGameplayVerified":false
+}

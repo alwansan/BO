@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-26","source":"77f2310f169e0b01bc48bfdfe4b15e89ec4e400d",
+  "build":51970261721,"attempt":1,"conclusion":"success","observer":160683307500,"candidate":160683507235,"tests":[19,10,15,35],
+  "metadata":17920568072,"verifiedDigest":"sha256:a5afa1289325e0014e7894ff07c013d14d3f97130a4a8800525d2c1dd9ad536c",
+  "encrypted":17921375928,"reportedDigest":"sha256:9f4cf4aae27af26a5241fc1a8cde0461fb8ff9f5545c65620b22bdf7dd968ff5",
+  "apk_sha256":"9008aeeee2f0ce12f457096c795facad6629fc27a29dc2a293a35c9c97dc2b83","apk_bytes":22376027,
+  "room14IdentityVerified":true,"chain":"2026-12-26-completion-probe.json#mergeOrder",
+  "localManifest":"0836abec3960c4d735b20ff3e385c1c83bf3974b87ae5932a5954bc2ecfdc532","packagingMatches":37,"sdkMatches":3,"allLogMatches":139,
+  "calibration":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "pair":{"run":51971874817,"number":167,"attempt":1,"job":160688449637,"lastObserved":"in_progress","lab":"77f2310f169e0b01bc48bfdfe4b15e89ec4e400d"},
+  "limits":"Candidate metadata and job log matched independent staging from the exact archive. Later registration loss and proxy changes excluded. Paired results pending.",
+  "sharedGameplayVerified":false
+}

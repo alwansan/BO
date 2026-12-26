@@ -10,6 +10,19 @@ from verify_candidate_staging import expected_hashes, manifest_sha256, room14_id
 
 
 class CandidateStagingTest(unittest.TestCase):
+    def test_restaged_manifest(self):
+        from restage_room_candidate import compare
+        pins = {"src/game.cpp": "a"*64, "runtime/kernel/files.cpp": "b"*64}
+        staged = pins | {"src/extra.cpp": "c"*64}
+        record = dict(paths=3, localManifest=manifest_sha256(staged))
+        self.assertEqual(compare(staged, pins, record), dict(packaging=1, sdk=1, **record))
+        for changes in ({"src/extra.cpp": "d"*64}, {"runtime/extra.cpp": "e"*64}):
+            with self.assertRaises(ValueError):
+                compare(staged | changes, pins, record)
+        for bad in ({"src/game.cpp": "a"*64}, pins | {"src/game.cpp": "b"*64}):
+            with self.assertRaises(ValueError):
+                compare(staged, bad, record)
+
     def test_rebuilt_image_identity(self):
         pin = "a"*40
         apk = dict(apk_sha256="b"*64, apk_bytes=123)

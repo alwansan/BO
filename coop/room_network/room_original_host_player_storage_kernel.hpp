@@ -300,9 +300,10 @@ template<class Presentation>class OriginalSetupKernelIO final {
   }
   return donorLive()&&storage_.Scene()==binding_.scene;
  }
- bool activePlayer()const noexcept{
+ bool activePlayer()noexcept{
   return owner()&&attempted_&&!poisoned_&&actor_.Entered()&&!actor_.Quarantined()&&
-   camera_.Active(cameraIo_)&&resourcesLive()&&camera_.Active(cameraIo_);
+   camera_.Active(cameraIo_)&&resourcesLive()&&camera_.Active(cameraIo_)&&
+   retainedRegistrationLive();
  }
  void pinResources()noexcept{
   if(!lifetime_||!binding_.IndependentRoots()||view_.partsBytes!=0x630u||!actorIo_.Live())return;
@@ -378,6 +379,8 @@ template<class Presentation>class OriginalSetupKernelIO final {
     }
    };
    Registration completedRegistration_{};
+   enum class SlotState { Pending, Retained, Detached, Lost };
+   SlotState slotState_=SlotState::Pending;
    bool RegistrationLive(const Registration& r,uint32_t expectedActor)const noexcept{
     uint32_t current=0;
     if(!r.Live(*this)||!Read32(0x2D1988u,current)||current!=r.ai||
@@ -399,8 +402,15 @@ template<class Presentation>class OriginalSetupKernelIO final {
    }
    // Before completion there is no retained slot. Once setup succeeds,
    // a backlink to the restored P1 actor cannot authorize another frame.
-   bool retainedRegistrationLive()const noexcept{
-    return !completedRegistration_.resource||RegistrationLive(completedRegistration_,view_.actor);
+   bool retainedRegistrationLive()noexcept{
+    if(!completedRegistration_.resource)return true;
+    if(slotState_==SlotState::Lost||slotState_==SlotState::Detached)return false;
+    if(RegistrationLive(completedRegistration_,view_.actor))return true;
+    // Once a discontinuity is seen, matching addresses cannot establish
+    // continuity again. Keep P1 recovery independent of this terminal state.
+    slotState_=slotState_==SlotState::Retained&&RegistrationLive(completedRegistration_,0)
+      ?SlotState::Detached:SlotState::Lost;
+    return false;
    }
    bool HasOriginalHumanRegistrationCapacity(Registration& pin)const noexcept{
    // 001E0E40 completes with two registrations. 001899F0 requires
@@ -513,7 +523,7 @@ public:
  bool EnterOwnedOriginalContext(const OriginalSetupScene& s){return EnterContext(s,false);}
  bool EnterOwnedOriginalHumanContext(const OriginalSetupScene& s){return EnterContext(s,true);}
   bool GuestSetup1E0E40(uint32_t world,uint32_t eax,uint32_t& result){
-   if(!owner()||!entered_||!activePlayer()||
+    if(!owner()||!entered_||completedRegistration_.resource||!activePlayer()||
       world!=binding_.core||eax||!dispatch::Find(0x1E0E40u))return false;
    X86Context call=ctx_;
    call.eax=0;call.edx=world;call.ecx=call.ebx=call.esi=call.edi=0;
@@ -630,10 +640,17 @@ public:
   poisoned_=!restored_;return restored_;
  }
  bool FullP1Restored(const OriginalSetupScene s){
-  return match(s)&&restored_&&!poisoned_&&!controllerSource_.Entered()&&
+  const bool ok=match(s)&&restored_&&!poisoned_&&!controllerSource_.Entered()&&
     !controllerSource_.Quarantined()&&resourcesLive()&&actorIo_.Live()&&
     retainedRegistrationLive()&&presentation_.OriginalP1Restored(s)&&
     resourcesLive()&&actorIo_.Live()&&retainedRegistrationLive();
+  if(ok&&completedRegistration_.resource)slotState_=SlotState::Retained;
+  return ok;
+ }
+ // Historical observation only. A free flag and null backlink do not
+ // prove target, motion or proxy retirement and never authorize a free.
+ bool ObservedRegistrationDetach(const OriginalSetupScene s)const noexcept{
+  return match(s)&&slotState_==SlotState::Detached;
  }
 };
 }

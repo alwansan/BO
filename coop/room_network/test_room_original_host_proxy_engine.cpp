@@ -51,6 +51,36 @@ struct Engine {
 };
 int main(){
  using namespace blackcoop;OriginalHostProxyBinding b{7,Engine::world,Engine::physics,Engine::actor,9,Engine::collider,true};
+ for(unsigned i=0;i<6;++i){
+  struct Changed:Engine {
+   uint32_t changeAt=0;
+   bool Call(uint32_t fn,uint32_t ebx,uint32_t arg,uint32_t& out){
+    bool ok=Engine::Call(fn,ebx,arg,out);
+    if(fn==changeAt)words[world+0x30+0xB4]=0;
+    return ok;
+   }
+  } e;
+  OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger);
+  if(i==1||i==2){
+   e.changeAt=0xDF400;e.badReturn=i==2;
+   assert(a.Acquire(e,b)==OriginalProxyStatus::OwnershipLost);
+  }else{
+   assert(a.Acquire(e,b)==OriginalProxyStatus::Owned);
+   if(i==0){
+    auto duplicate=e;
+    assert(a.Release(duplicate)==OriginalProxyStatus::OwnershipLost&&duplicate.calls.size()==1);
+   }else if(i==5){
+    e.changeAt=0xDBBE0;
+    assert(a.Release(e)==OriginalProxyStatus::RollbackFailed);
+   }else{
+    if(i==3)e.flags[e.physics+0x2960+19]=0;
+    else e.words[e.world+0x30+0xB4]=e.physics+0x2320+18*0x50;
+    assert(a.Release(e)==OriginalProxyStatus::OwnershipLost);
+   }
+  }
+  assert(ledger.Quarantined()&&a.RequiresEngineCleanup());
+  assert(a.Release(e)==OriginalProxyStatus::Rejected&&e.calls.size()==(i==5?2u:1u));
+ }
  for(unsigned offset=0x231Fu;offset<=0x2960u;++offset){
   const unsigned index=(offset-0x2320u)/0x50u;
   const auto expected=index<20u&&offset==0x2320u+index*0x50u?1u<<index:0u;

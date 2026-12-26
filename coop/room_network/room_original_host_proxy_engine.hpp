@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <array>
+#include <memory>
 #include <thread>
 namespace blackcoop {
 // Caller must bind this to its independently verified committed HOST scene
@@ -111,6 +112,9 @@ class OriginalHostProxyEngine {
  OriginalProxySceneLedger& ledger_;
  std::thread::id owner_=std::this_thread::get_id();
  OriginalHostProxyHandle handle_{};
+ // Keep this allocating IO alive through release, including rollback.
+ const void* allocatingIO_=nullptr;
+ uint32_t localProxy_=0;
  // A native call can have side effects even if it throws/returns false.
  // Once uncertain, never retry acquire/release without independently proven
  // engine cleanup. A new object instance is NOT proof the scene was cleaned.
@@ -140,15 +144,21 @@ class OriginalHostProxyEngine {
    io.Read32(b.actor+0x374,serial)&&serial==b.serial&&
    io.Read32(b.actor+0x354,collider)&&collider==b.collider&&range(collider,0x60)&&io.Span(collider,0x60);
  }
- template<class IO>static bool owned(IO& io,const OriginalHostProxyHandle& h){
+ template<class IO>bool localCurrent(IO& io,const OriginalHostProxyBinding& b)const{
+  uint32_t current=0;uint8_t taken=0;
+  return allocatingIO_==std::addressof(io)&&OriginalProxySlotBit(b.physics,localProxy_)&&
+   io.Read32(b.world+0x30+0xB4,current)&&current==localProxy_&&
+   io.Read8(b.physics+0x2960u+(current-b.physics-0x2320u)/0x50u,taken)&&taken;
+ }
+ template<class IO>bool owned(IO& io,const OriginalHostProxyHandle& h)const{
   const auto& b=h.binding;
   if(!OriginalProxySlotBit(b.physics,h.proxy)||!io.Span(h.proxy,0x50))return false;
-  uint8_t flag=0;uint32_t back=0,proxy=0,local=0;
+  uint8_t flag=0;uint32_t back=0,proxy=0;
   const uint32_t slot=(h.proxy-b.physics-0x2320u)/0x50u;
   return io.Read8(b.physics+0x2960u+slot,flag)&&flag!=0&&
    io.Read32(h.proxy+0x30,back)&&back==b.actor&&
    io.Read32(b.actor+0xB4,proxy)&&proxy==h.proxy&&
-   io.Read32(b.world+0x30+0xB4,local)&&local!=h.proxy&&
+   localProxy_!=h.proxy&&localCurrent(io,b)&&
    scope(io,b)&&io.OwnsActor(b.actor,0x900)&&io.Scene()==b.scene;
  }
  template<class IO>bool release(IO& io){
@@ -160,9 +170,9 @@ class OriginalHostProxyEngine {
   if(!scope(io,b)||!actor(io,b))return false;
   const uint32_t slot=(handle_.proxy-b.physics-0x2320u)/0x50u;
   if(!io.Read32(b.actor+0xB4,proxy)||proxy||!io.Read32(handle_.proxy+0x30,back)||back||
-   !io.Read8(b.physics+0x2960u+slot,flag)||flag||!scope(io,b)||!actor(io,b)||
+   !io.Read8(b.physics+0x2960u+slot,flag)||flag||!localCurrent(io,b)||!scope(io,b)||!actor(io,b)||
    !io.OwnsActor(b.actor,0x900)||io.Scene()!=b.scene)return false;
-  handle_={};uncertain_=false;return true;
+  handle_={};allocatingIO_=nullptr;localProxy_=0;uncertain_=false;return true;
  }
 public:
  explicit OriginalHostProxyEngine(OriginalProxySceneLedger& ledger):ledger_(ledger){}
@@ -173,7 +183,7 @@ public:
  OriginalHostProxyHandle Handle()const noexcept{return owner()?handle_:OriginalHostProxyHandle{};}
  // A positive result requires engine-lifecycle intervention, not a new retry.
  bool RequiresEngineCleanup()const noexcept{return owner()&&uncertain_;}
- template<class IO>OriginalProxyStatus Acquire(IO& io,const OriginalHostProxyBinding& b){
+ template<class IO>OriginalProxyStatus Acquire(IO& io,const OriginalHostProxyBinding b){
   if(!owner()||uncertain_||handle_.proxy||!scope(io,b)||!actor(io,b))return OriginalProxyStatus::Rejected;
   uint32_t previous=0;if(!io.Read32(b.actor+0xB4,previous)||previous)return OriginalProxyStatus::Rejected;
   unsigned free=0;uint32_t expected=0,freeSlots=0,local=0;
@@ -190,6 +200,7 @@ public:
   // Quarantine immediately before touching the engine; later failures must
   // not permit another DF400 against the possibly occupied slot.
   if(!ledger_.BeginAcquire(b,freeSlots,local))return OriginalProxyStatus::Rejected;
+  allocatingIO_=std::addressof(io);localProxy_=local;
   uncertain_=true;
   uint32_t result=0;bool called=false;
   try{called=io.Call(0xDF400,b.physics,b.actor,result);}
@@ -212,6 +223,9 @@ public:
  }
  template<class IO>OriginalProxyStatus Release(IO& io){
   if(!owner()||uncertain_||!handle_.proxy)return OriginalProxyStatus::Rejected;
+  if(allocatingIO_!=std::addressof(io)){
+   uncertain_=true;ledger_.Poison();return OriginalProxyStatus::OwnershipLost;
+  }
   if(!scope(io,handle_.binding)){uncertain_=true;ledger_.Poison();return OriginalProxyStatus::ScopeLost;}
   if(!actor(io,handle_.binding)||!owned(io,handle_)||
      !ledger_.HasOwned(handle_.binding,handle_.proxy)){

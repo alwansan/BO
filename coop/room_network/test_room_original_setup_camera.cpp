@@ -77,7 +77,7 @@ struct Presentation {
  }
  uint32_t expectedSource=0x304000;
  bool OriginalHumanInputActive(const OriginalSetupScene&,uint32_t frame,uint32_t ctl,uint32_t source){
-  return frame==4&&source==expectedSource&&kernel::R32(ctl+0xA8)==source;
+  return (frame==4||frame==5)&&source==expectedSource&&kernel::R32(ctl+0xA8)==source;
  }
  bool FinishOriginalHumanFrame(const OriginalSetupScene&,uint32_t){return calls==3;}
  uint32_t revoke=0,onRestore=0,onVerify=0;
@@ -98,7 +98,7 @@ struct Presentation {
  }
 };
 int main(){
- constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,41,8};
+ constexpr unsigned cases[]={10,10,10,10,10,14,14,14,14,14,14,48,61,4,55,8};
  for(unsigned phase=0;phase<sizeof(cases)/sizeof(cases[0]);++phase)for(unsigned index=0;index<cases[phase];++index){
   std::memset(memory,0,sizeof(memory));
   sizes={{0x100000,0x5CC0},{0x120000,0x16C0},{0x140000,0x2974},{0x150000,0x8540}};
@@ -172,23 +172,45 @@ int main(){
    }else if(index>=31){
     // Synthetic independent owner only. The adapter must never repair the backlink.
     set(resource+0x20,v.actor);
-    assert(io.FullP1Restored(s)&&io.ReadyForOriginalHumanUpdate(s,5));
+    assert(io.FullP1Restored(s)&&io.ReadyForOriginalHumanUpdate(s,index>=51?4:5));
     if(index==31)continue;
-    if(index<=35)++generations.at(bases[index-32]);
-    if(index==36)memory[flags+1]=0;
-    if(index==37)set(rows+8,0);
-    if(index==38)set(resource+0x20,s.p1Actor);
-    if(index==39)presentation.onVerify=resource;
-    if(index==40)presentation.revokeReady=resource;
-    assert(!io.ReadyForOriginalHumanUpdate(s,6));
-    assert(!io.FullP1Restored(s));
+    if(index>=51){
+     completionCase=calls=0; // continue into a separate human frame below
+    }else if(index>=41){
+     // Loss cannot be undone by recycling the same object and flag.
+     if(index!=42)memory[flags+1]=0;
+     if(index!=41)set(resource+0x20,0);
+     if(index==44)set(rows+8,0);
+     if(index==45)memory[flags]=0;
+     if(index>=46&&index<=49)++generations.at(bases[index-46]);
+     if(index==50)set(0x2D1988,0);
+     assert(!io.FullP1Restored(s));
+     assert(io.ObservedRegistrationDetach(s)==(index==43));
+     auto other=s;++other.signedEpoch;
+     assert(!io.ObservedRegistrationDetach(other));
+     memory[flags+1]=1;set(resource+0x20,v.actor);
+     set(rows+8,0x250000);memory[flags]=1;set(0x2D1988,ai);
+     assert(!io.ReadyForOriginalHumanUpdate(s,6));
+     assert(calls==1);
+     continue;
+    }else{
+     if(index<=35)++generations.at(bases[index-32]);
+     if(index==36)memory[flags+1]=0;
+     if(index==37)set(rows+8,0);
+     if(index==38)set(resource+0x20,s.p1Actor);
+     if(index==39)presentation.onVerify=resource;
+     if(index==40)presentation.revokeReady=resource;
+     assert(!io.ReadyForOriginalHumanUpdate(s,6));
+     assert(!io.FullP1Restored(s));
+    }
    }else assert(io.FullP1Restored(s));
-   continue;
+   if(index<51)continue;
   }
   if(phase>=5){
    const uint32_t ctl=phase==12?s.p1Actor+0x800:
-    (phase<8||phase==11)?s.p1Actor+0x4F0:0x180000;
-   constexpr uint32_t input=0x190000,manager=0x200000,records=0x210000;
+    (phase<8||phase==11)?s.p1Actor+0x4F0:phase==14?0x1B0000:0x180000;
+   const uint32_t input=phase==14?0x1C0000:0x190000,manager=0x200000,
+    records=phase==14?0x1D0000:0x210000;
    sizes[ctl]=phase==12?0xE0:0xB0;sizes[input]=0x40;generations[ctl]=generations[input]=1;
    const auto set=[](uint32_t p,uint32_t x){kernel::G<uint32_t>(p)=x;};
    set(0x2D45E8,manager);
@@ -203,6 +225,27 @@ int main(){
    if(phase<8){set(v.actor+0x4F0,0x250000);set(v.actor+0x598,input);}
    set(0x250000,0x260000);set(v.actor,0x28CFE0);
    set(0x28CFE0,0x260004);set(0x28CFF0,0x1E5FA0);
+   if(phase==14){
+    assert(io.EnterOwnedOriginalHumanContext(s));
+    revokeCall=index-51;
+    if(revokeCall)retire=0x230000;
+    assert(io.CallOriginalHumanUpdate(s,4)==!revokeCall);
+    assert(calls==(revokeCall?revokeCall:3u));
+    assert(io.RestoreOriginalP1(s));
+    assert(io.FullP1Restored(s)==!revokeCall);
+    assert(kernel::R32(ctl+0xA8)==input&&kernel::R32(0x2D12B8)==b.owner);
+    if(!revokeCall){
+     calls=0;
+     assert(io.ReadyForOriginalHumanUpdate(s,5)&&io.EnterOwnedOriginalHumanContext(s));
+     assert(io.CallOriginalHumanUpdate(s,5)&&calls==3);
+     assert(io.RestoreOriginalP1(s)&&io.FullP1Restored(s));
+     assert(kernel::R32(ctl+0xA8)==input&&kernel::R32(0x2D12B8)==b.owner);
+     memory[0x220001]=0;
+     set(0x230020,0);
+     assert(!io.ReadyForOriginalHumanUpdate(s,6)&&io.ObservedRegistrationDetach(s));
+    }
+    continue;
+   }
    if(phase==13){
     // A valid generation cannot make the extra weapon block a donor input.
     const uint32_t aliases[]={v.weapons,ctl+0xA8u,ctl-0x3Cu,v.input+4u};
