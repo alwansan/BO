@@ -192,12 +192,12 @@ class OriginalHostProxyEngine {
  }
  // A retained row can be rebound even when its occupied byte never clears.
  // Only read links here: another player's allocator belongs to its own IO.
- template<class IO>bool peersCurrent(IO& io,const OriginalHostProxyBinding& b)const{
+ template<class IO>bool peersCurrent(IO& io,const OriginalHostProxyBinding& b,uint32_t local)const{
   if(!ledger_.owner()||ledger_.poisoned_||!ledger_.same(b))return false;
   for(const auto& e:ledger_.entries_){
    if(!e.actor||e.actor==b.actor)continue;
    uint8_t occupied=0;uint32_t back=0,proxy=0;OriginalProxyMotion motion;
-   if(!OriginalProxySlotBit(b.physics,e.proxy)||e.proxy==localProxy_||
+   if(!OriginalProxySlotBit(b.physics,e.proxy)||e.proxy==local||
       !io.Read8(b.physics+0x2960u+(e.proxy-b.physics-0x2320u)/0x50u,occupied)||!occupied||
       !io.Read32(e.proxy+0x30u,back)||back!=e.actor||
       !io.Read32(e.actor+0xB4u,proxy)||proxy!=e.proxy||
@@ -205,13 +205,16 @@ class OriginalHostProxyEngine {
   }
   return true;
  }
- template<class IO>bool localCurrent(IO& io,const OriginalHostProxyBinding& b)const{
+ template<class IO>bool localLinksCurrent(IO& io,const OriginalHostProxyBinding& b,uint32_t local)const{
   uint32_t current=0;uint8_t taken=0;
   OriginalProxyMotion motion;
-  return allocatingIO_==std::addressof(io)&&OriginalProxySlotBit(b.physics,localProxy_)&&
-   io.Read32(b.world+0x30+0xB4,current)&&current==localProxy_&&
+  return OriginalProxySlotBit(b.physics,local)&&
+   io.Read32(b.world+0x30+0xB4,current)&&current==local&&
    io.Read8(b.physics+0x2960u+(current-b.physics-0x2320u)/0x50u,taken)&&taken&&
-   readMotion(io,b,current,motion)&&motion==localMotion_&&peersCurrent(io,b);
+   readMotion(io,b,current,motion)&&motion==localMotion_&&peersCurrent(io,b,local);
+ }
+ template<class IO>bool localCurrent(IO& io,const OriginalHostProxyBinding& b)const{
+  return allocatingIO_==std::addressof(io)&&localLinksCurrent(io,b,localProxy_);
  }
  template<class IO>bool owned(IO& io,const OriginalHostProxyHandle& h)const{
   const auto& b=h.binding;
@@ -318,6 +321,7 @@ public:
   const auto h=handle_;
   const auto& b=h.binding;
   const auto chain=extraMotion_;
+  const auto local=localProxy_;
   if(allocatingIO_!=std::addressof(io)||!ledger_.HasOwned(b,h.proxy)||
      !scope(io,b)||!actor(io,b)||!owned(io,h)||chain.overlaps(b.collider,0x60u)){
    ledger_.Poison();uncertain_=true;return OriginalProxyStatus::OwnershipLost;
@@ -334,21 +338,27 @@ public:
    uint32_t proxy=0,back=0;uint8_t flag=1;
    const bool detached=!ledger_.Quarantined()&&!handle_.proxy&&!uncertain_&&scope(io,b)&&actor(io,b)&&
     io.Read32(b.actor+0xB4u,proxy)&&!proxy&&io.Read32(h.proxy+0x30u,back)&&!back&&
-    io.Read8(b.physics+0x2960u+(h.proxy-b.physics-0x2320u)/0x50u,flag)&&!flag;
+    io.Read8(b.physics+0x2960u+(h.proxy-b.physics-0x2320u)/0x50u,flag)&&!flag&&
+    localLinksCurrent(io,b,local)&&scope(io,b)&&actor(io,b);
    if(!detached){ledger_.Poison();uncertain_=true;return false;}
    return generations()==pins&&io.Scene()==b.scene;
   };
   OriginalRetiredColliderSurvey sample;
+  // A failed sample can coincide with a lost backlink. Check both outcomes.
+  const auto incomplete=[&]{
+   current();
+   return uncertain_?OriginalProxyStatus::OwnershipLost:status;
+  };
   std::array<uint32_t,(0x5Cu+0xB0u)/4u> first{};
   for(unsigned pass=0;pass<2;++pass){
    if(!current())return uncertain_?OriginalProxyStatus::OwnershipLost:status;
    unsigned n=0;
    for(unsigned i=1;i<=2;++i){
-    if(!io.Span(chain.links[i],chain.bytes[i]))return status;
+    if(!io.Span(chain.links[i],chain.bytes[i]))return incomplete();
     for(uint32_t offset=0;offset<chain.bytes[i];offset+=4u,++n){
      uint32_t word=0;
-     if(!io.Read32(chain.links[i]+offset,word))return status;
-     if(pass){if(word!=first[n])return status;}
+     if(!io.Read32(chain.links[i]+offset,word))return incomplete();
+     if(pass){if(word!=first[n])return incomplete();}
      else{
       first[n]=word;
       if(word>=b.collider&&word-b.collider<0x60u)++(i==1?sample.body:sample.motion);

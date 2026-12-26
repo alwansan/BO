@@ -72,11 +72,14 @@ int main(){
     if(fault==7)return false;
     if(fault==8&&reads==2)words[p]=collider+1;
     if(fault==9)words[actor+0xB4]=physics+0x2320;
+    if(fault==15){words[actor+0xB4]=physics+0x2320;return false;}
+    if(fault==16&&reads==2){words[actor+0xB4]=physics+0x2320;words[p]=0;}
+    if(fault==17)words[world+0x30+0xB4]=0;
    }
    return Engine::Read32(p,value);
   }
  };
- for(unsigned i=0;i<15;++i){
+ for(unsigned i=0;i<18;++i){
   SurveyEngine e;OriginalProxySceneLedger ledger;OriginalHostProxyEngine a(ledger);
   for(unsigned j=0;j<0x5C;j+=4)e.words.try_emplace(0x100100+j,0);
   for(unsigned j=0;j<0xB0;j+=4)e.words[0x100200+j]=0;
@@ -97,7 +100,7 @@ int main(){
   if(i>=1&&i<=3){
    assert(result==OriginalProxyStatus::Rejected&&e.calls.size()==1&&!sample.observed);
    assert(a.Release(e)==OriginalProxyStatus::Released);
-  }else if(i==9){
+  }else if(i==9||i>=15){
    assert(result==OriginalProxyStatus::OwnershipLost&&ledger.Quarantined()&&!sample.observed);
    assert(a.RequiresEngineCleanup()&&e.calls.size()==2);
   }else if(i==10){

@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-26","base":"e9d5718b90059a5cbdebedab96c5adf3b093f463",
+  "before":"An actor proxy reappearing during a failed final motion read escaped quarantine.",
+  "local":{"proxyAsanUbsan":true,"surveyCases":18,"added":["read failure with reattachment","mismatched second read with reattachment","P1 proxy loss during survey"],"setupCameraAsanUbsan":334,"staging":20},
+  "mergeOrder":["2026-12-26-retired-collider.json#mergeOrder","2026-12-26-collider-readback.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_proxy_engine.hpp":"c825463a90966e006fd04a11cfb88adcb446692245377caad22156a5ca13dd24"},
+  "paths":139,"localManifest":"a385bdd82b97b5c237009fa291bec25d24b0f9ca7d1de5bde0084ab9ec8123fb",
+  "limits":"Synthetic only. Revalidate P1 and retained peers even on incomplete reads. No native WindowGeneration provider, complete solver survey, storage release or gameplay proof. Outside 363.",
+  "sharedGameplayVerified":false
+}
